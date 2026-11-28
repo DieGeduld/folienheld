@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Folienheld – PowerPoint-Fernbedienung für iPhone und iPad</title>
+  <meta name="description" content="Folienheld steuert PowerPoint am Mac mit dem iPhone oder iPad: Blättern, Notizen, Laserpointer und Mitarbeit im Sitzplan. Kostenlos, ohne Cloud, Open Source.">
+  <link rel="icon" href="favicon.png">
+  <link rel="apple-touch-icon" href="icon.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="hero">
+  <div>
+    <img src="icon.png" alt="Folienheld-Symbol">
+    <h1>Folienheld</h1>
+    <p>Die Fernbedienung für PowerPoint am Mac – auf deinem iPhone oder iPad. Mit Notizen, Laserpointer und Mitarbeit im Sitzplan.</p>
+    <div class="buttons">
+      <!-- APPSTORE: Link einsetzen, sobald die App freigegeben ist -->
+      <span class="button soon">Bald im App Store</span>
+      <a class="button ghost" href="https://github.com/DieGeduld/folienheld/releases/latest">Mac-App laden</a>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section>
+    <h2>Was Folienheld kann</h2>
+    <div class="grid">
+      <div class="card"><span class="icon">▶️</span><h3>Blättern und springen</h3><p>Vor, zurück, Bildschirm schwarz oder direkt zu jeder Folie – mit Folienübersicht und Aufbauschritten.</p></div>
+      <div class="card"><span class="icon">📝</span><h3>Notizen und nächste Folie</h3><p>Deine Sprechernotizen in wählbarer Größe, dazu die nächste Folie und ein Vortrags-Timer.</p></div>
+      <div class="card"><span class="icon">🔴</span><h3>Laserpointer</h3><p>Finger kurz auf die Folie halten – der Punkt erscheint am Beamer, genau dort, wo du zeigst.</p></div>
+      <div class="card"><span class="icon">🙋</span><h3>Mitarbeit im Sitzplan</h3><p>Für Lehrkräfte: Sitzplan einblenden, Schüler antippen, Mitarbeit wird protokolliert und als Excel-Datei exportiert.</p></div>
+      <div class="card"><span class="icon">📶</span><h3>WLAN oder Bluetooth</h3><p>Verbindet sich direkt mit dem Mac – auch ohne Schul-WLAN oder Internet.</p></div>
+      <div class="card"><span class="icon">🔒</span><h3>Ohne Cloud, ohne Konto</h3><p>Keine Anmeldung, keine Server, keine Werbung. Alle Daten bleiben auf deinen Geräten.</p></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>So funktioniert’s</h2>
+    <ol class="steps">
+      <li><strong>Mac-App installieren</strong> und starten. Sie sitzt unauffällig in der Menüleiste und führt einmal durch die nötigen Freigaben.</li>
+      <li><strong>iPhone- oder iPad-App öffnen</strong> und den Mac antippen. Beim ersten Mal den vierstelligen Code aus der Menüleiste eingeben.</li>
+      <li><strong>Präsentation in PowerPoint öffnen</strong> – Folienheld lädt Folien und Notizen aufs iPhone. Ab dann verbindet es sich von selbst.</li>
+    </ol>
+  </section>
+
+  <section>
+    <h2>Sitzplan und Mitarbeit</h2>
+    <p>Klassen legst du am Mac unter <em>„Klassen und Mitarbeit …“</em> an: Namen eintippen oder einen Sitzplan aus Excel laden.
+      Jede Zelle ist ein Platz, eine leere Zelle ein freier Platz, die Tafel ist unten.
+      <a href="Sitzplan-Vorlage.csv" download>Vorlage herunterladen (CSV)</a>.</p>
+    <p>Im Unterricht tippst du einmal für eine Meldung und doppelt, um eine zurückzunehmen. Der Export zeigt pro Stunde <strong>~</strong> (einmal), <strong>+</strong> (zweimal) oder <strong>++</strong> (dreimal und öfter).</p>
+  </section>
+
+  <section>
+    <h2>Voraussetzungen</h2>
+    <table>
+      <tr><td>Mac</td><td>macOS 14 Sonoma oder neuer, Microsoft PowerPoint für Mac</td></tr>
+      <tr><td>Fernbedienung</td><td>iPhone oder iPad mit iOS / iPadOS 17 oder neuer</td></tr>
+      <tr><td>Verbindung</td><td>Gleiches WLAN oder Bluetooth – kein Internet nötig</td></tr>
+      <tr><td>Preis</td><td>Kostenlos, Quellcode offen auf <a href="https://github.com/DieGeduld/folienheld">GitHub</a></td></tr>
+    </table>
+  </section>
+
+  <section>
+    <h2>Häufige Fragen</h2>
+    <details><summary>Warum gibt es die Mac-App nicht im App Store?</summary>
+      <p>Folienheld steuert PowerPoint per AppleScript und springt per Tastendruck direkt zu Folien. Beides erlaubt der Mac App Store nicht. Die Mac-App ist deshalb von Apple geprüft (notarisiert) und hier zum Download.</p></details>
+    <details><summary>Der Mac wird nicht gefunden.</summary>
+      <p>Am iPhone unter Einstellungen → Folienheld „Lokales Netzwerk“ erlauben. Beide Geräte brauchen WLAN oder Bluetooth eingeschaltet, die Mac-App muss laufen.</p></details>
+    <details><summary>Ein Sprung zu einer Folie läuft sichtbar durch alle Folien.</summary>
+      <p>In der Mac-App unter „Einrichtung …“ die Bedienungshilfen erlauben. Dann springt Folienheld direkt.</p></details>
+    <details><summary>Wo liegen die Mitarbeitsdaten?</summary>
+      <p>Nur auf deinem Mac. Das iPhone zeigt sie an, speichert sie aber nicht. Übertragen wird verschlüsselt und direkt zwischen deinen Geräten.</p></details>
+    <details><summary>Funktioniert das auch mit Keynote, Windows oder Android?</summary>
+      <p>Derzeit nur PowerPoint am Mac mit iPhone oder iPad.</p></details>
+  </section>
+</main>
+
+<footer>
+  <div>
+    <a href="datenschutz.html">Datenschutz</a>
+    <a href="impressum.html">Impressum</a>
+    <a href="https://github.com/DieGeduld/folienheld">Quellcode</a>
+    <a href="https://github.com/DieGeduld/folienheld/issues">Fehler melden</a>
+    <p>Folienheld ist ein freies Projekt, nicht verbunden mit Microsoft oder Apple. PowerPoint ist eine Marke der Microsoft Corporation.</p>
+  </div>
+</footer>
+</body>
+</html>
