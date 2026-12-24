@@ -8,6 +8,7 @@ Der Wegwerf-Prototyp dazu mit allen Messungen an echten Geräten liegt in `Proto
 - `Pruefung`: alle Prüfungen, ohne Geräte. `./pruefen.sh` (rund 30 s), `./pruefen.sh Routes` für einen Teil.
 - `Pruefung.iOS`: dieselben Prüfungen im iPhone-Simulator, nur ohne die echte Bonjour-Suche. `./simulator.sh` (rund 40 s).
   Nicht gleichzeitig mit `pruefen.sh`, denn beide benutzen dieselben Anschlüsse.
+- Unter Windows laufen sie bei GitHub, nach jedem Hochladen des Zweigs `alle-systeme` (`.github/workflows/kern-windows.yml`).
 
 ## So benutzen ihn die Apps
 
@@ -68,13 +69,14 @@ Eiliges (Befehle, Stand) überholt Großes (Folienbilder, Notizen, Sitzpläne), 
 
 ## Was geprüft ist und was nicht
 
-Geprüft auf dem Mac und im iPhone-Simulator: offizielle Noise-Testdaten für beide Muster; dieselben Muster mit P-256 gegen eine zweite,
+Geprüft auf dem Mac, im iPhone-Simulator und unter Windows (bei GitHub, Windows Server mit Intel/AMD und Windows 11 mit ARM): offizielle Noise-Testdaten für beide Muster; dieselben Muster mit P-256 gegen eine zweite,
 unabhängige Umsetzung mit Apples CryptoKit (`Pruefung/gegenprobe.swift`); jedes veränderte, wiederholte, verschluckte oder vertauschte
 Paket fällt auf; Angriffe mit abfotografiertem Code; Störer; Funkloch; 20-mal zurück in die App; Wechsel der Wege; zwei Handys, zwei Rechner;
 alte und neue Version. Auf 18 absichtlich eingebaute Fehler schlugen die Prüfungen jedes Mal an.
 
 Noch offen, weil dafür Geräte oder die fertigen Apps nötig sind:
-- **Windows:** Der Kern lief dort noch nie, die Sperre für unsignierte Programme (Smart App Control) lässt es nicht zu.
+- **Ein echter Windows-PC:** Bei GitHub spricht der Rechner nur mit sich selbst, ohne WLAN, Bluetooth und PowerPoint. Auf einem PC mit
+  Smart App Control läuft der Kern erst mit Signatur, die Sperre lässt unsignierte Programme nicht zu.
 - **Echtes Bluetooth:** Es ist hier nachgebildet, mit 40 KB/s und den Eigenheiten des iPhones. Den Anschluss an das System gibt es noch nicht.
 - **Echtes iPhone und Android:** Für das iPhone baut der Kern ohne Warnung, gelaufen ist er dort noch nicht.
 - **Echtes WLAN:** Das Handy sendet nur noch ein Lebenszeichen je Sekunde, im Prototyp waren es zehn. Ob der Laserpointer damit genauso

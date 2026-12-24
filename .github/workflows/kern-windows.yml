@@ -3,7 +3,7 @@ name: Kern unter Windows
 on:
   push:
     branches: [alle-systeme]
-    paths: [AlleSysteme/**, .github/workflows/kern-windows.yml]
+    paths: [AlleSysteme/**, "!AlleSysteme/**.md", .github/workflows/kern-windows.yml]
   workflow_dispatch:
 permissions:
   contents: read
