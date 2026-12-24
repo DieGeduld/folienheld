@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyName>Folienheld.Kern</AssemblyName>
+    <RootNamespace>Folienheld</RootNamespace>
+    <IsAotCompatible>true</IsAotCompatible>
+  </PropertyGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="Pruefung" />
+    <InternalsVisibleTo Include="PruefungSimulator" />
+  </ItemGroup>
+</Project>
