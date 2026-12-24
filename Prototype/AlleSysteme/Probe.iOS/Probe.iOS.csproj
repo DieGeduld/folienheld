@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0-ios</TargetFramework>
+    <SupportedOSPlatformVersion>17.0</SupportedOSPlatformVersion>
+    <NoWarn>CA1422</NoWarn>   <!-- Vibration: den Nachfolger des veralteten Aufrufs gibt es erst ab iOS 17.5 -->
+    <AssemblyName>FolienheldProbe</AssemblyName>
+    <RootNamespace>Probe.iOS</RootNamespace>
+    <ApplicationId>at.folienheld.probe</ApplicationId>
+    <ApplicationTitle>Folienheld-Probe</ApplicationTitle>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Avalonia.iOS" Version="$(AvaloniaVersion)" />
+    <ProjectReference Include="..\Probe\Probe.csproj" />
+  </ItemGroup>
+</Project>
