@@ -28,6 +28,7 @@ final class ShowController {
     @ObservationIgnored private var physical = 0       // physische Foliennummer
     @ObservationIgnored private var busy = false
     @ObservationIgnored private var wrongCodes = 0
+    @ObservationIgnored private var controller = ""    // Token des Geräts, das gerade steuert
     @ObservationIgnored private var awake: NSObjectProtocol?   // verhindert Ruhezustand während der Show
 
     static var computerName: String { Foundation.Host.current().localizedName ?? "Mac" }
@@ -52,7 +53,7 @@ final class ShowController {
         }
         book.onChange = { [weak self] in self?.sendClasses() }
         link.onDisconnect = { [weak self] _ in self?.pointer.hide() }   // Punkt nie stehen lassen
-        link.shouldAccept = { [weak self] peer, context in self?.accept(peer, context) ?? false }
+        link.shouldAccept = { [weak self] _, context in self?.accept(context) ?? false }
         UserDefaults.standard.set(code, forKey: "pairingCode")
         link.start()
         Task {   // Polling: erkennt Blättern direkt am Mac (Tastatur, Klicker)
@@ -148,20 +149,21 @@ final class ShowController {
         }
     }
 
-    private func accept(_ peer: MCPeerID, _ context: Data?) -> Bool {
+    private func accept(_ context: Data?) -> Bool {
         let hello = context.flatMap { Wire.decode(Hello.self, $0) }
         let requireCode = UserDefaults.standard.object(forKey: "requireCode") as? Bool ?? true
-        switch Pairing.decide(hello, peer: peer.displayName, code: code, known: known, connected: link.connected.map(\.displayName), requireCode: requireCode) {
-        case .accept: return true
+        switch Pairing.decide(hello, code: code, known: known, connected: link.connecting || !link.connected.isEmpty ? controller : nil, requireCode: requireCode) {
+        case .accept: break
         case .acceptAndLearn(let token):
             known.insert(token)
             code = Pairing.newCode()   // Code gilt nur einmal
-            return true
         case .reject(let wrongCode):
             if wrongCode { wrongCodes += 1 }
             if wrongCodes >= 5 { code = Pairing.newCode(); wrongCodes = 0 }   // Durchprobieren erschweren
             return false
         }
+        controller = hello?.token ?? ""
+        return true
     }
 
     /// Alle gekoppelten Geräte vergessen und trennen; danach braucht jedes Gerät wieder den Code.

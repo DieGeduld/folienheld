@@ -9,6 +9,15 @@ struct RemoteView: View {
 
     var body: some View {
         VStack(spacing: 8) {
+            if client.link.connected.isEmpty {   // abgerissen: letzter Stand bleibt stehen, bis die Verbindung wieder da ist
+                VStack(spacing: 4) {
+                    Label { Text("Verbindung unterbrochen – verbinde neu …") } icon: { ProgressView() }
+                    if let e = client.pairingError { Text(e).font(.caption).foregroundStyle(.orange) }
+                    Button("Zur Mac-Liste") { client.reconnecting = false }.font(.caption)
+                }
+                .padding(8).frame(maxWidth: .infinity)
+                .background(.orange.opacity(0.15), in: RoundedRectangle(cornerRadius: 8)).padding(.horizontal)
+            }
             if !client.classes.isEmpty {
                 Picker("Ansicht", selection: $rating) {
                     Label("Folien", systemImage: "play.rectangle").tag(false)
@@ -16,13 +25,16 @@ struct RemoteView: View {
                 }
                 .pickerStyle(.segmented).padding(.horizontal)
             }
-            if rating, !client.classes.isEmpty {
-                RatingView(client: client)
-            } else if let s = client.state, s.phase == .showing {
-                PresentView(client: client, state: s)
-            } else {
-                StartView(client: client).frame(maxHeight: .infinity)
+            Group {
+                if rating, !client.classes.isEmpty {
+                    RatingView(client: client)
+                } else if let s = client.state, s.phase == .showing {
+                    PresentView(client: client, state: s)
+                } else {
+                    StartView(client: client).frame(maxHeight: .infinity)
+                }
             }
+            .disabled(client.link.connected.isEmpty)   // Befehle gingen jetzt verloren
         }
     }
 }
@@ -184,6 +196,7 @@ struct PointerSlide: View {
     let client: Client
     let slide: Int
     @State private var size = CGSize.zero
+    @GestureState private var touching = false   // fällt auch zurück, wenn iOS die Geste abbricht; onEnded käme dann nie
     @State private var finger: CGPoint?       // aktuelle Fingerposition
     @State private var touch = 0              // zählt Berührungen, damit alte Halte-Timer verfallen
     @State private var holding = false        // Haltezeit läuft für diese Berührung schon
@@ -201,15 +214,21 @@ struct PointerSlide: View {
             }
             .onGeometryChange(for: CGSize.self) { $0.size } action: { size = $0 }
             .gesture(DragGesture(minimumDistance: 0)
+                .updating($touching) { _, on, _ in on = true }
                 .onChanged { v in
                     finger = v.location
                     if active { send(v.location) } else if !holding { holding = true; armHold(start: v.startLocation) }
-                }
-                .onEnded { _ in
-                    if active { client.send(.pointerUp) }
-                    active = false; holding = false; finger = nil; touch += 1
                 })
+            .onChange(of: touching) { _, on in if !on { release() } }
+            .onDisappear { release() }
             .sensoryFeedback(.impact(weight: .medium), trigger: active) { _, on in on }
+            // Verbindung weg: sonst sendet die Schleife nach der Neuverbindung eine alte Position.
+            .onChange(of: client.link.connected.isEmpty) { _, gone in if gone { release() } }
+    }
+
+    private func release() {
+        if active { client.send(.pointerUp) }
+        active = false; holding = false; finger = nil; touch += 1
     }
 
     private func armHold(start: CGPoint) {
@@ -220,6 +239,12 @@ struct PointerSlide: View {
             guard id == touch, !active, let f = finger, hypot(f.x - start.x, f.y - start.y) < 12 else { return }
             active = true
             send(f, force: true)
+            // Nachsenden, solange der Finger liegt: Die letzte Position kommt auch an, wenn ein Paket verloren ging
+            // oder der Drosselung zum Opfer fiel – sonst bleibt der Punkt am Beamer hinter dem Finger stehen.
+            while id == touch, active {
+                try? await Task.sleep(for: .seconds(Self.interval))
+                if id == touch, active, let f = finger { send(f) }
+            }
         }
     }
 

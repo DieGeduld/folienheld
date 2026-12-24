@@ -21,6 +21,8 @@ final class Client {
     /// Mac, für den gerade der Kopplungscode abgefragt wird.
     var codeFor: MCPeerID?
     private(set) var pairingError: String?
+    /// Verbindung abgerissen, Neuverbindung läuft: Fernbedienung bleibt sichtbar statt der Mac-Liste.
+    var reconnecting = false
 
     // ponytail: Token in UserDefaults statt Schlüsselbund; reicht, solange niemand das iPhone ausliest.
     @ObservationIgnored private let token: String = {
@@ -44,9 +46,10 @@ final class Client {
         link.inviteContext = { [weak self] _ in self.map { Wire.encode(Hello(token: $0.token, code: $0.code)) } }
         link.onConnect = { [weak self] peer in
             guard let self else { return }
-            paired.insert(peer.displayName); code = nil; pairingError = nil; failures = 0
+            paired.insert(peer.displayName); code = nil; pairingError = nil; failures = 0; reconnecting = false
             send(.requestState)
         }
+        link.onDisconnect = { [weak self] _ in self?.reconnecting = true }
         link.onFailed = { [weak self] peer in
             guard let self else { return }
             if code != nil {
@@ -55,16 +58,14 @@ final class Client {
                 codeFor = peer; code = nil
                 return
             }
-            // Gekoppelt, aber gescheitert: oft nur, weil der Mac die alte Verbindung noch hält oder kurz weg war.
-            // Die Suche startet von selbst neu und versucht es wieder; erst nach 3 Fehlschlägen aufgeben.
+            // Gekoppelt, aber gescheitert: meist schlechte Verbindung, oder der Mac hält die alte noch. Die Suche startet
+            // von selbst neu und versucht es weiter. Kopplung nicht verwerfen (sonst endet das automatische Verbinden);
+            // nach 3 Fehlschlägen nur den Weg zum Code zeigen, falls der Mac das Gerät wirklich vergessen hat.
+            // ponytail: Neuversuch etwa jede Sekunde (Link.beat); Backoff, falls der Akku leidet.
             failures += 1
-            guard failures >= 3 else { return }
-            // Mac kennt das Gerät nicht mehr (vergessen, neu installiert ...): direkt nach dem Code fragen.
-            failures = 0
-            link.preferredHost = nil
-            paired.remove(peer.displayName)
-            pairingError = "\(peer.displayName) kennt dieses Gerät nicht mehr. Bitte den Code aus der Menüleiste eingeben."
-            codeFor = peer
+            if failures >= 3 {
+                pairingError = "\(peer.displayName) antwortet gerade nicht, Folienheld versucht es weiter. Hat der Mac dieses Gerät vergessen: in der Mac-Liste lange auf den Mac drücken → „Mit Code verbinden“."
+            }
         }
     }
 

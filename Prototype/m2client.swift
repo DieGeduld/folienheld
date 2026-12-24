@@ -41,10 +41,22 @@ import Foundation
         let t0 = Date()
         while link.found.isEmpty, Date().timeIntervalSince(t0) < 15 { try? await Task.sleep(for: .milliseconds(100)) }
         guard let mac = link.found.first else { print("FAIL kein Mac gefunden"); exit(1) }
-        link.connect(mac)
+        if link.connected.isEmpty, !link.connecting { link.connect(mac) }   // sonst verbindet Link schon von selbst
         guard await wait(10), let s0 = state else { print("FAIL keine Verbindung/kein Stand"); exit(1) }
         print("verbunden mit \(mac.displayName) nach \(Int(Date().timeIntervalSince(t0) * 1000)) ms: \(s0)")
         if CommandLine.arguments.contains("pair") { print("angenommen"); exit(0) }
+        if CommandLine.arguments.contains("reopen") {   // App 10× kurz schließen und öffnen: Zeit bis zum nächsten Stand vom Mac
+            var times: [Int] = []
+            for _ in 0..<10 {
+                link.stop()
+                try? await Task.sleep(for: .milliseconds(500))
+                let t = Date()
+                link.start()
+                guard await wait(10) else { print("FAIL nicht wieder verbunden"); exit(1) }
+                times.append(Int(Date().timeIntervalSince(t) * 1000))
+            }
+            print("reopen: Median \(times.sorted()[5]) ms, Max \(times.max()!) ms"); exit(0)
+        }
         if CommandLine.arguments.contains("mark") {   // Mitarbeit: 3× Plus, 1× zurück, Stand vom Mac prüfen
             try? await Task.sleep(for: .milliseconds(500))
             guard let p = classes.first, let who = p.students.first else { print("FAIL keine Klasse"); exit(1) }
@@ -66,7 +78,10 @@ import Foundation
                 try? await Task.sleep(for: .milliseconds(33))
             }
             print("pointer: 4 s gezeichnet"); fflush(stdout)
-            try? await Task.sleep(for: .seconds(2))   // Punkt bleibt stehen, solange der Finger liegt
+            for _ in 0..<60 {   // Punkt bleibt stehen, solange der Finger liegt: Das iPhone sendet weiter
+                link.send(Wire.encode(Command.pointer(x: 0.8, y: 0.5)), reliable: false)
+                try? await Task.sleep(for: .milliseconds(33))
+            }
             link.send(Wire.encode(Command.pointerUp))
             try? await Task.sleep(for: .milliseconds(500))
             print("pointerUp gesendet"); exit(0)

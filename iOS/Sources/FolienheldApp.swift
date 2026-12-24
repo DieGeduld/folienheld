@@ -9,11 +9,12 @@ struct FolienheldApp: App {
     var body: some Scene {
         WindowGroup {
             Group {
-                if client.link.connected.isEmpty { MacList(client: client) } else { RemoteView(client: client) }
+                if client.link.connected.isEmpty && !client.reconnecting { MacList(client: client) } else { RemoteView(client: client) }
             }
-            // iOS trennt bei Sperre/App-Wechsel; beim Zurückkommen neu suchen und automatisch verbinden.
+            // iOS trennt bei Sperre/App-Wechsel; beim Zurückkommen neu suchen und automatisch verbinden. Kontrollzentrum und
+            // Hinweise machen die App nur kurz inaktiv, da steht die Verbindung noch und darf nicht neu starten.
             .onChange(of: phase, initial: true) { _, p in
-                if p == .active { client.link.start() } else if p == .background { client.link.stop() }
+                if p == .active, client.link.connected.isEmpty { client.link.start() } else if p == .background { client.link.stop() }
             }
             // Während der Präsentation keine automatische Sperre; danach wieder normal.
             .onChange(of: client.state?.phase == .showing && !client.link.connected.isEmpty, initial: true) { _, on in

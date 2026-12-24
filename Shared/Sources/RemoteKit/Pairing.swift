@@ -14,10 +14,11 @@ public enum Pairing {
     public enum Decision: Equatable { case accept, acceptAndLearn(String), reject(wrongCode: Bool) }
 
     /// Darf dieses Gerät steuern? Nur ein Steuergerät gleichzeitig; dasselbe Gerät darf sich neu verbinden.
+    /// `connected`: Token des Geräts, das gerade steuert. Der Name taugt dafür nicht, iOS nennt jedes iPhone „iPhone“.
     /// `requireCode: false` = jedes Gerät darf ohne Code (bequem zu Hause, unsicher im Klassenraum).
-    public static func decide(_ hello: Hello?, peer: String, code: String, known: Set<String>, connected: [String], requireCode: Bool = true) -> Decision {
+    public static func decide(_ hello: Hello?, code: String, known: Set<String>, connected: String?, requireCode: Bool = true) -> Decision {
         guard let hello, !hello.token.isEmpty else { return .reject(wrongCode: false) }
-        if !connected.isEmpty, !connected.contains(peer) { return .reject(wrongCode: false) }
+        if let connected, connected != hello.token { return .reject(wrongCode: false) }
         if known.contains(hello.token) || !requireCode { return .accept }
         if let c = hello.code { return c == code ? .acceptAndLearn(hello.token) : .reject(wrongCode: true) }
         return .reject(wrongCode: false)

@@ -57,18 +57,18 @@ let deck = Deck(parsing: "1 false 0\n2 false 0\n3 true 0\n4 false 2\n5 false 0\n
 
 @Test func kopplung() {
     let known: Set<String> = ["T1"]
-    #expect(Pairing.decide(Hello(token: "T1"), peer: "iPhone", code: "1234", known: known, connected: []) == .accept)
-    #expect(Pairing.decide(Hello(token: "T2", code: "1234"), peer: "iPad", code: "1234", known: known, connected: []) == .acceptAndLearn("T2"))
-    #expect(Pairing.decide(Hello(token: "T2", code: "9999"), peer: "iPad", code: "1234", known: known, connected: []) == .reject(wrongCode: true))
-    #expect(Pairing.decide(Hello(token: "T2"), peer: "iPad", code: "1234", known: known, connected: []) == .reject(wrongCode: false))
-    #expect(Pairing.decide(nil, peer: "x", code: "1234", known: known, connected: []) == .reject(wrongCode: false))
+    #expect(Pairing.decide(Hello(token: "T1"), code: "1234", known: known, connected: nil) == .accept)
+    #expect(Pairing.decide(Hello(token: "T2", code: "1234"), code: "1234", known: known, connected: nil) == .acceptAndLearn("T2"))
+    #expect(Pairing.decide(Hello(token: "T2", code: "9999"), code: "1234", known: known, connected: nil) == .reject(wrongCode: true))
+    #expect(Pairing.decide(Hello(token: "T2"), code: "1234", known: known, connected: nil) == .reject(wrongCode: false))
+    #expect(Pairing.decide(nil, code: "1234", known: known, connected: nil) == .reject(wrongCode: false))
     // Nur ein Steuergerät: anderes Gerät wird abgewiesen, selbst mit gültigem Token; dasselbe darf neu verbinden.
-    #expect(Pairing.decide(Hello(token: "T1"), peer: "iPad", code: "1234", known: known, connected: ["iPhone"]) == .reject(wrongCode: false))
-    #expect(Pairing.decide(Hello(token: "T1"), peer: "iPhone", code: "1234", known: known, connected: ["iPhone"]) == .accept)
+    #expect(Pairing.decide(Hello(token: "T1"), code: "1234", known: known, connected: "T2") == .reject(wrongCode: false))
+    #expect(Pairing.decide(Hello(token: "T1"), code: "1234", known: known, connected: "T1") == .accept)
     #expect(Pairing.newCode().count == 4)
     // Code abgeschaltet: unbekanntes Gerät darf, aber weiterhin nur eines gleichzeitig
-    #expect(Pairing.decide(Hello(token: "T9"), peer: "iPad", code: "1234", known: known, connected: [], requireCode: false) == .accept)
-    #expect(Pairing.decide(Hello(token: "T9"), peer: "iPad", code: "1234", known: known, connected: ["iPhone"], requireCode: false) == .reject(wrongCode: false))
+    #expect(Pairing.decide(Hello(token: "T9"), code: "1234", known: known, connected: nil, requireCode: false) == .accept)
+    #expect(Pairing.decide(Hello(token: "T9"), code: "1234", known: known, connected: "T1", requireCode: false) == .reject(wrongCode: false))
 }
 
 @Test func sitzplan() {
