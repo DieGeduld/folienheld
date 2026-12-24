@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using System.IO.Pipelines;
+using System.Net;
 using System.Security.Cryptography;
 using System.Text;
 
@@ -127,15 +128,18 @@ static partial class Checks
             && Json("""{"art":"state","phase":9}""") is State { Phase: (Phase)9 }
             && new[] { """{"art":"goTo"}""", """{"art":"choose","presentation":null}""", """{"slide":3}""", "", "[]", "null", """{"art":"next" """, "\0\0" }.All(t => Json(t) is null));
 
-        byte[] reply = [0, 0, 0x84, 0, 0, 0, 0, 1, 0, 0, 0, 1,
-            12, .. "_folienheld2"u8, 4, .. "_tcp"u8, 5, .. "local"u8, 0, 0, 12, 0, 1, 0, 0, 0, 120, 0, 9, 6, .. "a1b2c3"u8, 0xC0, 12,
-            6, .. "iPhone"u8, 5, .. "local"u8, 0, 0, 1, 0x80, 1, 0, 0, 0, 120, 0, 4, 192, 168, 1, 23];
+        var reply = Reply(IPAddress.Parse("192.168.1.23"));
         Check("Bonjour-Antwort gelesen", Finder.Addresses(reply) is [var found] && found.ToString() == "192.168.1.23");
         Check("Abgeschnittene Antworten stürzen nicht ab", Enumerable.Range(0, reply.Length).All(n => Finder.Addresses(reply[..n]) is null or []));
         var foreign = (byte[])reply.Clone(); foreign[13] = (byte)'x';
         Check("Fremde Dienste werden übergangen", Finder.Addresses(foreign) is null);
         return Task.CompletedTask;
     }
+
+    /// So antwortet ein Handy auf die Bonjour-Suche.
+    static byte[] Reply(IPAddress phone) => [0, 0, 0x84, 0, 0, 0, 0, 1, 0, 0, 0, 1,
+        12, .. "_folienheld2"u8, 4, .. "_tcp"u8, 5, .. "local"u8, 0, 0, 12, 0, 1, 0, 0, 0, 120, 0, 9, 6, .. "a1b2c3"u8, 0xC0, 12,
+        6, .. "iPhone"u8, 5, .. "local"u8, 0, 0, 1, 0x80, 1, 0, 0, 0, 120, 0, 4, .. phone.GetAddressBytes()];
 
     /// Zwei fertig verschlüsselte Enden. `between` darf jedes Paket vom Rechner zum Handy verändern, verdoppeln, vertauschen oder schlucken.
     static (Link Computer, Link Phone) Connected(Func<byte[], IEnumerable<byte[]>>? between = null)

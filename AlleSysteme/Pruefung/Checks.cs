@@ -24,7 +24,7 @@ static partial class Checks
             catch (Exception e) { Check(p.Method.Name, false, e.ToString()); }
         })));
         // Allein, denn die Anmeldung bei Bonjour gibt es je App nur einmal, und die Handys der anderen Teile überschreiben sie.
-        if (OperatingSystem.IsMacOS() && (only.Length == 0 || only.Contains(nameof(RealBonjour)))) await RealBonjour();
+        if ((OperatingSystem.IsMacOS() || OperatingSystem.IsWindows()) && (only.Length == 0 || only.Contains(nameof(RealBonjour)))) await RealBonjour();
         print(failed == 0 ? "Alles in Ordnung." : $"{failed} Prüfungen fehlgeschlagen.");
         return failed;
     }

@@ -496,11 +496,15 @@ static partial class Checks
         await end.CancelAsync();
     }
 
-    /// 18. So sieht es im normalen WLAN aus: keine eingetippte Adresse, kein Bluetooth, nur die echte Suche über den Systemdienst des Macs
+    /// 18. So sieht es im normalen WLAN aus: keine eingetippte Adresse, kein Bluetooth, nur die echte Suche. Auf dem Mac meldet der
+    /// Systemdienst das Handy, unter Windows antwortet `AnswerBonjour` an seiner Stelle.
     static async Task RealBonjour()
     {
         const int port = 48040;
-        if (Finder.Networks().Count == 0) { print("– Bonjour nicht geprüft: Der Mac ist in keinem Netz."); return; }
+        if (Finder.Networks().Count == 0) { print("– Bonjour nicht geprüft: Der Rechner ist in keinem Netz."); return; }
+        using var answering = new CancellationTokenSource();
+        if (OperatingSystem.IsWindows()) _ = AnswerBonjour(answering.Token);
+        var what = OperatingSystem.IsWindows() ? "Bonjour-Suche mit nachgebauter Antwort" : "Echte Bonjour-Suche";
         var end = new CancellationTokenSource();
         Saved p = new(), c = new();
         var phone = NewPhone(p, port);
@@ -519,7 +523,7 @@ static partial class Checks
         var numbers = await Until(() => phone.Asking is not null && computer.Asking is not null, 8);
         if (computer.Asking is { } question) computer.Answer(question, true);
         var connected = await Until(() => Together(phone, computer), 8);
-        Check("Echte Bonjour-Suche: koppeln und verbinden, ohne eine Adresse zu kennen", numbers < 3000 && connected < 1500, $"Zahl nach {numbers:0} ms, verbunden {connected:0} ms nach dem Bestätigen, {computer.Peer?.Address}");
+        Check($"{what}: koppeln und verbinden, ohne eine Adresse zu kennen", numbers < 3000 && connected < 1500, $"Zahl nach {numbers:0} ms, verbunden {connected:0} ms nach dem Bestätigen, {computer.Peer?.Address}");
 
         // Handy mit neuer Adresse: Die gemerkte hilft nicht mehr.
         List<double> times = [];
@@ -536,9 +540,27 @@ static partial class Checks
             times.Add(await Until(() => Together(phone, computer), 8));
         }
         times.Sort();
-        Check("Echte Bonjour-Suche: 5-mal neu gefunden", times.All(t => t < 3000), $"meist {times[2]:0} ms, höchstens {times[^1]:0} ms");
+        Check($"{what}: 5-mal neu gefunden", times.All(t => t < 3000), $"meist {times[2]:0} ms, höchstens {times[^1]:0} ms");
         await end.CancelAsync();
         await phone.Stop();
+        await answering.CancelAsync();
+    }
+
+    static async Task AnswerBonjour(CancellationToken ct)
+    {
+        using var udp = new UdpClient { ExclusiveAddressUse = false };
+        udp.Client.SetSocketOption(SocketOptionLevel.Socket, SocketOptionName.ReuseAddress, true);   // Windows sucht selbst über diesen Anschluss
+        udp.Client.Bind(new IPEndPoint(IPAddress.Any, 5353));
+        foreach (var (address, _) in Finder.Networks()) udp.JoinMulticastGroup(IPAddress.Parse("224.0.0.251"), address);
+        while (!ct.IsCancellationRequested)
+        {
+            try
+            {
+                var asked = await udp.ReceiveAsync(ct);
+                if ((asked.Buffer[2] & 0x80) == 0 && asked.Buffer.AsSpan().IndexOf("_folienheld2"u8) > 0) await udp.SendAsync(Reply(asked.RemoteEndPoint.Address), asked.RemoteEndPoint, ct);
+            }
+            catch (SocketException) { }   // Windows meldet hier, dass der Fragende schon weg ist
+        }
     }
 
     /// 16. Die Apps rufen alles vom Thread der Oberfläche auf. Darauf darf danach nichts mehr laufen, sonst ruckelt sie, oder beide warten
