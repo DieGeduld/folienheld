@@ -17,14 +17,16 @@ static partial class Checks
     public static async Task<int> Run(Action<string> output, string[] only)
     {
         print = output;
-        Func<Task>[] parts = [Noise, Messages, Links, Lanes, Strangers, PairingFlow, LateScan, Attacks, Reconnect, Silence, Routes, OtherPhone, BadWlan, TwoComputers, Versions, SurfaceThread, Hotspot];
-        await Task.WhenAll(parts.Where(p => only.Length == 0 || only.Contains(p.Method.Name)).Select(p => Task.Run(async () =>
+        Task Try(Func<Task> part) => only.Length > 0 && !only.Contains(part.Method.Name) ? Task.CompletedTask : Task.Run(async () =>
         {
-            try { await p(); }
-            catch (Exception e) { Check(p.Method.Name, false, e.ToString()); }
-        })));
+            try { await part(); }
+            catch (Exception e) { Check(part.Method.Name, false, e.ToString()); }
+        });
+        Func<Task>[] parts = [Noise, Messages, Links, Strangers, PairingFlow, LateScan, Attacks, Reconnect, Silence, Routes, OtherPhone, BadWlan, TwoComputers, Versions, SurfaceThread, Hotspot];
+        await Task.WhenAll(parts.Select(Try));
+        await Try(Lanes);   // allein, denn hier zählen einzelne Millisekunden
         // Allein, denn die Anmeldung bei Bonjour gibt es je App nur einmal, und die Handys der anderen Teile überschreiben sie.
-        if ((OperatingSystem.IsMacOS() || OperatingSystem.IsWindows()) && (only.Length == 0 || only.Contains(nameof(RealBonjour)))) await RealBonjour();
+        if (OperatingSystem.IsMacOS() || OperatingSystem.IsWindows()) await Try(RealBonjour);
         print(failed == 0 ? "Alles in Ordnung." : $"{failed} Prüfungen fehlgeschlagen.");
         return failed;
     }
