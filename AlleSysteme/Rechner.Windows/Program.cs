@@ -26,7 +26,15 @@ static class Program
         AppBuilder.Configure(() => app = new(new Station(desktop, log.Write), quiet: args.Contains(WindowsDesktop.Quiet)))
             .UseWin32().UseSkia().UseHarfBuzz().WithInterFont()
             .With(new Win32PlatformOptions { RenderingMode = [Win32RenderingMode.Software] })   // zwei schlichte Fenster brauchen keine Grafikkarte, deren Treiber abstürzen kann
-            .AfterSetup(_ => ThreadPool.RegisterWaitForSingleObject(open, (_, _) => Dispatcher.UIThread.Post(app.Open), null, Timeout.Infinite, executeOnlyOnce: false))
+            .AfterSetup(_ =>
+            {
+                ThreadPool.RegisterWaitForSingleObject(open, (_, _) => Dispatcher.UIThread.Post(app.Open), null, Timeout.Infinite, executeOnlyOnce: false);
+                Dispatcher.UIThread.UnhandledException += (_, e) =>   // Ein Fehler in einem Fenster soll nicht mitten im Unterricht die Fernbedienung kosten.
+                {
+                    log.Write($"Fehler im Fenster: {e.Exception}");
+                    e.Handled = true;
+                };
+            })
             .StartWithClassicDesktopLifetime([]);
     }
 

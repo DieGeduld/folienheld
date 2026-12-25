@@ -1,17 +1,25 @@
 # Folienheld für alle Systeme
 
 Die zweite, gemeinsame App, unabhängig von der jetzigen in `iOS/`, `Mac/` und `Shared/`. Handys (iPhone, iPad, Android) sind die
-Fernbedienung, Rechner (Mac, Windows) empfangen und steuern PowerPoint. Bisher gibt es nur die Verbindung zwischen beiden, noch keine App.
+Fernbedienung, Rechner (Mac, Windows) empfangen und steuern PowerPoint. Fertig sind die Verbindung und eine erste Fassung der App für
+Windows. Die App fürs Handy fehlt noch, und die jetzige iPhone-App versteht sich mit ihr nicht.
 Der Wegwerf-Prototyp dazu mit allen Messungen an echten Geräten liegt in `Prototype/AlleSysteme`.
 
 - `Kern`: Nachrichten, Kopplung, Verschlüsselung, Finden und Wiederverbinden. .NET 10 ohne fremde Pakete, ohne Oberfläche.
-- `Funk`: Bluetooth für iPhone und iPad (`PhoneRadio`) und für den Mac (`ComputerRadio`). Für Windows und Android fehlt es noch.
+- `Funk`: Bluetooth für iPhone und iPad (`PhoneRadio`) und für den Mac (`ComputerRadio`). Für Windows steht es in `Rechner.Windows`, für
+  Android fehlt es noch.
+- `Rechner`: die App am Rechner, soweit sie auf jedem System gleich ist, mit Fenstern in Avalonia. `Station` ist alles ohne Oberfläche.
+- `Rechner.Windows`: was Windows anders macht. `./windows-bauen.sh` baut die App auf dem Mac nach `ausgabe/windows/Folienheld`.
 - `Pruefung`: alle Prüfungen, ohne Geräte. `./pruefen.sh` (rund 30 s), `./pruefen.sh Routes` für einen Teil.
 - `Pruefung.iOS`: dieselben Prüfungen im iPhone-Simulator, nur ohne die echte Bonjour-Suche. `./simulator.sh` (rund 40 s).
   Nicht gleichzeitig mit `pruefen.sh`, denn beide benutzen dieselben Anschlüsse.
 - `Pruefung.Mac`: Gegenstelle für ein echtes iPhone. `./geraet.sh "iPhone 13" bauen installieren WlanTraffic` und so weiter, die Schritte
   stehen oben im Skript. Die Testapp heißt auf beiden Geräten „Folienheld-Test“.
-- Unter Windows laufen sie bei GitHub, nach jedem Hochladen des Zweigs `alle-systeme` (`.github/workflows/windows.yml`).
+- `Pruefung.Rechner`: Prüfungen der App am Rechner, ohne Geräte und ohne PowerPoint. `./pruefen-rechner.sh` (rund 10 s),
+  `./pruefen-rechner.sh Remote Busy` für einzelne Teile. Bilder aller Fenster liegen danach in
+  `ausgabe/bin/Pruefung.Rechner/release/bilder`. Geht auch gleichzeitig mit `pruefen.sh`.
+- Unter Windows laufen beide bei GitHub, nach jedem Hochladen des Zweigs `alle-systeme` (`.github/workflows/windows.yml`). Dort kommt dazu,
+  was es nur unter Windows gibt, und `start.ps1` startet und bedient die fertige App. Bilder davon hängen 5 Tage lang am Durchlauf.
 
 ## So benutzen ihn die Apps
 
@@ -73,9 +81,30 @@ Eiliges (Befehle, Stand) überholt Großes (Folienbilder, Notizen, Sitzpläne), 
 nur drei sind zugleich unterwegs. Sonst hortet der Mac für Bluetooth 8 KB, und Eiliges wartet dahinter fast 0,4 s. Vom Laserpointer zählt nur
 der neueste Punkt.
 
+## Die App am Rechner
+
+Ein Symbol neben der Uhr, dazu zwei Fenster. Beim ersten Start steht gleich der QR-Code da. Schließt man das Fenster, läuft die App weiter; ein
+zweiter Start holt es wieder hervor. Adminrechte braucht sie nicht, auch keine Freigabe in der Firewall, denn sie nimmt keine Verbindungen an.
+
+- **Ordner:** unter Windows `%LOCALAPPDATA%\Folienheld` mit `klassen.json` (derselbe Aufbau wie bei der jetzigen Mac-App), `einstellungen.json`,
+  `kopplungen` (von Windows für das Benutzerkonto verschlüsselt) und `protokoll.txt` seit dem letzten Start.
+  **Am Mac nie den Ordner der jetzigen App nehmen:** Dort hieße er gleich, und darin liegen echte Klassen.
+- **PowerPoint:** hängt sich nur an ein laufendes an und startet nie selbst eins. Ein Befehl darf höchstens 1,5 s liegen, sonst verfällt er. Ist
+  PowerPoint beschäftigt, etwa mit einem offenen Dialog, bleibt der letzte Stand stehen, und das Handy erfährt den Grund.
+- **Folienbilder** entstehen erst, wenn das Handy darum bittet. Neue Kennung, neue Bilder: wenn eine andere Präsentation dran ist, Folien
+  dazukommen oder verschwinden, spätestens 2 s nach dem Speichern und beim Start der Show, falls Folien ausgeblendet wurden.
+- **Klassen:** Kleiner machen lässt sich ein Sitzplan nur, solange kein Name verloren geht. Eine beschädigte Datei wird beiseitegelegt, nie
+  überschrieben.
+
 ## Was geprüft ist und was nicht
 
-Geprüft auf dem Mac, im iPhone-Simulator und unter Windows (bei GitHub, Windows Server mit Intel/AMD und Windows 11 mit ARM):
+**Die App für Windows** läuft bei GitHub auf Windows Server mit Intel/AMD und Windows 11 mit ARM: startet, zeigt ihr Fenster, versteckt es beim
+Schließen, braucht im Hintergrund keine messbare Rechenzeit. PowerPoint spielt dort ein zweites Programm, das sich wie das echte bei Windows
+anmeldet und die Eigenheiten nachmacht, die am echten gemessen sind. Geprüft sind auch Laserpunkt (Ort, Farbe, Klicks gehen durch, nach 1 s weg;
+nur auf dem Server, sonst liegt dort ein Fenster von Windows davor), verschlüsselte Kopplungen und der Start beim Anmelden. Auf 15 absichtlich
+eingebaute Fehler schlugen die Prüfungen an.
+
+Den Kern geprüft auf dem Mac, im iPhone-Simulator und unter Windows (bei GitHub, Windows Server mit Intel/AMD und Windows 11 mit ARM):
 offizielle Noise-Testdaten für beide Muster; dieselben Muster mit P-256 gegen eine zweite, unabhängige Umsetzung mit Apples CryptoKit (`Pruefung/gegenprobe.swift`); jedes veränderte, wiederholte, verschluckte oder vertauschte
 Paket fällt auf; Angriffe mit abfotografiertem Code; Störer; Funkloch; 20-mal zurück in die App; Wechsel der Wege; zwei Handys, zwei Rechner;
 alte und neue Version; klemmender Funk. Auf 25 absichtlich eingebaute Fehler schlugen die Prüfungen jedes Mal an.
@@ -94,10 +123,10 @@ fehlte keiner. Unter Dauerlast (Bilder und Laserpointer zugleich, 1 Minute) hiel
 rund 0,3 s. Die Apps sollen Bilder über Bluetooth deshalb klein halten und vorab laden.
 
 Noch offen, weil dafür Geräte oder die fertigen Apps nötig sind:
-- **Ein echter Windows-PC:** Bei GitHub spricht der Rechner nur mit sich selbst, ohne WLAN, Bluetooth und PowerPoint. Auf einem PC mit
-  Smart App Control läuft der Kern erst mit Signatur, die Sperre lässt unsignierte Programme nicht zu.
-- **Bluetooth unter Windows und Android:** Den Anschluss an das System gibt es dort noch nicht. Die Nachbildung in `Pruefung` folgt den
-  Messungen mit iPhone und Mac.
+- **Die App auf einem echten Windows-PC:** mit dem echten PowerPoint, mit WLAN und mit Bluetooth ist sie noch nie gelaufen, auch nicht mit
+  Beamer und Referentenansicht. Auf einem PC mit Smart App Control startet sie erst mit Signatur.
+- **Bluetooth unter Windows:** `Radio` folgt dem Skript, das am echten PC mit einem iPhone klappte (`Prototype/AlleSysteme/Windows/funk.ps1`),
+  gelaufen ist es noch nie. Bei GitHub zeigt sich nur, dass die App ohne Bluetooth nicht stolpert.
 - **Android:** noch nichts gelaufen.
 - **Andere Netze:** Gemessen ist nur das WLAN, das dieser Mac selbst freigibt. Schul-WLAN, Router und Hotspot des Handys fehlen.
 - **Akku:** Was der Takt des Rechners das Handy kostet, ist nicht gemessen.

@@ -31,7 +31,7 @@ Pruefe 'Noch einmal gestartet: Fenster wieder da' ((Fenster) -eq 'Folienheld')
 Start-Sleep 1; Bild 'App 2 wieder da'
 $ordner = "$env:LOCALAPPDATA/Folienheld"
 $text = Get-Content "$ordner/protokoll.txt" -Raw
-Pruefe 'Kein Absturz im Protokoll' ($text -notmatch 'Abgestürzt|Fehler in der App')
+Pruefe 'Kein Absturz im Protokoll' ($text -notmatch 'Abgestürzt|Fehler (in der App|im Fenster)')
 Get-ChildItem $ordner | Select-Object Name, Length | Format-Table | Out-String
 $text
 if (-not $app.HasExited) { $app.Kill() }

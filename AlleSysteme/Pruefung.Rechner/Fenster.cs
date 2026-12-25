@@ -29,7 +29,7 @@ static partial class Checks
     static async Task UseWindows()
     {
         var pictures = Directory.CreateDirectory(Path.Combine(AppContext.BaseDirectory, "bilder")).FullName;
-        await using var room = new Room(47907);
+        await using var room = new Room(47707);
         var deck = room.Desk.Office!.Open("Planeten.pptx", @"C:\Schule\", Five());
         room.Desk.Office.Close(deck);
         room.Open();

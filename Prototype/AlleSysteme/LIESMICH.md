@@ -143,6 +143,15 @@ Windows-Laptop (Windows 11 Home 25H2, PowerPoint 365), im WLAN des Macs, der zug
   Durchgängen 10 von 10, meist in 0,02 bis 0,3 s; über das Gateway meist 6 bis 13 ms.
 - Der Laserpunkt liegt an der richtigen Stelle über der laufenden Show und verschwindet beim Loslassen. Blättern vom Handy aus, Neuverbinden
   nach einem Abbruch und das Ende durch Esc klappen auch (`laser.ps1`, gezeichnet mit Bordmitteln von Windows, Handy nachgestellt).
+- Am 25.12.2026 nachgemessen, 0 Fehler (`anhaengen.ps1`, `nebenwirkungen.ps1`):
+  - PowerPoint meldet sich 1,4 s nach dem Start bei Windows an, auch wenn es vorn bleibt. Hält ein Programm nur einen Verweis darauf fest,
+    läuft es nach dem Schließen unsichtbar weiter; nach dem Loslassen endet es in 2,4 s.
+  - Nach der letzten Folie ist `State` 5 und `View.Slide` leer. Zurück führt auf die letzte Folie, noch einmal Weiter beendet die Show.
+  - `SlideShowWindow.HWND` ist leer, das Fenster findet man über die Klasse `screenClass`.
+  - „Last Save Time“ ist zuverlässig, bei nie gespeicherten Präsentationen gibt es einen Fehler. Die heißen alle „Präsentation1“.
+  - In der geschützten Ansicht ist `Presentations.Count` 0 und `ProtectedViewWindows.Count` 1.
+  - Lesen, Bilder, Show, Springen und Schwarz lassen die Datei unverändert. Nur `NotesPage` legte bei Folien ohne Notizen eine Seite an, davor
+    schützt `HasNotesPage`. Springen und Weiter heben Schwarz auf.
 - Startet ein Skript die Show, während am PC ein anderes Programm vorn ist, bleibt sie dahinter. Die richtige App muss sie selbst nach vorn
   holen, so wie `laser.ps1`.
 - **Der WLAN-Adapter schläft beim Empfangen ein**, auch entsperrt und am Netzteil. Sendet das Handy nach 1 s Funkstille zuerst, kommt

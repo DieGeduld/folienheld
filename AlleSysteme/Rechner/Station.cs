@@ -20,6 +20,7 @@ public interface IDesktop
     /// Verschlüsselt, was nur dieses Benutzerkonto lesen darf.
     byte[] Protect(byte[] data);
     byte[] Unprotect(byte[] data);
+    /// Lässt es sich nicht ändern, etwa auf einem verwalteten Schul-PC, bleibt es, wie es war.
     bool StartsAtLogin { get; set; }
     /// Siehe `Computer.Bluetooth`. null: Hier gibt es keins.
     Func<CancellationToken, IAsyncEnumerable<Nearby>>? Bluetooth { get; }
@@ -79,7 +80,9 @@ public sealed class Station
         set
         {
             field = value;
-            if (Show is not null) Files.Write(settingsFile, JsonSerializer.SerializeToUtf8Bytes(value, BookJson.Default.Settings));
+            if (Show is null) return;   // eben erst gelesen
+            try { Files.Write(settingsFile, JsonSerializer.SerializeToUtf8Bytes(value, BookJson.Default.Settings)); }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException) { Computer.Log?.Invoke($"Einstellungen nicht gespeichert: {e.Message}"); }   // dann gelten sie nur bis zum Beenden
         }
     }
 

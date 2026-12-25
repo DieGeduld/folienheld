@@ -125,7 +125,11 @@ sealed class MainWindow : Window
     Control Footer(Action quit)
     {
         var start = new CheckBox { Content = "Beim Anmelden automatisch starten", IsChecked = station.StartsAtLogin };
-        start.IsCheckedChanged += (_, _) => station.StartsAtLogin = start.IsChecked == true;
+        start.IsCheckedChanged += (_, _) =>
+        {
+            station.StartsAtLogin = start.IsChecked == true;
+            start.IsChecked = station.StartsAtLogin;
+        };
         return new StackPanel { Spacing = 4, Children = { start, Row(Text("Schließt du das Fenster, läuft Folienheld neben der Uhr weiter.", 12, color: "Quiet"), Look.Button("Beenden", quit)) } };
     }
 

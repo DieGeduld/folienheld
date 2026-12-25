@@ -126,18 +126,28 @@ static partial class Checks
 
     static async Task Pairing()
     {
-        await using var room = new Room(47901);
+        await using var room = new Room(47701);
         room.Open();
         Check("koppeln mit QR-Code und Zahl", await room.Pair());
         Check("Stand kommt an", await Until(() => room.State is { Phase: Phase.NoPresentation }));
         Check("Klassen kommen an", await Until(() => room.Heard.OfType<Classes>().Any()));
         var file = Path.Combine(room.Desk.Folder, "kopplungen");
         Check("Kopplung liegt verschlüsselt", File.Exists(file) && !Encoding.UTF8.GetString(File.ReadAllBytes(file)).Contains("iPhone"));
+
+        // Ordner nicht beschreibbar, etwa weil die Platte voll ist: An derselben Stelle liegt eine Datei.
+        Directory.Delete(room.Desk.Folder, recursive: true);
+        File.WriteAllText(room.Desk.Folder, "");
+        room.Station.Settings = new("Gelb");
+        room.Station.Book.Put(Seating.New("3B"));
+        Check("nicht speicherbar: läuft weiter und sagt es", room.Station.Settings.LaserColor == "Gelb" && room.Station.Book.Trouble?.Contains("nicht speichern") == true);
+        File.Delete(room.Desk.Folder);
+        room.Station.Book.Put(Seating.New("4A"));
+        Check("wieder speicherbar: Hinweis weg, nichts verloren", room.Station.Book.Trouble is null && new Book(room.Desk.Folder).Plans.Count == 2);
     }
 
     static async Task Remote()
     {
-        await using var room = new Room(47902);
+        await using var room = new Room(47702);
         var deck = room.Desk.Office!.Open("Planeten.pptx", @"C:\Schule\", Five());
         room.Open();
         await room.Pair();
@@ -194,7 +204,7 @@ static partial class Checks
 
     static async Task Pictures()
     {
-        await using var room = new Room(47903);
+        await using var room = new Room(47703);
         room.Desk.Office!.Open("Planeten.pptx", @"C:\Schule\", Five());
         room.Open();
         await room.Pair();
@@ -212,7 +222,7 @@ static partial class Checks
 
     static async Task Editing()
     {
-        await using var room = new Room(47904);
+        await using var room = new Room(47704);
         var deck = room.Desk.Office!.Open("Planeten.pptx", "https://d.docs.live.net/123/", Five());
         room.Open();
         await room.Pair();
@@ -247,7 +257,7 @@ static partial class Checks
 
     static async Task Busy()
     {
-        await using var room = new Room(47905);
+        await using var room = new Room(47705);
         var office = room.Desk.Office!;
         office.Open("Planeten.pptx", @"C:\Schule\", Five());
         room.Open();
@@ -281,7 +291,7 @@ static partial class Checks
 
     static async Task Return()
     {
-        await using var room = new Room(47906);
+        await using var room = new Room(47706);
         room.Desk.Office!.Open("Planeten.pptx", @"C:\Schule\", Five());
         room.Open();
         await room.Pair();
@@ -296,7 +306,7 @@ static partial class Checks
         // Neustart am Rechner
         await room.Station.Stop();
         room.Heard.Clear();
-        var again = new Station(new Desk { Folder = room.Desk.Folder, Office = room.Desk.Office }, port: 47906, phone: IPAddress.Loopback);
+        var again = new Station(new Desk { Folder = room.Desk.Folder, Office = room.Desk.Office }, port: 47706, phone: IPAddress.Loopback);
         again.Start();
         Check("Rechner neu gestartet: verbindet sich ohne Koppeln", await Until(() => again.Computer.Peer is not null && room.State is { Slide: 2 }, 8));
         await again.Stop();

@@ -1,4 +1,5 @@
 using System.Runtime.InteropServices;
+using System.Security;
 using System.Security.Cryptography;
 using Microsoft.Win32;
 
@@ -48,9 +49,13 @@ sealed class WindowsDesktop : IDesktop
         }
         set
         {
-            using var key = Registry.CurrentUser.CreateSubKey(RunKey);
-            if (value) key.SetValue("Folienheld", Command);
-            else key.DeleteValue("Folienheld", throwOnMissingValue: false);
+            try
+            {
+                using var key = Registry.CurrentUser.CreateSubKey(RunKey);
+                if (value) key.SetValue("Folienheld", Command);
+                else key.DeleteValue("Folienheld", throwOnMissingValue: false);
+            }
+            catch (Exception e) when (e is UnauthorizedAccessException or SecurityException or IOException) { }
         }
     }
 
