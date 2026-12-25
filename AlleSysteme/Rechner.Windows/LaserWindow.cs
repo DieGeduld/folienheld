@@ -127,7 +127,7 @@ sealed class LaserWindow
     [DllImport("user32")] static extern bool SetWindowPos(nint window, nint after, int x, int y, int width, int height, uint flags);
     [DllImport("user32", CharSet = CharSet.Unicode)] static extern bool PeekMessage(out Message message, nint window, uint first, uint last, uint remove);
     [DllImport("user32", CharSet = CharSet.Unicode)] static extern nint DispatchMessage(in Message message);
-    [DllImport("user32")] static extern bool UpdateLayeredWindow(nint window, nint screen, nint at, in Pair size, nint context, in Pair start, uint key, uint blend, uint flags);
+    [DllImport("user32")] static extern bool UpdateLayeredWindow(nint window, nint screen, nint at, in Pair size, nint context, in Pair start, uint key, in uint blend, uint flags);
     [DllImport("dwmapi")] static extern int DwmFlush();
     [DllImport("gdi32")] static extern nint CreateCompatibleDC(nint context);
     [DllImport("gdi32")] static extern bool DeleteDC(nint context);

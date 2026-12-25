@@ -270,6 +270,11 @@ static partial class Checks
         office.Close(office.Decks[0]);
         office.Locked.Add(new object());
         Check("Hinweis auf die geschützte Ansicht", await Until(() => room.Station.Show.Problem?.Contains("Bearbeitung aktivieren") == true && room.Heard.OfType<Problem>().Last().Text == room.Station.Show.Problem));
+        await room.Phone.Stop();
+        await Until(() => room.Station.Computer.Peer is null);
+        room.Heard.Clear();
+        room.Wake();
+        Check("auch für ein Handy, das erst danach kommt", await Until(() => room.Heard.OfType<Problem>().Any()));
         office.Locked.Clear();
         Check("verschwindet wieder", await Until(() => room.Station.Show.Problem is null));
     }

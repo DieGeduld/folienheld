@@ -41,6 +41,7 @@ sealed class MainWindow : Window
         Width = 380;
         SizeToContent = SizeToContent.Height;
         CanResize = CanMaximize = false;
+        WindowStartupLocation = WindowStartupLocation.CenterScreen;
         this.Tint(BackgroundProperty, "Page");
 
         pair = Look.Button("Handy koppeln", station.Computer.Pair);

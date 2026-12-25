@@ -13,6 +13,7 @@ public sealed class Show
     /// So lange muss nach dem Speichern Ruhe sein, bevor das Handy neue Bilder bekommt. Auf OneDrive speichert PowerPoint alle paar Sekunden von selbst.
     static readonly TimeSpan Settled = TimeSpan.FromSeconds(2);
     static readonly string Session = Guid.NewGuid().ToString();
+    const string Locked = "Die Präsentation ist in der geschützten Ansicht. Klicke in PowerPoint auf „Bearbeitung aktivieren“.";
 
     /// Die Präsentation, die das Handy gerade kennt. `Deck` fehlt, solange die Notizen noch gelesen werden.
     sealed record Loaded(string Id, string File, string? Saved, int Total, Slides Slides, double Aspect)
@@ -73,6 +74,7 @@ public sealed class Show
         _ = computer.Send(State);
         if (loaded?.Deck is { } deck) _ = computer.Send(deck);
         SendClasses();
+        if (Problem == Locked) _ = computer.Send(new Problem(Locked));   // sonst stünde am Handy nur, dass nichts offen ist
     }
 
     void SendClasses()
@@ -138,7 +140,6 @@ public sealed class Show
     async Task Look(bool tell)
     {
         var now = await ppt.Look();
-        const string Locked = "Die Präsentation ist in der geschützten Ansicht. Klicke in PowerPoint auf „Bearbeitung aktivieren“.";
         if (now.Locked != (Problem == Locked)) Tell(now.Locked ? Locked : null);
         if (now.Phase is Phase.Editing or Phase.Showing) await Load(now);
         else loaded = null;

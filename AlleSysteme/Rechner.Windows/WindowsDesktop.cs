@@ -20,7 +20,8 @@ sealed class WindowsDesktop : IDesktop
     /// Hängt sich nur an ein laufendes PowerPoint. Ein neues Objekt zu erzeugen, startete es ungefragt.
     public object? PowerPoint() => CLSIDFromProgID("PowerPoint.Application", out var id) == 0 && GetActiveObject(id, 0, out var app) == 0 ? app : null;
 
-    /// Windows erlaubt den Wechsel nur nach einer Eingabe, daher die Mausbewegung um 0. Die Referentenansicht zuletzt, dort liest und tippt man.
+    /// Windows erlaubt den Wechsel nur nach einer Eingabe, daher die Mausbewegung um 0. Die Referentenansicht („PodiumParent“) zuletzt, dort liest
+    /// und tippt man. Mit ihr noch nicht am echten PowerPoint geprüft.
     public void ShowToFront()
     {
         for (var i = 0; i < 40 && LaserWindow.Show == 0; i++) Thread.Sleep(50);
