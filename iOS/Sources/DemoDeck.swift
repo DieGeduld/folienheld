@@ -83,7 +83,7 @@ private struct DemoSlide: View {
         ZStack(alignment: .topLeading) {
             LinearGradient(colors: [Color(hex: 0x0B1033), Color(hex: 0x251A55)], startPoint: .topLeading, endPoint: .bottomTrailing)
             Canvas { g, size in   // Sterne, immer an denselben Stellen
-                for i in 1...90 {
+                for i in 1...90 where i != 63 {   // Stern 63 klebte am Wort „Neptun“
                     let x = (Double(i) * 0.6180339).truncatingRemainder(dividingBy: 1), y = (Double(i * i) * 0.3819).truncatingRemainder(dividingBy: 1)
                     let r = i % 9 == 0 ? 1.1 : 0.6
                     g.fill(Circle().path(in: CGRect(x: x * size.width, y: y * size.height, width: 2 * r, height: 2 * r)), with: .color(.white.opacity(0.35)))

@@ -102,7 +102,7 @@ struct LoadStatus: View {
                 ProgressView("Folien laden", value: Double(client.images.count), total: Double(d.count))
                     .frame(maxWidth: 240)
             } else {
-                Label("\(d.count) Folien bereit" + (client.imageLoadMillis.map { " (in \(String(format: "%.1f", Double($0) / 1000)) s geladen)" } ?? ""),
+                Label("\(d.count) Folien bereit" + (client.imageLoadMillis.map { " (in \(String(format: "%.1f", locale: .current, Double($0) / 1000)) s geladen)" } ?? ""),
                       systemImage: "checkmark.circle").foregroundStyle(.secondary).font(.caption)
             }
         }
