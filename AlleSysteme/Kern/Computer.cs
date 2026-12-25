@@ -127,6 +127,7 @@ public sealed class Computer(string name, byte[]? saved, Action<byte[]> save, in
                 using var end = CancellationTokenSource.CreateLinkedTokenSource(done.Token);
                 end.CancelAfter(TimeSpan.FromSeconds(patience));
                 wire = await open(end.Token);
+                end.CancelAfter(TimeSpan.FromSeconds(2.5));   // Über Bluetooth nimmt ein Handy die Verbindung auch an, wenn seine App schläft, und schweigt dann.
                 var phone = await Greeting.Ask(wire, known, code, end.Token);
                 if (phone is null) rest = code is null ? Math.Min(10, 1 << Math.Min(refusals++, 4)) : 0.5;   // fremdes Handy immer seltener fragen, beim Koppeln auf das Lesen des Codes warten
                 else if (phone.Hello.Busy) rest = 2;

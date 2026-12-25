@@ -347,7 +347,7 @@ static partial class Checks
         while (after < 200 && Stopwatch.GetElapsedTime(switched).TotalSeconds < 15)
         {
             await phone.Send(new GoTo(++n));
-            _ = computer.Send(new State(Phase.Showing, Slide: n));
+            if (n % 2 == 0) _ = computer.Send(new State(Phase.Showing, Slide: n));   // so viel, wie über Bluetooth auch durchpasst
             if (computer.PeerRoute == Route.Wlan && after++ == 0) ms = Stopwatch.GetElapsedTime(switched).TotalMilliseconds;
             await Task.Delay(4);
         }
@@ -355,7 +355,51 @@ static partial class Checks
         Check("Zurück im WLAN", computer.PeerRoute == Route.Wlan && phone.PeerRoute == Route.Wlan && joined == 1, $"{ms / 1000:0.0} s, nachdem es ging");
         Check("Ohne Lücke", gaps == 0 && longest.TotalMilliseconds < 400, $"längste Pause {longest.TotalMilliseconds:0} ms");
         lock (received) Check($"Alle {n} Befehle kamen genau einmal und in der richtigen Reihenfolge an", received.SequenceEqual(Enumerable.Range(1, n)), $"{received.Count}");
-        lock (slides) Check("Der Stand auf dem Handy springt dabei nie zurück", slides.SequenceEqual(slides.Order()) && slides[^1] == n);
+        lock (slides) Check("Der Stand auf dem Handy springt dabei nie zurück", slides.SequenceEqual(slides.Order()) && slides[^1] == n / 2 * 2);
+        await end.CancelAsync();
+        await phone.Stop();
+    }
+
+    /// 11b. Nur Bluetooth: App verlassen und zurückkehren, und ein Funk, der klemmt
+    static async Task RadioOnly()
+    {
+        const int port = 48050;
+        using var end = new CancellationTokenSource();
+        var (p, c) = Friends();
+        var phone = NewPhone(p, port);
+        phone.Start();
+        var radio = new Radio(phone);
+        var computer = NewComputer(c, port + 1, end.Token, radio: radio);
+        await Until(() => Together(phone, computer), 8);
+        List<double> times = [];
+        for (var i = 0; i < 5; i++)
+        {
+            await phone.Stop();
+            await Task.Delay(System.Random.Shared.Next(300, 900));
+            phone.Start();
+            times.Add(await Until(() => Together(phone, computer), 20));
+        }
+        Check("Über Bluetooth 5-mal zurück in die App", times.All(t => t < 1500), $"höchstens {times.Max():0} ms");
+
+        await phone.Stop();
+        phone.Start();
+        var (awake, _) = (radio.Findable(), phone.Stop());   // noch nicht wieder verbunden
+        Check("Auffindbar nur, solange die App offen ist", awake && !radio.Findable());
+        phone.Start();
+        await Until(() => Together(phone, computer), 5);
+
+        radio.Late = true;
+        await phone.Stop();
+        await Task.Delay(1000);   // der Rechner ist jetzt mit der schlafenden App verbunden, und die schweigt
+        radio.Late = false;
+        phone.Start();
+        var woke = await Until(() => Together(phone, computer), 20);
+        Check("Handy schläft beim Verbinden ein: Der Rechner wartet nicht lange auf Antwort", woke < 4000, $"{woke:0} ms");
+
+        radio.Jam();
+        var noticed = await Until(() => computer.Peer is null, 15);
+        var back = await Until(() => Together(phone, computer), 15);
+        Check("Funk klemmt: Der Rechner trennt und verbindet neu", noticed < 6000 && back < 2500, $"bemerkt nach {noticed / 1000:0.0} s, wieder da nach weiteren {back / 1000:0.0} s");
         await end.CancelAsync();
         await phone.Stop();
     }
@@ -409,7 +453,7 @@ static partial class Checks
         var back = await Until(() => Together(phone, computer) && computer.PeerRoute == Route.Bluetooth, 6);
         Check("WLAN reißt ab: gleich weiter über Bluetooth", before == Route.Wlan && back < 2500, $"{back / 1000:0.0} s");
         relay.Hole = false;
-        await Task.Delay(6000);
+        await Task.Delay(8000);   // länger als ein Versuch, der noch ins Leere läuft, samt Pause
         Check("Und dabei bleibt es erst einmal, obwohl das WLAN wieder antwortet", computer.PeerRoute == Route.Bluetooth);
         await end.CancelAsync();
         await phone.Stop();

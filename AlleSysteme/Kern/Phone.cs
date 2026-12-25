@@ -26,6 +26,7 @@ public sealed class Phone(string name, byte[]? saved, Action<byte[]> save, int p
         awake = new();
         var (before, token) = (listening, awake.Token);
         listening = Task.Run(() => Listen(before, token));   // Task.Run, hier und anderswo: sonst liefe alles Weitere auf dem Thread der Oberfläche
+        Notify();
     }
 
     /// Beim Verlassen der App. Abwarten (höchstens 0,5 s), sonst merkt es der Rechner erst nach 4 s.
@@ -33,8 +34,14 @@ public sealed class Phone(string name, byte[]? saved, Action<byte[]> save, int p
     {
         awake?.Cancel();
         awake = null;
+        Notify();
         return Current?.Link is { } link ? Task.Run(link.Finish) : Task.CompletedTask;
     }
+
+    /// Ob das Handy gerade über Bluetooth auffindbar sein soll. Die App richtet sich danach, bei jedem `Changed` neu. Im Hintergrund nicht:
+    /// Ein Rechner verbände sich mit der schlafenden App und wartete vergeblich. Und nicht, solange schon eine Verbindung über Bluetooth
+    /// läuft, außer es ist gerade ein Code gelesen: Sonst fragte ein Rechner, der ein zweites Handy koppelt, auch dieses und störte es.
+    public bool Findable => awake is not null && (PeerRoute != Route.Bluetooth || Step == PairingStep.Waiting);
 
     /// Liest den Inhalt eines QR-Codes. false: kein Code von Folienheld, oder `Outdated`. Danach meldet sich der Rechner, siehe `Step`.
     public bool Scan(string text)

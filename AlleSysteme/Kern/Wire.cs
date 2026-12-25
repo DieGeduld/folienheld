@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.IO.Pipelines;
 using System.Net;
 using System.Net.Sockets;
@@ -31,6 +32,10 @@ public sealed record Wire(Stream Input, Stream Output, Route Route, string Addre
 /// Macht aus einzelnen Funkpaketen eine Leitung. Bluetooth LE überträgt nur kleine Stücke und nimmt nicht jederzeit das nächste an.
 public sealed class Packets
 {
+    /// Kennungen für Bluetooth, auf allen Systemen gleich: der Dienst, den das Handy anbietet, das Merkmal, über das es sendet (der Rechner
+    /// bestellt es), und das, in das der Rechner schreibt (ohne Antwort).
+    public const string Service = "AB759FB1-C844-40C3-813E-8D784E02478E", FromPhone = "AB759FB2-C844-40C3-813E-8D784E02478E", ToPhone = "AB759FB3-C844-40C3-813E-8D784E02478E";
+
     readonly Pipe incoming = new(new PipeOptions(pauseWriterThreshold: 0));
     readonly Pipe outgoing = new(new PipeOptions(pauseWriterThreshold: Wire.BluetoothPiece, resumeWriterThreshold: Wire.BluetoothPiece / 2));
     readonly SemaphoreSlim ready = new(0);
@@ -39,7 +44,7 @@ public sealed class Packets
     public Wire Open(string address) => new(incoming.Reader.AsStream(), outgoing.Writer.AsStream(), Route.Bluetooth, address);
 
     /// Ein Paket ist angekommen. Immer nacheinander aufrufen.
-    public void Feed(byte[] packet) { if (!closed) _ = incoming.Writer.WriteAsync(packet); }
+    public void Feed(byte[] packet) { lock (ready) if (!closed) _ = incoming.Writer.WriteAsync(packet); }
 
     /// Der Funk nimmt wieder Pakete an.
     public void Ready() => ready.Release();
@@ -47,20 +52,28 @@ public sealed class Packets
     /// Die Gegenseite ist weg.
     public void Close()
     {
-        closed = true;
-        incoming.Writer.Complete();
+        lock (ready)
+        {
+            closed = true;
+            incoming.Writer.Complete();
+        }
         ready.Release();
     }
 
-    /// Schickt alles los, so viel wie möglich je Paket. `send` liefert false, solange der Funk nichts annimmt. Endet, wenn unsere Seite
-    /// fertig ist: Dann den Funk trennen.
+    /// Schickt alles los, so viel wie möglich je Paket. `send` liefert false, solange der Funk nichts annimmt; nach 4 s gilt er als tot.
+    /// Endet, wenn unsere Seite fertig ist: Dann den Funk trennen.
     public Task Pump(Func<int> limit, Func<byte[], bool> send) => Task.Run(async () =>
     {
         while (await outgoing.Reader.ReadAsync() is var read && !(read.IsCompleted && read.Buffer.IsEmpty))
         {
             var piece = read.Buffer.Slice(0, Math.Min(read.Buffer.Length, limit()));
             var packet = System.Buffers.BuffersExtensions.ToArray(piece);
-            while (!closed && !send(packet)) await ready.WaitAsync();
+            var since = Stopwatch.GetTimestamp();
+            while (!closed && !send(packet))
+            {
+                if (Stopwatch.GetElapsedTime(since) > Link.Silence) Close();
+                await ready.WaitAsync(100);
+            }
             outgoing.Reader.AdvanceTo(piece.End);
         }
     });

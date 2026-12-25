@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Gegenstelle für den Test mit einem echten iPhone, siehe geraet.sh. Eine richtige App, denn nur einer solchen erlaubt macOS Bluetooth. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0-macos</TargetFramework>
+    <SupportedOSPlatformVersion>14.0</SupportedOSPlatformVersion>
+    <RuntimeIdentifier>osx-arm64</RuntimeIdentifier>
+    <AssemblyName>PruefungMac</AssemblyName>
+    <RootNamespace>Folienheld.Pruefung</RootNamespace>
+    <ApplicationId>at.folienheld.pruefung.mac</ApplicationId>
+    <ApplicationTitle>Folienheld-Test</ApplicationTitle>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../Pruefung/*.cs" Exclude="../Pruefung/Program.cs" />
+    <Compile Include="../Funk/ComputerRadio.cs" />
+    <ProjectReference Include="../Kern/Kern.csproj" />
+  </ItemGroup>
+</Project>

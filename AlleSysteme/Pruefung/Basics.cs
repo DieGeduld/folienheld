@@ -238,7 +238,7 @@ static partial class Checks
         }
     }
 
-    /// 4. Langsame Leitung: 40 KB/s wie über Bluetooth, dabei ein großes Folienbild
+    /// 4. Langsame Leitung wie über Bluetooth, dabei ein großes Folienbild
     static async Task Lanes()
     {
         var phone = NewPhone(new(), 1);
@@ -257,7 +257,7 @@ static partial class Checks
         var sending = computer.Send(new SlideImage("d", 1) { Jpeg = picture });
         var sentAt = new Dictionary<int, long>();
         var points = new Dictionary<double, long>();
-        for (var i = 1; !sending.IsCompleted; i++)
+        for (var i = 1; !sending.IsCompleted && i < 600; i++)
         {
             if (i % 5 == 0) { sentAt[i] = Stopwatch.GetTimestamp(); _ = computer.Send(new State(Phase.Showing, Slide: i)); }
             points[i] = Stopwatch.GetTimestamp();

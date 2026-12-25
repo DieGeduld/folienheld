@@ -8,18 +8,22 @@ enum End { Farewell, Silence, Broken }
 
 /// Verschlüsselte Verbindung. Auf der Leitung: 2 Byte Länge (big endian), dann verschlüsselt 1 Byte Art und der Inhalt.
 /// Eiliges überholt Großes (Bilder, Notizen, Klassen), das in Stücken geht. Vom Laserpointer zählt nur der neueste Punkt.
+/// Jedes Stück wird bestätigt (`Got`, Inhalt: wie viele), und nur wenige sind zugleich unterwegs. Sonst hortet das System, was wir ihm geben,
+/// macOS über Bluetooth 8 KB, und Eiliges steht dahinter 0,4 s lang an.
 sealed class Link(Wire wire, Cipher send, Cipher receive, bool computer)
 {
-    enum Kind : byte { Farewell, Beat, Whole, Piece, Last }
+    enum Kind : byte { Farewell, Beat, Whole, Piece, Last, Got }
 
-    static readonly TimeSpan Silence = TimeSpan.FromSeconds(4), LaserPatience = TimeSpan.FromSeconds(1), Grace = TimeSpan.FromSeconds(0.5);
-    const int MaxMessage = 16 * 1024 * 1024;
+    internal static readonly TimeSpan Silence = TimeSpan.FromSeconds(4);
+    static readonly TimeSpan LaserPatience = TimeSpan.FromSeconds(1), Grace = TimeSpan.FromSeconds(0.5);
+    const int MaxMessage = 16 * 1024 * 1024, Window = 3;
 
     readonly Lock gate = new();
     readonly Queue<byte[]> urgent = new();
     readonly Queue<(byte[] Content, TaskCompletionSource<bool> Done)> big = new();
     byte[]? laser;
     int sent;   // so viel ist vom ersten großen Inhalt schon unterwegs
+    int flying, owed;   // Stücke, die noch niemand bestätigt hat, und solche, die wir noch bestätigen müssen
     bool finishing;
     readonly SemaphoreSlim work = new(0);
     readonly CancellationTokenSource stop = new();
@@ -150,6 +154,12 @@ sealed class Link(Wire wire, Cipher send, Cipher receive, bool computer)
     {
         lock (gate)
         {
+            if (owed > 0)
+            {
+                byte[] count = [(byte)owed];
+                owed = 0;
+                return (Kind.Got, count, null);
+            }
             if (urgent.TryDequeue(out var content)) return (Kind.Whole, content, null);
             if (laser is { } point)
             {
@@ -157,7 +167,8 @@ sealed class Link(Wire wire, Cipher send, Cipher receive, bool computer)
                 return (Kind.Whole, point, null);
             }
             if (finishing) return (Kind.Farewell, default, null);
-            if (!big.TryPeek(out var first)) return (Kind.Beat, default, null);
+            if (flying >= Window || !big.TryPeek(out var first)) return (Kind.Beat, default, null);
+            flying++;
             var piece = first.Content.AsMemory(sent, Math.Min(wire.Piece, first.Content.Length - sent));
             sent += piece.Length;
             if (sent < first.Content.Length) return (Kind.Piece, piece, null);
@@ -199,7 +210,13 @@ sealed class Link(Wire wire, Cipher send, Cipher receive, bool computer)
             {
                 case Kind.Farewell: return End.Farewell;
                 case Kind.Whole: Deliver(content); break;
+                case Kind.Got:
+                    lock (gate) flying -= content[0];
+                    work.Release();
+                    break;
                 case Kind.Piece or Kind.Last:
+                    lock (gate) owed++;
+                    work.Release();
                     if (parts.Length + content.Length > MaxMessage) throw new InvalidDataException("Nachricht zu groß");
                     parts.Write(content);
                     if (kind == Kind.Piece) break;

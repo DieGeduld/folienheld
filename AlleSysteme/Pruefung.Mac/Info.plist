@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>LSUIElement</key>
+	<true/>
+	<key>NSBluetoothAlwaysUsageDescription</key>
+	<string>Folienheld-Test verbindet sich auch ohne WLAN mit deinem iPhone.</string>
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>Folienheld-Test sucht dein iPhone im WLAN.</string>
+</dict>
+</plist>

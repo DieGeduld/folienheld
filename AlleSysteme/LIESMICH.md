@@ -1,13 +1,16 @@
 # Folienheld für alle Systeme
 
 Die zweite, gemeinsame App, unabhängig von der jetzigen in `iOS/`, `Mac/` und `Shared/`. Handys (iPhone, iPad, Android) sind die
-Fernbedienung, Rechner (Mac, Windows) empfangen und steuern PowerPoint. Bisher gibt es nur den Kern: die Verbindung zwischen beiden.
+Fernbedienung, Rechner (Mac, Windows) empfangen und steuern PowerPoint. Bisher gibt es nur die Verbindung zwischen beiden, noch keine App.
 Der Wegwerf-Prototyp dazu mit allen Messungen an echten Geräten liegt in `Prototype/AlleSysteme`.
 
 - `Kern`: Nachrichten, Kopplung, Verschlüsselung, Finden und Wiederverbinden. .NET 10 ohne fremde Pakete, ohne Oberfläche.
+- `Funk`: Bluetooth für iPhone und iPad (`PhoneRadio`) und für den Mac (`ComputerRadio`). Für Windows und Android fehlt es noch.
 - `Pruefung`: alle Prüfungen, ohne Geräte. `./pruefen.sh` (rund 30 s), `./pruefen.sh Routes` für einen Teil.
 - `Pruefung.iOS`: dieselben Prüfungen im iPhone-Simulator, nur ohne die echte Bonjour-Suche. `./simulator.sh` (rund 40 s).
   Nicht gleichzeitig mit `pruefen.sh`, denn beide benutzen dieselben Anschlüsse.
+- `Pruefung.Mac`: Gegenstelle für ein echtes iPhone. `./geraet.sh "iPhone 13" bauen installieren WlanTraffic` und so weiter, die Schritte
+  stehen oben im Skript. Die Testapp heißt auf beiden Geräten „Folienheld-Test“.
 - Unter Windows laufen sie bei GitHub, nach jedem Hochladen des Zweigs `alle-systeme` (`.github/workflows/kern-windows.yml`).
 
 ## So benutzen ihn die Apps
@@ -15,7 +18,8 @@ Der Wegwerf-Prototyp dazu mit allen Messungen an echten Geräten liegt in `Proto
 `Phone` am Handy: `Start()` beim Öffnen, `Stop()` beim Verlassen, `Scan(text)` mit dem Inhalt des QR-Codes.
 `Computer` am Rechner: `Run(ct)` einmal, `Pair()` zeigt in `Code` den Inhalt des QR-Codes, `Answer(frage, ja)` bestätigt die Zahl.
 Beide: `Send`, `Received`, `Changed` (Anzeige auffrischen) und `Joined` (neue Verbindung: Der Rechner schickt alles, das Handy bittet um
-fehlende Bilder). Bluetooth bringt jede App selbst mit: der Rechner über `Bluetooth`, das Handy über `Serve(wire)`, beide mit `Packets`.
+fehlende Bilder). Bluetooth kommt von außen dazu, weil jedes System es anders macht: am Rechner über `Bluetooth`, am Handy über
+`Serve(wire)` und `Findable`, beide mit `Packets`. Auf Apple-Geräten genügen dafür `new PhoneRadio(phone)` und `Bluetooth = radio.Scan`.
 Was sich ein Gerät merkt, bekommt die App über `save` und legt es im Schlüsselspeicher des Systems ab.
 
 ## Verbindung
@@ -65,33 +69,50 @@ gar nicht mehr, erfahren beide Seiten, welche App zu alt ist (`Outdated`). Das H
 **Vor der ersten Veröffentlichung entscheiden:** Ändert sich einmal der Aufbau der allerersten Nachrichten (`Format` in `Kern/Greeting.cs`),
 merken gekoppelte Geräte das bisher nicht. Sie finden sich dann einfach nicht mehr.
 
-Eiliges (Befehle, Stand) überholt Großes (Folienbilder, Notizen, Sitzpläne), das in Stücken geht. Vom Laserpointer zählt nur der neueste Punkt.
+Eiliges (Befehle, Stand) überholt Großes (Folienbilder, Notizen, Sitzpläne), das in Stücken geht. Die Gegenseite bestätigt jedes Stück, und
+nur drei sind zugleich unterwegs. Sonst hortet der Mac für Bluetooth 8 KB, und Eiliges wartet dahinter fast 0,4 s. Vom Laserpointer zählt nur
+der neueste Punkt.
 
 ## Was geprüft ist und was nicht
 
-Geprüft auf dem Mac, im iPhone-Simulator und unter Windows (bei GitHub, Windows Server mit Intel/AMD und Windows 11 mit ARM): offizielle Noise-Testdaten für beide Muster; dieselben Muster mit P-256 gegen eine zweite,
-unabhängige Umsetzung mit Apples CryptoKit (`Pruefung/gegenprobe.swift`); jedes veränderte, wiederholte, verschluckte oder vertauschte
+Geprüft auf dem Mac, im iPhone-Simulator und unter Windows (bei GitHub, Windows Server mit Intel/AMD und Windows 11 mit ARM):
+offizielle Noise-Testdaten für beide Muster; dieselben Muster mit P-256 gegen eine zweite, unabhängige Umsetzung mit Apples CryptoKit (`Pruefung/gegenprobe.swift`); jedes veränderte, wiederholte, verschluckte oder vertauschte
 Paket fällt auf; Angriffe mit abfotografiertem Code; Störer; Funkloch; 20-mal zurück in die App; Wechsel der Wege; zwei Handys, zwei Rechner;
-alte und neue Version. Auf 18 absichtlich eingebaute Fehler schlugen die Prüfungen jedes Mal an.
+alte und neue Version; klemmender Funk. Auf 25 absichtlich eingebaute Fehler schlugen die Prüfungen jedes Mal an.
+
+**Echtes iPhone gegen den Mac** (iPhone 13, WLAN vom Mac freigegeben, 25.12.2026, alle Teile von `geraet.sh` bestanden):
+
+| | WLAN | Bluetooth |
+|---|---|---|
+| Laserpunkt hin und zurück | meist 5 ms, 95 % unter 12 ms, höchstens 142 ms | meist 50 ms, 95 % unter 65 ms, höchstens 91 ms |
+| Zurück in die App | meist 0,11 s, höchstens 0,26 s | meist 1,5 s, höchstens 1,6 s |
+| Folienbild | 300 KB in 0,06 s | 76 KB in 3,1 bis 3,4 s, der Stand überholt es (meist 114 ms) |
+| Koppeln, bis die Zahl erscheint | 1,1 s | 1,5 s |
+
+Fällt das WLAN aus, geht es nach 4,8 s über Bluetooth weiter, davon 4 s bis zum Bemerken. Zurück ins WLAN geht es ohne Lücke, von 800 Befehlen
+fehlte keiner. Unter Dauerlast (Bilder und Laserpointer zugleich, 1 Minute) hielt Bluetooth, ein Bild brauchte dann aber rund 9 s und der Stand
+rund 0,3 s. Die Apps sollen Bilder über Bluetooth deshalb klein halten und vorab laden.
 
 Noch offen, weil dafür Geräte oder die fertigen Apps nötig sind:
 - **Ein echter Windows-PC:** Bei GitHub spricht der Rechner nur mit sich selbst, ohne WLAN, Bluetooth und PowerPoint. Auf einem PC mit
   Smart App Control läuft der Kern erst mit Signatur, die Sperre lässt unsignierte Programme nicht zu.
-- **Echtes Bluetooth:** Es ist hier nachgebildet, mit 40 KB/s und den Eigenheiten des iPhones. Den Anschluss an das System gibt es noch nicht.
-- **Echtes iPhone und Android:** Für das iPhone baut der Kern ohne Warnung, gelaufen ist er dort noch nicht.
-- **Echtes WLAN:** Das Handy sendet nur noch ein Lebenszeichen je Sekunde, im Prototyp waren es zehn. Ob der Laserpointer damit genauso
-  flüssig bleibt, ist neu zu messen, ebenso, was der Takt des Rechners den Akku des Handys kostet.
+- **Bluetooth unter Windows und Android:** Den Anschluss an das System gibt es dort noch nicht. Die Nachbildung in `Pruefung` folgt den
+  Messungen mit iPhone und Mac.
+- **Android:** noch nichts gelaufen.
+- **Andere Netze:** Gemessen ist nur das WLAN, das dieser Mac selbst freigibt. Schul-WLAN, Router und Hotspot des Handys fehlen.
+- **Akku:** Was der Takt des Rechners das Handy kostet, ist nicht gemessen.
 - Eine Prüfung durch Fachleute hat die Verschlüsselung nicht hinter sich.
 
 ## Für die Apps vormerken
 
 Bluetooth:
-- Eigene UUIDs, nicht die des Prototyps. Sonst antworten auch alte Proben.
+- Die Kennungen stehen in `Packets`. Es sind andere als im Prototyp, sonst antworteten auch alte Proben.
 - Zwei Geräte haben nur eine Funkverbindung miteinander. Am Rechner muss `Open` deshalb scheitern, solange zu diesem Handy schon eine Leitung
   offen ist. Endet `Pump`, trennt der Rechner.
 - Ein iPhone kann nicht trennen. Meldet sich ein Rechner neu an, bekommt er neue `Packets`.
-- Läuft die Verbindung über Bluetooth, macht sich das Handy nicht weiter bemerkbar, außer es hat gerade einen Code gelesen. Sonst fragt der
-  Rechner es auch dann, wenn er ein zweites Handy koppelt, und stört die laufende Verbindung.
+- Ob sich das Handy bemerkbar machen soll, sagt `Phone.Findable`, bei jedem `Changed` neu.
+- Apple: Alles auf einer Warteschlange aufrufen, auch das Senden. Von anderen Threads aus meldete macOS unter Last nach 20 bis 40 s nicht
+  mehr, dass der Funk wieder etwas annimmt. Und der Mac findet auch iPhones, deren App schläft. Die muss er übergehen, siehe `ComputerRadio`.
 - Windows: Bluetooth auf einem Hintergrund-Thread (MTA) anlegen und benutzen, auf dem Oberflächen-Thread kommen Nachrichten oft nicht an.
   Das Geräte-Objekt offen halten, sonst dauert die Rückkehr 3–4 s statt 1 s. Beides gemessen, siehe Prototyp.
 

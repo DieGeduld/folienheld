@@ -22,7 +22,7 @@ static partial class Checks
             try { await part(); }
             catch (Exception e) { Check(part.Method.Name, false, e.ToString()); }
         });
-        Func<Task>[] parts = [Noise, Messages, Links, Strangers, PairingFlow, LateScan, Attacks, Reconnect, Silence, Routes, OtherPhone, BadWlan, TwoComputers, Versions, SurfaceThread, Hotspot];
+        Func<Task>[] parts = [Noise, Messages, Links, Strangers, PairingFlow, LateScan, Attacks, Reconnect, Silence, Routes, RadioOnly, OtherPhone, BadWlan, TwoComputers, Versions, SurfaceThread, Hotspot];
         await Task.WhenAll(parts.Select(Try));
         await Try(Lanes);   // allein, denn hier zählen einzelne Millisekunden
         // Allein, denn die Anmeldung bei Bonjour gibt es je App nur einmal, und die Handys der anderen Teile überschreiben sie.
@@ -81,12 +81,15 @@ static partial class Checks
     sealed class Relay : IDisposable
     {
         readonly TcpListener listener;
+        readonly IPAddress address;
         volatile int target;
         public volatile bool Hole;   // alles verschwindet, die Leitungen bleiben offen
 
-        public Relay(int port, int target)
+        /// `phone`: Adresse des Handys, sonst dieses Gerät
+        public Relay(int port, int target, IPAddress? phone = null)
         {
             this.target = target;
+            address = phone ?? IPAddress.Loopback;
             listener = new(IPAddress.Loopback, port);
             listener.Start();
             _ = Accept();
@@ -111,7 +114,7 @@ static partial class Checks
             try
             {
                 a.NoDelay = b.NoDelay = true;
-                await b.ConnectAsync(IPAddress.Loopback, target);
+                await b.ConnectAsync(address, target);
                 await Task.WhenAny(Copy(a, b), Copy(b, a));
             }
             catch (SocketException) { }
@@ -131,19 +134,33 @@ static partial class Checks
         public void Dispose() => listener.Dispose();
     }
 
-    /// Bluetooth ohne Funk: alle 15 ms gehen je Richtung bis zu 600 Byte hinaus, also 40 KB/s, in Paketen von höchstens 180 Byte.
-    /// Trennen kann nur der Rechner. Legt das Handy auf, erfährt er davon nichts, wie beim echten iPhone.
+    /// Bluetooth ohne Funk, nachgebaut nach Messungen mit iPhone und Mac: alle 20 ms gehen je Richtung bis zu 512 Byte hinaus, also 25 KB/s,
+    /// hier in Paketen von höchstens 180 Byte, und jedes ist rund 25 ms unterwegs. Das System hortet aber noch einiges, bevor es nichts mehr annimmt: der Mac 8 KB, das iPhone 3 KB.
+    /// Trennen kann nur der Rechner. Legt das Handy auf oder schläft seine App, erfährt er davon nichts, wie beim echten iPhone.
     /// Und zwei Geräte haben höchstens eine Funkverbindung miteinander: Ein zweites `Open` scheitert, solange die erste steht.
     sealed class Radio(Phone phone)
     {
-        int open;
+        int open, line, jammed;
         public int Clashes;
+        /// Wie die echte App: richtet sich nach `Findable`, erfährt aber nur mit `Changed` davon.
+        public readonly Func<bool> Findable = Follow(phone);
+        public volatile bool Late;   // meldet das Handy noch, obwohl es nicht mehr gefunden werden will
+
+        static Func<bool> Follow(Phone phone)
+        {
+            var now = phone.Findable;
+            phone.Changed += () => now = phone.Findable;
+            return () => now;
+        }
+
+        /// Ab jetzt nimmt der Funk auf der laufenden Leitung nichts mehr an.
+        public void Jam() => jammed = line;
 
         public async IAsyncEnumerable<Nearby> Scan([EnumeratorCancellation] CancellationToken ct)
         {
             while (true)
             {
-                yield return new("funk", Open);
+                if (Findable() || Late) yield return new("funk", Open);
                 await Task.Delay(100, ct);
             }
         }
@@ -165,35 +182,39 @@ static partial class Checks
         public (Wire, Wire) Pair(Action? hungUp = null)
         {
             Packets a = new(), b = new();
-            _ = Carry(a, b).ContinueWith(_ => { b.Close(); hungUp?.Invoke(); }, TaskScheduler.Default);
-            _ = Carry(b, a);
+            line++;
+            _ = Carry(a, b, 8_000).ContinueWith(_ => { b.Close(); hungUp?.Invoke(); }, TaskScheduler.Default);
+            _ = Carry(b, a, 3_000);
             return (a.Open("funk"), b.Open("funk"));
         }
 
-        async Task Carry(Packets from, Packets to)
+        async Task Carry(Packets from, Packets to, int most)
         {
-            const int perTick = 600;
-            var budget = perTick;
-            var air = new Queue<byte[]>();
+            var (mine, hoard, budget) = (line, 0, 0);
+            var air = new Queue<(byte[] Data, long Since)>();
             var pump = from.Pump(() => 180, data =>
             {
                 lock (air)
                 {
-                    if (budget < data.Length) return false;
-                    budget -= data.Length;
-                    air.Enqueue(data);
+                    if (jammed == mine || hoard + data.Length > most) return false;
+                    hoard += data.Length;
+                    air.Enqueue((data, Stopwatch.GetTimestamp()));
                     return true;
                 }
             });
-            using var timer = new PeriodicTimer(TimeSpan.FromMilliseconds(15));
+            using var timer = new PeriodicTimer(TimeSpan.FromMilliseconds(20));
             for (var more = true; more; )
             {
                 await timer.WaitForNextTickAsync();
-                more = !pump.IsCompleted;
                 lock (air)
                 {
-                    while (air.TryDequeue(out var data)) to.Feed(data);
-                    budget = perTick;
+                    budget = Math.Min(budget + 512, 1024);
+                    while (air.TryPeek(out var next) && next.Data.Length <= budget && Stopwatch.GetElapsedTime(next.Since).TotalMilliseconds > 14)
+                    {
+                        (hoard, budget) = (hoard - next.Data.Length, budget - next.Data.Length);
+                        to.Feed(air.Dequeue().Data);
+                    }
+                    more = !pump.IsCompleted || air.Count > 0;
                 }
                 from.Ready();
             }

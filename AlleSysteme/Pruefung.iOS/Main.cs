@@ -8,7 +8,8 @@ sealed class AppDelegate : UIApplicationDelegate
 {
     public override bool FinishedLaunching(UIApplication app, NSDictionary? options)
     {
-        _ = Task.Run(async () => Environment.Exit(await Checks.Run(Console.WriteLine, []) == 0 ? 0 : 1));
+        if (NSProcessInfo.ProcessInfo.Arguments is [_, "handy", .. var how]) _ = new Counterpart(how);
+        else _ = Task.Run(async () => Environment.Exit(await Checks.Run(Console.WriteLine, []) == 0 ? 0 : 1));
         return true;
     }
 
@@ -25,7 +26,9 @@ sealed class SceneDelegate : UIResponder, IUIWindowSceneDelegate
     [Export("scene:willConnectToSession:options:")]
     public void WillConnect(UIScene scene, UISceneSession session, UISceneConnectionOptions options)
     {
-        Window = new((UIWindowScene)scene) { RootViewController = new() };
+        var text = new UILabel { Text = "Folienheld-Test\nBitte offen lassen.", Lines = 0, TextAlignment = UITextAlignment.Center, TextColor = UIColor.Label, Font = UIFont.PreferredTitle2! };
+        Window = new((UIWindowScene)scene) { RootViewController = new() { View = text } };
+        text.BackgroundColor = UIColor.SystemBackground;
         Window.MakeKeyAndVisible();
     }
 }
