@@ -216,62 +216,74 @@ struct PointerSlide: View {
     let client: Client
     let slide: Int
     @State private var size = CGSize.zero
-    @GestureState private var touching = false   // fällt auch zurück, wenn iOS die Geste abbricht; onEnded käme dann nie
-    @State private var finger: CGPoint?       // aktuelle Fingerposition
-    @State private var touch = 0              // zählt Berührungen, damit alte Halte-Timer verfallen
-    @State private var holding = false        // Haltezeit läuft für diese Berührung schon
-    @State private var active = false
+    @State private var finger: CGPoint?       // Fingerposition, solange der Pointer an ist
     @State private var lastSent = Date.distantPast
-    static let hold = Duration.milliseconds(200)
     static let interval = 1.0 / 30            // ponytail: feste 30 Updates/s, sieht am Beamer flüssig aus
 
     var body: some View {
         SlideImage(client: client, slide: slide)
             .overlay {
-                if active, let p = finger {
+                if let p = finger {
                     Circle().fill(.red).frame(width: 16, height: 16).shadow(color: .red, radius: 6).position(p).allowsHitTesting(false)
                 }
             }
+            .overlay {
+                HoldAndDrag { state, p in
+                    switch state {
+                    case .began: finger = p; send(p)
+                    case .changed: if finger != nil { finger = p; send(p) }   // nil: Verbindung riss ab, während der Finger lag
+                    default: release()
+                    }
+                }
+            }
             .onGeometryChange(for: CGSize.self) { $0.size } action: { size = $0 }
-            .gesture(DragGesture(minimumDistance: 0)
-                .updating($touching) { _, on, _ in on = true }
-                .onChanged { v in
-                    finger = v.location
-                    if active { send(v.location) } else if !holding { holding = true; armHold(start: v.startLocation) }
-                })
-            .onChange(of: touching) { _, on in if !on { release() } }
+            .task(id: finger == nil) {
+                // Nachsenden, solange der Finger liegt: Die letzte Position kommt auch an, wenn ein Paket verloren ging
+                // oder der Drosselung zum Opfer fiel – sonst bleibt der Punkt am Beamer hinter dem Finger stehen.
+                while !Task.isCancelled, let p = finger {
+                    send(p)
+                    try? await Task.sleep(for: .seconds(Self.interval))
+                }
+            }
             .onDisappear { release() }
-            .sensoryFeedback(.impact(weight: .medium), trigger: active) { _, on in on }
+            .sensoryFeedback(.impact(weight: .medium), trigger: finger != nil) { _, on in on }
             // Verbindung weg: sonst sendet die Schleife nach der Neuverbindung eine alte Position.
             .onChange(of: client.online) { _, on in if !on { release() } }
     }
 
     private func release() {
-        if active { client.send(.pointerUp) }
-        active = false; holding = false; finger = nil; touch += 1
+        if finger != nil { client.send(.pointerUp) }
+        finger = nil
     }
 
-    private func armHold(start: CGPoint) {
-        touch += 1
-        let id = touch
-        Task {
-            try? await Task.sleep(for: Self.hold)
-            guard id == touch, !active, let f = finger, hypot(f.x - start.x, f.y - start.y) < 12 else { return }
-            active = true
-            send(f, force: true)
-            // Nachsenden, solange der Finger liegt: Die letzte Position kommt auch an, wenn ein Paket verloren ging
-            // oder der Drosselung zum Opfer fiel – sonst bleibt der Punkt am Beamer hinter dem Finger stehen.
-            while id == touch, active {
-                try? await Task.sleep(for: .seconds(Self.interval))
-                if id == touch, active, let f = finger { send(f) }
-            }
-        }
-    }
-
-    private func send(_ p: CGPoint, force: Bool = false) {
-        guard size.width > 0, force || -lastSent.timeIntervalSinceNow >= Self.interval else { return }
+    private func send(_ p: CGPoint) {
+        guard size.width > 0, -lastSent.timeIntervalSinceNow >= Self.interval else { return }
         lastSent = .now
         client.pointer(x: p.x / size.width, y: p.y / size.height)
+    }
+}
+
+/// Halten, dann ziehen. UIKit statt SwiftUI: Am iPad erfährt eine SwiftUI-Geste vom Finger erst, wenn er sich rund
+/// 15 Punkte bewegt hat; ein ruhig liegender Finger hätte den Pointer dort nie eingeschaltet (iPadOS 27).
+private struct HoldAndDrag: UIViewRepresentable {
+    let action: (UIGestureRecognizer.State, CGPoint) -> Void
+
+    func makeUIView(context: Context) -> UIView {
+        let press = UILongPressGestureRecognizer(target: context.coordinator, action: #selector(Coordinator.changed))
+        press.minimumPressDuration = 0.2
+        press.allowableMovement = 12
+        let view = UIView()
+        view.addGestureRecognizer(press)
+        return view
+    }
+
+    func updateUIView(_ view: UIView, context: Context) { context.coordinator.action = action }
+    func makeCoordinator() -> Coordinator { Coordinator(action) }
+
+    @MainActor final class Coordinator: NSObject {
+        var action: (UIGestureRecognizer.State, CGPoint) -> Void
+        init(_ action: @escaping (UIGestureRecognizer.State, CGPoint) -> Void) { self.action = action }
+        @objc func changed(_ press: UILongPressGestureRecognizer) { action(press.state, press.location(in: press.view)) }
     }
 }
 
