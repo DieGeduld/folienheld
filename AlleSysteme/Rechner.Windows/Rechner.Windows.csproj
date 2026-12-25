@@ -1,0 +1,32 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Die App für Windows. Bauen lässt sie sich auch auf dem Mac, siehe windows-bauen.sh. -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows10.0.26100.0</TargetFramework>
+    <SupportedOSPlatformVersion>10.0.19041.0</SupportedOSPlatformVersion>   <!-- Windows 10 von 2020 -->
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <AssemblyName>Folienheld</AssemblyName>
+    <RootNamespace>Folienheld</RootNamespace>
+    <Version>1.0.0</Version>
+    <AssemblyTitle>Folienheld</AssemblyTitle>
+    <Product>Folienheld</Product>
+    <ApplicationIcon>../Rechner/Folienheld.ico</ApplicationIcon>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Avalonia.Win32" Version="$(AvaloniaVersion)" />
+    <PackageReference Include="Avalonia.Skia" Version="$(AvaloniaVersion)" />
+    <PackageReference Include="Avalonia.HarfBuzz" Version="$(AvaloniaVersion)" />
+    <PackageReference Include="System.Security.Cryptography.ProtectedData" Version="10.0.16" />
+    <ProjectReference Include="../Rechner/Rechner.csproj" />
+    <InternalsVisibleTo Include="PruefungRechner" />
+    <!-- Die App wartet fast immer. Ohne das drehten ihre Threads dabei leer. -->
+    <RuntimeHostConfigurationOption Include="System.Threading.ThreadPool.UnfairSemaphoreSpinLimit" Value="0" />
+  </ItemGroup>
+  <!-- Fehlersuch-Dateien fremder Pakete: 100 MB, die niemand braucht -->
+  <Target Name="OhneFremdePdb" AfterTargets="ComputeResolvedFilesToPublishList">
+    <ItemGroup>
+      <ResolvedFileToPublish Remove="@(ResolvedFileToPublish)" Condition="'%(Extension)' == '.pdb' and $([System.String]::Copy('%(Filename)').StartsWith('lib'))" />
+    </ItemGroup>
+  </Target>
+</Project>

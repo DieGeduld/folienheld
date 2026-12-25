@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Die App am Rechner, soweit sie auf jedem System gleich ist. Was Windows anders macht, steht in Rechner.Windows. -->
+  <PropertyGroup>
+    <AssemblyName>Folienheld.Rechner</AssemblyName>
+    <RootNamespace>Folienheld</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Avalonia" Version="$(AvaloniaVersion)" />
+    <PackageReference Include="Avalonia.Themes.Fluent2" Version="$(AvaloniaVersion)" />
+    <PackageReference Include="Avalonia.Fonts.Inter" Version="$(AvaloniaVersion)" />
+    <PackageReference Include="QRCoder" Version="1.10.0" />
+    <ProjectReference Include="../Kern/Kern.csproj" />
+    <EmbeddedResource Include="Folienheld.ico" LogicalName="Folienheld.ico" />
+    <InternalsVisibleTo Include="PruefungRechner" />
+  </ItemGroup>
+</Project>

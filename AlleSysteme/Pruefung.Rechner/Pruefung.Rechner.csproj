@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Prüft die App am Rechner ohne Geräte und ohne PowerPoint. Der Teil in NurWindows.cs läuft nur dort; auf dem Mac übersetzt ihn windows-bauen.sh mit. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>PruefungRechner</AssemblyName>
+    <RootNamespace>Folienheld.Pruefung</RootNamespace>
+    <MitWindows Condition="'$(MitWindows)' == ''">$([MSBuild]::IsOSPlatform('Windows'))</MitWindows>
+  </PropertyGroup>
+  <PropertyGroup Condition="$(MitWindows)">
+    <TargetFramework>net10.0-windows10.0.26100.0</TargetFramework>
+    <SupportedOSPlatformVersion>10.0.19041.0</SupportedOSPlatformVersion>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <ApplicationManifest>../Rechner.Windows/app.manifest</ApplicationManifest>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Avalonia.Headless" Version="$(AvaloniaVersion)" />
+    <PackageReference Include="Avalonia.Skia" Version="$(AvaloniaVersion)" />
+    <PackageReference Include="Avalonia.HarfBuzz" Version="$(AvaloniaVersion)" />
+    <ProjectReference Include="../Rechner/Rechner.csproj" />
+    <ProjectReference Include="../Rechner.Windows/Rechner.Windows.csproj" Condition="$(MitWindows)" />
+  </ItemGroup>
+</Project>

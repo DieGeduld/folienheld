@@ -5,6 +5,7 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <LangVersion>latest</LangVersion>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <AvaloniaVersion>12.2.2</AvaloniaVersion>
     <SatelliteResourceLanguages>de</SatelliteResourceLanguages>
     <!-- Auf iPhone und Android gibt es keine Reflexion zur Laufzeit. So fällt ein Verstoß schon auf dem Mac auf. -->
     <JsonSerializerIsReflectionEnabledByDefault>false</JsonSerializerIsReflectionEnabledByDefault>

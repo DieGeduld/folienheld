@@ -1,0 +1,52 @@
+# Prüft unter Windows, was sich auf dem Mac nicht ausführen lässt. Auf dem Mac machen das AlleSysteme/pruefen.sh und pruefen-rechner.sh.
+name: Unter Windows
+on:
+  push:
+    branches: [alle-systeme]
+    paths: [AlleSysteme/**, "!AlleSysteme/**.md", .github/workflows/windows.yml]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  kern:
+    strategy:
+      fail-fast: false
+      matrix:
+        rechner: [windows-latest, windows-11-arm]   # Windows Server mit Intel/AMD, Windows 11 mit ARM
+    runs-on: ${{ matrix.rechner }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1   # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73   # v6.1.0
+        with:
+          dotnet-version: 10.0.x
+      - run: dotnet run --project AlleSysteme/Pruefung -c Release
+  rechner:
+    strategy:
+      fail-fast: false
+      matrix:
+        rechner: [windows-latest, windows-11-arm]
+    runs-on: ${{ matrix.rechner }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1   # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73   # v6.1.0
+        with:
+          dotnet-version: 10.0.x
+      - name: Teile der App prüfen
+        run: dotnet run --project AlleSysteme/Pruefung.Rechner -c Release
+      - name: Fertige App bauen, starten und bedienen
+        if: ${{ !cancelled() }}
+        run: AlleSysteme/Pruefung.Rechner/start.ps1
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9   # v7.0.2
+        if: ${{ !cancelled() }}
+        with:
+          name: bilder-${{ matrix.rechner }}
+          path: |
+            bilder
+            AlleSysteme/Pruefung.Rechner/bin/Release/net10.0-windows10.0.26100.0/bilder
+          retention-days: 5

@@ -1,0 +1,52 @@
+using System.Diagnostics;
+using Folienheld.Pruefung;
+
+Console.OutputEncoding = System.Text.Encoding.UTF8;   // Windows nähme sonst einen alten Zeichensatz
+Environment.Exit(await Checks.Run(args));   // auch wenn noch ein Thread läuft
+return 0;
+
+namespace Folienheld.Pruefung
+{
+    /// Prüft die App am Rechner. Ohne Angabe laufen alle Teile gleichzeitig, sonst nur die genannten.
+    static partial class Checks
+    {
+        static readonly Lock printing = new();
+        static int failed;
+
+        public static async Task<int> Run(string[] only)
+        {
+            Func<Task>[] parts = [Seats, Marks, Damaged, Control, Pairing, Remote, Pictures, Editing, Busy, Return, Windows];
+#if WINDOWS
+            if (only is ["--powerpoint"]) return PlayPowerPoint();
+            parts = [.. parts, Office, Point, Account, NoRadio];
+#endif
+            var all = Task.WhenAll(parts.Where(p => only.Length == 0 || only.Contains(p.Method.Name)).Select(p => Task.Run(async () =>
+            {
+                try { await p(); }
+                catch (Exception e) { Check(p.Method.Name, false, e.ToString()); }
+            })));
+            if (await Task.WhenAny(all, Task.Delay(TimeSpan.FromSeconds(50))) != all) Check("rechtzeitig fertig", false, "hängt");
+            Console.WriteLine(failed == 0 ? "Alles in Ordnung." : $"{failed} Prüfungen fehlgeschlagen.");
+            return failed == 0 ? 0 : 1;
+        }
+
+        static void Check(string what, bool ok, string detail = "")
+        {
+            lock (printing) Console.WriteLine($"{(ok ? "✓" : "✗")} {what}{(detail == "" ? "" : $" ({detail})")}");
+            if (!ok) Interlocked.Increment(ref failed);
+        }
+
+        static void Equal<T>(string what, T actual, T expected) => Check(what, Equals(actual, expected), Equals(actual, expected) ? "" : $"ist {actual}, erwartet {expected}");
+
+        /// Wartet, bis etwas eintritt. false: nicht rechtzeitig.
+        static async Task<bool> Until(Func<bool> done, double seconds = 5)
+        {
+            var since = Stopwatch.GetTimestamp();
+            while (!done() && Stopwatch.GetElapsedTime(since).TotalSeconds < seconds) await Task.Delay(5);
+            return done();
+        }
+
+        /// Ein leerer Ordner. Nie der echte: Auf dem Mac liegen in „Application Support/Folienheld“ die Klassen der jetzigen App.
+        static string Folder() => Directory.CreateTempSubdirectory("folienheld-pruefung-").FullName;
+    }
+}

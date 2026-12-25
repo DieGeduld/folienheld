@@ -1,0 +1,65 @@
+using System.Runtime.InteropServices;
+using System.Security.Cryptography;
+using Microsoft.Win32;
+
+namespace Folienheld;
+
+/// Was Windows anders macht als andere Systeme
+sealed class WindowsDesktop : IDesktop
+{
+    /// So startet Windows die App beim Anmelden: ohne Fenster.
+    public const string Quiet = "--leise";
+    const string RunKey = @"Software\Microsoft\Windows\CurrentVersion\Run";
+
+    readonly Lazy<LaserWindow> laser = new();
+    readonly Radio radio = new();
+
+    public string Name => Environment.MachineName;
+    public string Folder { get; init; } = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Folienheld");
+
+    /// Hängt sich nur an ein laufendes PowerPoint. Ein neues Objekt zu erzeugen, startete es ungefragt.
+    public object? PowerPoint() => CLSIDFromProgID("PowerPoint.Application", out var id) == 0 && GetActiveObject(id, 0, out var app) == 0 ? app : null;
+
+    /// Windows erlaubt den Wechsel nur nach einer Eingabe, daher die Mausbewegung um 0. Die Referentenansicht zuletzt, dort liest und tippt man.
+    public void ShowToFront()
+    {
+        for (var i = 0; i < 40 && LaserWindow.Show == 0; i++) Thread.Sleep(50);
+        foreach (var window in new[] { LaserWindow.Show, FindWindow("PodiumParent", null) })
+        {
+            if (window == 0) continue;
+            mouse_event(1, 0, 0, 0, 0);
+            SetForegroundWindow(window);
+        }
+    }
+
+    public void Laser(double x, double y, double aspect, string color, double size) => laser.Value.Point(x, y, aspect, color, size);
+    public void LaserOff() { if (laser.IsValueCreated) laser.Value.Off(); }
+
+    public byte[] Protect(byte[] data) => ProtectedData.Protect(data, null, DataProtectionScope.CurrentUser);
+    public byte[] Unprotect(byte[] data) => ProtectedData.Unprotect(data, null, DataProtectionScope.CurrentUser);
+
+    public bool StartsAtLogin
+    {
+        get
+        {
+            using var key = Registry.CurrentUser.OpenSubKey(RunKey);
+            return key?.GetValue("Folienheld") as string == Command;
+        }
+        set
+        {
+            using var key = Registry.CurrentUser.CreateSubKey(RunKey);
+            if (value) key.SetValue("Folienheld", Command);
+            else key.DeleteValue("Folienheld", throwOnMissingValue: false);
+        }
+    }
+
+    static string Command => $"\"{Environment.ProcessPath}\" {Quiet}";
+
+    public Func<CancellationToken, IAsyncEnumerable<Nearby>>? Bluetooth => radio.Scan;
+
+    [DllImport("ole32", CharSet = CharSet.Unicode)] static extern int CLSIDFromProgID(string name, out Guid id);
+    [DllImport("oleaut32")] static extern int GetActiveObject(in Guid id, nint reserved, [MarshalAs(UnmanagedType.IUnknown)] out object app);
+    [DllImport("user32", CharSet = CharSet.Unicode)] static extern nint FindWindow(string windowClass, string? title);
+    [DllImport("user32")] static extern bool SetForegroundWindow(nint window);
+    [DllImport("user32")] static extern void mouse_event(uint kind, int x, int y, uint data, nint more);
+}

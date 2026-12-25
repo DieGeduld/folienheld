@@ -1,0 +1,97 @@
+using System.Net;
+using System.Text.Json;
+
+namespace Folienheld;
+
+/// Was jedes System anders macht. Für Windows steht es in Rechner.Windows, die Prüfungen bilden es nach.
+public interface IDesktop
+{
+    /// So heißt der Rechner am Handy.
+    string Name { get; }
+    /// Ordner nur für diese App: Klassen, Einstellungen, Kopplungen
+    string Folder { get; }
+    /// Das laufende PowerPoint oder null, siehe `PowerPoint`
+    object? PowerPoint();
+    /// Holt die laufende Show nach vorn. Startet sie ein anderes Programm, bleibt sie sonst hinter dem, was gerade offen ist.
+    void ShowToFront();
+    /// Laserpunkt über der laufenden Show: 0…1 auf der Folie, Ursprung oben links. Bleibt der nächste 1 s aus, verschwindet er von selbst.
+    void Laser(double x, double y, double aspect, string color, double size);
+    void LaserOff();
+    /// Verschlüsselt, was nur dieses Benutzerkonto lesen darf.
+    byte[] Protect(byte[] data);
+    byte[] Unprotect(byte[] data);
+    bool StartsAtLogin { get; set; }
+    /// Siehe `Computer.Bluetooth`. null: Hier gibt es keins.
+    Func<CancellationToken, IAsyncEnumerable<Nearby>>? Bluetooth { get; }
+}
+
+/// `LaserColor` ist ein Name aus `Colors`, `LaserSize` ein Vielfaches der üblichen Größe.
+public sealed record Settings(string LaserColor = "Rot", double LaserSize = 1)
+{
+    public static readonly (string Name, string Code)[] Colors = [("Rot", "#FF0000"), ("Grün", "#00D84A"), ("Blau", "#1E6BFF"), ("Gelb", "#FFD60A"), ("Magenta", "#FF2DAA")];
+
+    internal string LaserCode => Colors.FirstOrDefault(c => c.Name == LaserColor, Colors[0]).Code;
+}
+
+/// Alles, was am Rechner läuft, ohne die Fenster: Verbindung zum Handy, PowerPoint und Klassen.
+public sealed class Station
+{
+    readonly IDesktop desktop;
+    readonly CancellationTokenSource running = new();
+    readonly string settingsFile;
+    Task work = Task.CompletedTask;
+
+    public Computer Computer { get; }
+    public Show Show { get; }
+    public Book Book { get; }
+
+    /// Etwas ist neu, das ein Fenster zeigen könnte. Kommt auf irgendeinem Thread.
+    public event Action? Changed;
+
+    public Station(IDesktop desktop, Action<string>? log = null, int port = Phone.Port, IPAddress? phone = null)
+    {
+        this.desktop = desktop;
+        Directory.CreateDirectory(desktop.Folder);
+        settingsFile = Path.Combine(desktop.Folder, "einstellungen.json");
+        Settings = Load(settingsFile, d => JsonSerializer.Deserialize(d, BookJson.Default.Settings)) ?? new();
+        Book = new(desktop.Folder);
+        var pairings = Path.Combine(desktop.Folder, "kopplungen");
+        Computer = new(desktop.Name, Load(pairings, desktop.Unprotect), d => Files.Write(pairings, desktop.Protect(d)), port) { Bluetooth = desktop.Bluetooth, Typed = phone, Log = log };
+        Show = new(Computer, new(desktop.PowerPoint), Book, desktop, () => Settings) { Log = log };
+        Computer.Changed += () => Changed?.Invoke();
+        Show.Changed += () => Changed?.Invoke();
+        Book.Changed += () => Changed?.Invoke();
+
+        T? Load<T>(string file, Func<byte[], T?> read) where T : class
+        {
+            try { return File.Exists(file) ? read(File.ReadAllBytes(file)) : null; }
+            catch (Exception e)   // Dann gelten die üblichen Einstellungen, oder man koppelt neu.
+            {
+                log?.Invoke($"{Path.GetFileName(file)} nicht lesbar: {e.Message}");
+                return null;
+            }
+        }
+    }
+
+    public Settings Settings
+    {
+        get;
+        set
+        {
+            field = value;
+            if (Show is not null) Files.Write(settingsFile, JsonSerializer.SerializeToUtf8Bytes(value, BookJson.Default.Settings));
+        }
+    }
+
+    public bool StartsAtLogin { get => desktop.StartsAtLogin; set => desktop.StartsAtLogin = value; }
+
+    public void Start() => work = Task.WhenAll(Computer.Run(running.Token), Show.Run(running.Token));
+
+    /// Verabschiedet sich vom Handy, sonst merkte es das erst nach 4 s.
+    public async Task Stop()
+    {
+        Computer.StopPairing();
+        await running.CancelAsync();
+        await Task.WhenAny(work, Task.Delay(1500));
+    }
+}

@@ -11,7 +11,7 @@ Der Wegwerf-Prototyp dazu mit allen Messungen an echten Geräten liegt in `Proto
   Nicht gleichzeitig mit `pruefen.sh`, denn beide benutzen dieselben Anschlüsse.
 - `Pruefung.Mac`: Gegenstelle für ein echtes iPhone. `./geraet.sh "iPhone 13" bauen installieren WlanTraffic` und so weiter, die Schritte
   stehen oben im Skript. Die Testapp heißt auf beiden Geräten „Folienheld-Test“.
-- Unter Windows laufen sie bei GitHub, nach jedem Hochladen des Zweigs `alle-systeme` (`.github/workflows/kern-windows.yml`).
+- Unter Windows laufen sie bei GitHub, nach jedem Hochladen des Zweigs `alle-systeme` (`.github/workflows/windows.yml`).
 
 ## So benutzen ihn die Apps
 
