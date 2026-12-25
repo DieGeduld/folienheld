@@ -16,6 +16,7 @@ Webseite: https://DieGeduld.github.io/folienheld
 | `Shared/` | Swift-Paket `RemoteKit`: Protokoll, Kopplung, Verbindung, Sitzplan, nachgespielter Mac für die Demo – mit Tests. |
 | `Prototype/` | Testwerkzeuge: Kommandozeilen-Client, Symbol-Generator, AppleScript-Test. |
 | `docs/` | Webseite (GitHub Pages). |
+| `AppStore.md` | Texte, Angaben und Reihenfolge für die Veröffentlichung im App Store. |
 
 Der Mac ist die einzige Quelle der Wahrheit: Er liest den Stand aus PowerPoint und schickt ihn bei jeder Änderung vollständig ans iPhone.
 
