@@ -50,14 +50,26 @@ struct StatusMenu: View {
                   : show.link.connected.map(\.displayName).joined(separator: ", "),
                   systemImage: "iphone")
             if let e = show.lastError { Text(e).foregroundStyle(.red).font(.caption) }
+            if let old = show.outdated {
+                Text(old == .thisApp ? "Diese Mac-App ist zu alt für die App auf dem iPhone." : "Die App auf dem iPhone ist zu alt. Bitte im App Store aktualisieren.")
+                    .foregroundStyle(.orange).font(.caption)
+                if old == .thisApp { Link("Neue Version laden", destination: Site.home).font(.caption) }
+            }
 
             Divider()
             Toggle("Kopplungscode verlangen", isOn: $requireCode)
             if requireCode {
-                HStack {
-                    Text("Kopplungscode")
-                    Spacer()
-                    Text(show.code).font(.system(.title2, design: .monospaced).bold()).textSelection(.enabled)
+                TimelineView(.periodic(from: .now, by: 1)) { ctx in
+                    if show.lock.isLocked(at: ctx.date) {
+                        Text("Zu viele falsche Codes. Neuer Code in \(Duration.seconds(show.lock.until.timeIntervalSince(ctx.date)).formatted(.time(pattern: .minuteSecond))). Gekoppelte Geräte verbinden sich weiter.")
+                            .font(.caption).foregroundStyle(.orange)
+                    } else {
+                        HStack {
+                            Text("Kopplungscode")
+                            Spacer()
+                            Text(show.code).font(.system(.title2, design: .monospaced).bold()).textSelection(.enabled)
+                        }
+                    }
                 }
             } else {
                 Text("Jedes Gerät in der Nähe kann sich verbinden (immer nur eines gleichzeitig).").font(.caption).foregroundStyle(.orange)

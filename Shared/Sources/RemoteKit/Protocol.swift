@@ -28,6 +28,7 @@ public struct ShowState: Codable, Sendable, Equatable {
     public var black: Bool
     public var preparing = false   // Mac exportiert gerade Folienbilder
     public var open: [String] = [] // Namen aller offenen Präsentationen
+    public var version: Int? = Wire.version   // fehlt bei Apps von vor 1.0
 
     public init(phase: Phase, title: String = "", slide: Int = 0, count: Int = 0, step: Int = 0, steps: Int = 0, black: Bool = false) {
         self.phase = phase; self.title = title; self.slide = slide; self.count = count
@@ -58,6 +59,15 @@ public enum HostMessage: Codable, Sendable, Equatable {
 
 /// Binäre Property-List statt JSON: Bilddaten gehen roh durch statt als Base64 (+33 %).
 public enum Wire {
+    /// Steigt nur, wenn alte Apps mit den Nachrichten nicht mehr zurechtkämen. Neue Felder kommen sonst einfach als Optional dazu.
+    public static let version = 1
+    public enum Outdated: Sendable { case thisApp, otherApp }
+    /// Welche App ist zu alt? nil = beide passen zusammen. Ohne Angabe ist die Gegenseite von vor 1.0, das entspricht Version 1.
+    public static func outdated(other: Int?) -> Outdated? {
+        let other = other ?? 1
+        return other == version ? nil : other < version ? .otherApp : .thisApp
+    }
+
     public static func encode<T: Encodable>(_ value: T) -> Data {
         let e = PropertyListEncoder(); e.outputFormat = .binary
         return try! e.encode(value)

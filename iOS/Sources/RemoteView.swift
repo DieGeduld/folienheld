@@ -9,14 +9,28 @@ struct RemoteView: View {
 
     var body: some View {
         VStack(spacing: 8) {
-            if client.link.connected.isEmpty {   // abgerissen: letzter Stand bleibt stehen, bis die Verbindung wieder da ist
-                VStack(spacing: 4) {
+            if !client.online {   // abgerissen: letzter Stand bleibt stehen, bis die Verbindung wieder da ist
+                notice(.orange) {
                     Label { Text("Verbindung unterbrochen – verbinde neu …") } icon: { ProgressView() }
                     if let e = client.pairingError { Text(e).font(.caption).foregroundStyle(.orange) }
                     Button("Zur Mac-Liste") { client.reconnecting = false }.font(.caption)
                 }
-                .padding(8).frame(maxWidth: .infinity)
-                .background(.orange.opacity(0.15), in: RoundedRectangle(cornerRadius: 8)).padding(.horizontal)
+            }
+            if client.demo != nil {
+                notice(.blue) {
+                    HStack {
+                        Text("Demo ohne Mac")
+                        Spacer()
+                        Button("Beenden") { client.endDemo() }
+                    }
+                    .padding(.horizontal, 6)
+                }
+            }
+            if let old = client.outdated {
+                notice(.orange) {
+                    Text(old == .thisApp ? "Folienheld auf diesem Gerät ist zu alt. Bitte im App Store aktualisieren." : "Die Mac-App ist zu alt. Bitte die neue Version laden.")
+                    if old == .otherApp { Link("Zur Mac-App", destination: Site.home).font(.caption) }
+                }
             }
             if !client.classes.isEmpty {
                 Picker("Ansicht", selection: $rating) {
@@ -34,8 +48,14 @@ struct RemoteView: View {
                     StartView(client: client).frame(maxHeight: .infinity)
                 }
             }
-            .disabled(client.link.connected.isEmpty)   // Befehle gingen jetzt verloren
+            .disabled(!client.online)   // Befehle gingen jetzt verloren
         }
+    }
+
+    private func notice(_ color: Color, @ViewBuilder content: () -> some View) -> some View {
+        VStack(spacing: 4, content: content)
+            .font(.callout).padding(8).frame(maxWidth: .infinity)
+            .background(color.opacity(0.15), in: RoundedRectangle(cornerRadius: 8)).padding(.horizontal)
     }
 }
 
@@ -44,7 +64,7 @@ struct StartView: View {
 
     var body: some View {
         VStack(spacing: 20) {
-            Label(client.link.connected.first?.displayName ?? "", systemImage: "laptopcomputer").foregroundStyle(.secondary)
+            Label(client.hostName, systemImage: "laptopcomputer").foregroundStyle(.secondary)
             if let s = client.state {
                 Text(s.title).font(.headline).multilineTextAlignment(.center)
                 switch s.phase {
@@ -203,7 +223,7 @@ struct PointerSlide: View {
     @State private var active = false
     @State private var lastSent = Date.distantPast
     static let hold = Duration.milliseconds(200)
-    static let interval = 1.0 / 30            // ponytail: feste 30 Updates/s, auch über Bluetooth flüssig
+    static let interval = 1.0 / 30            // ponytail: feste 30 Updates/s, sieht am Beamer flüssig aus
 
     var body: some View {
         SlideImage(client: client, slide: slide)
@@ -223,7 +243,7 @@ struct PointerSlide: View {
             .onDisappear { release() }
             .sensoryFeedback(.impact(weight: .medium), trigger: active) { _, on in on }
             // Verbindung weg: sonst sendet die Schleife nach der Neuverbindung eine alte Position.
-            .onChange(of: client.link.connected.isEmpty) { _, gone in if gone { release() } }
+            .onChange(of: client.online) { _, on in if !on { release() } }
     }
 
     private func release() {

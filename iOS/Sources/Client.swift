@@ -23,6 +23,13 @@ final class Client {
     private(set) var pairingError: String?
     /// Verbindung abgerissen, Neuverbindung läuft: Fernbedienung bleibt sichtbar statt der Mac-Liste.
     var reconnecting = false
+    /// Demo ohne Mac: Befehle beantwortet dieser nachgespielte Mac, die Verbindung ruht.
+    private(set) var demo: DemoMac?
+    /// Nimmt gerade jemand Befehle an (verbundener Mac oder Demo)?
+    var online: Bool { demo != nil || !link.connected.isEmpty }
+    var hostName: String { demo == nil ? link.connected.first?.displayName ?? "" : "Beispiel-Mac" }
+    /// Passen iPhone- und Mac-App nicht mehr zusammen: welche ist zu alt?
+    var outdated: Wire.Outdated? { state.flatMap { Wire.outdated(other: $0.version) } }
 
     // ponytail: Token in UserDefaults statt Schlüsselbund; reicht, solange niemand das iPhone ausliest.
     @ObservationIgnored private let token: String = {
@@ -54,7 +61,7 @@ final class Client {
             guard let self else { return }
             if code != nil {
                 link.preferredHost = nil
-                pairingError = "Code falsch – oder ein anderes Gerät steuert gerade. Neuer Versuch mit dem Code aus der Menüleiste."
+                pairingError = "Nicht verbunden. Entweder ist der Code falsch, ein anderes Gerät steuert gerade, oder der Mac macht nach zu vielen falschen Codes Pause. Die Menüleiste am Mac zeigt es."
                 codeFor = peer; code = nil
                 return
             }
@@ -84,7 +91,27 @@ final class Client {
         link.connect(peer)
     }
 
+    func startDemo() {
+        link.stop()   // sonst verbände sich ein bekannter Mac mitten in der Demo
+        let slides = DemoDeck.notes.count
+        pairingError = nil; lastError = nil
+        demo = DemoMac(title: DemoDeck.title, slides: slides)
+        // Nicht über receiveDeck: Das räumte die gespeicherten Folien der echten Präsentation weg.
+        for n in 1...slides { images[n] = DemoDeck.image(n).map { UIImage(cgImage: $0) } }
+        deck = DeckInfo(id: "demo", count: slides, aspect: DemoDeck.size.width / DemoDeck.size.height, notes: DemoDeck.notes)
+        classes = [demo!.plan]
+        showDemo()
+    }
+
+    func endDemo() {
+        demo = nil; state = nil; deck = nil; images = [:]; classes = []; today = [:]
+        link.start()
+    }
+
+    private func showDemo() { state = demo?.state; today = demo?.today ?? [:] }
+
     func send(_ cmd: Command) {
+        if demo != nil { demo!.handle(cmd); return showDemo() }
         if cmd == .next || cmd == .previous { tappedAt = .now }
         link.send(Wire.encode(cmd))
     }
