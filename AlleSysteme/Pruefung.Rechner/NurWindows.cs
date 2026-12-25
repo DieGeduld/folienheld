@@ -24,7 +24,12 @@ static partial class Checks
             if (order == "zu") break;
             Console.WriteLine("ja");
         }
+        // Wie das echte PowerPoint: Es endet erst, wenn niemand mehr einen Verweis darauf hält.
         RevokeActiveObject(registration, 0);
+        int held;
+        var since = Stopwatch.GetTimestamp();
+        while ((held = Marshal.Release(Marshal.GetIUnknownForObject(office))) > 0 && Stopwatch.GetElapsedTime(since).TotalSeconds < 3) Thread.Sleep(20);
+        Console.WriteLine(held == 0 ? "frei" : $"festgehalten ({held})");
         return 0;
     }
 
@@ -45,7 +50,7 @@ static partial class Checks
             Equal("COM: Nachbildung meldet sich an", await other.StandardOutput.ReadLineAsync(), "bereit");
             var glance = await ppt.Look();
             Check("COM: Präsentation gelesen", glance is { Phase: Phase.Editing, Title: "Planeten.pptx", Total: 5, Open: ["Planeten.pptx"], Saved: { Length: > 10 } }, glance.ToString());
-            var (slides, aspect) = await ppt.Read(glance.File);
+            var (slides, aspect, _, _) = await ppt.Read(glance.File);
             Check("COM: ausgeblendete Folie und Seitenverhältnis", slides.Hidden.SequenceEqual([false, false, true, false, false]) && Math.Abs(aspect - 16.0 / 9) < 0.01);
             Equal("COM: Notizen", await ppt.Notes(glance.File, 1), "Eins:\nBegrüßen\nund Heft");
             Equal("COM: Folienbild", Encoding.UTF8.GetString(await ppt.Picture(glance.File, 5, 640, aspect)), "JPG 5 640x360");
@@ -66,8 +71,10 @@ static partial class Checks
             for (var i = 0; i < 20; i++) await ppt.Look();
             Check("COM: ein Blick auf den Stand dauert unter 50 ms", Stopwatch.GetElapsedTime(since).TotalMilliseconds < 1000, $"{Stopwatch.GetElapsedTime(since).TotalMilliseconds / 20:0.0} ms");
             await other.StandardInput.WriteLineAsync("zu");
-            Check("COM: nichts hält das Programm fest", other.WaitForExit(5000));
+            Equal("COM: nichts hält das Programm fest", await other.StandardOutput.ReadLineAsync(), "frei");
+            other.WaitForExit(5000);
             Equal("COM: danach läuft es nicht mehr", (await ppt.Look()).Phase, Phase.NoPowerPoint);
+            Check("COM: ohne sichtbares Fenster nicht mehr anhängen", desktop.PowerPoint(idle: true) is null);
         }
         finally
         {

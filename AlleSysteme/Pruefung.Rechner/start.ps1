@@ -36,4 +36,12 @@ Get-ChildItem $ordner | Select-Object Name, Length | Format-Table | Out-String
 $text
 if (-not $app.HasExited) { $app.Kill() }
 Pruefe 'Lief bis zum Schluss' ($app.WaitForExit(5000) -and $app.ExitCode -eq -1) $app.ExitCode
+
+$app = Start-Process app/Folienheld.exe --leise -PassThru   # so startet Windows sie beim Anmelden
+Start-Sleep 4
+Pruefe 'Beim Anmelden gestartet: läuft, aber ohne Fenster' (-not $app.HasExited -and -not (Fenster))
+Start-Process app/Folienheld.exe; [void](Warte { Fenster } 10)
+Pruefe 'Von Hand gestartet: Fenster da' ((Fenster) -eq 'Folienheld')
+Pruefe 'Auch dabei kein Fehler im Protokoll' ((Get-Content "$ordner/protokoll.txt" -Raw) -notmatch 'Abgestürzt|Fehler (in der App|im Fenster)')
+$app.Kill()
 exit $fehler

@@ -64,6 +64,8 @@ public sealed class FakeDeck(FakePowerPoint app, string name, string folder, Fak
     internal readonly FakePowerPoint App = app;
     internal readonly List<FakeSlide> All = [.. slides];
     internal DateTime? LastSave = folder == "" ? null : new(2026, 12, 25, 8, 0, 0);
+    /// -1, oder 0 wenn etwas nicht gespeichert ist
+    public int Saved { get; internal set; } = folder == "" ? 0 : -1;
     public string Name => name;
     public string FullName => folder == "" ? name : folder + name;
     public object Slides => new FakeObjects(All.Select((s, i) => { s.SlideIndex = i + 1; return s; }));

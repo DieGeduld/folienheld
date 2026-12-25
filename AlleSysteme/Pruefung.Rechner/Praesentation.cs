@@ -13,7 +13,7 @@ static partial class Checks
         public readonly ConcurrentQueue<string> Seen = new();
         public string Name => "Klassen-PC";
         public string Folder { get; init; } = Checks.Folder();
-        public object? PowerPoint() => Office;
+        public object? PowerPoint(bool idle) => Office;
         public void ShowToFront() => Seen.Enqueue("nach vorn");
         public void Laser(double x, double y, double aspect, string color, double size) => Seen.Enqueue(FormattableString.Invariant($"Punkt {x} {y} {aspect:0.00} {color} {size}"));
         public void LaserOff() { if (Seen.LastOrDefault() is { } last && last.StartsWith("Punkt") && last != "Punkt aus") Seen.Enqueue("Punkt aus"); }
@@ -86,19 +86,22 @@ static partial class Checks
 
         var office = new FakePowerPoint();
         FakePowerPoint? running = null;
-        var ppt = new PowerPoint(() => running);
+        var idle = false;
+        var ppt = new PowerPoint(i => { idle = i; return running; });
         Equal("PowerPoint zu", (await ppt.Look()).Phase, Phase.NoPowerPoint);
         running = office;
         Equal("nichts offen", (await ppt.Look()).Phase, Phase.NoPresentation);
         office.Locked.Add(new object());
         Check("geschützte Ansicht erkannt", (await ppt.Look()) is { Phase: Phase.NoPresentation, Locked: true });
         office.Locked.Clear();
+        Check("nichts offen: hält ein PowerPoint, das sich beendet, nicht fest", idle);
 
         var one = office.Open("Eins.pptx", @"C:\Schule\", Five());
         var two = office.Open("Zwei.pptx", @"C:\Schule\", new FakeSlide());
         Check("bearbeiten", await ppt.Look() is { Phase: Phase.Editing, Title: "Zwei.pptx", File: @"C:\Schule\Zwei.pptx", Total: 1, Position: 0, Open: ["Eins.pptx", "Zwei.pptx"], Saved: { Length: > 10 } });
         await ppt.Perform(new Choose("Eins.pptx"), default);
         Equal("andere gewählt", (await ppt.Look()).Title, "Eins.pptx");
+        Check("etwas offen: jedes Mal anhängen", !idle);
         office.Active = one;
         Equal("im PowerPoint gewechselt", (await ppt.Look()).Title, "Eins.pptx");
         office.Active = two;
@@ -241,6 +244,30 @@ static partial class Checks
         deck.All.Add(new("Sechs"));
         Check("Folie dazu, sofort", await Until(() => room.Deck is { Count: 4 }, 2));
 
+        // Noch schnell etwas ändern und gleich starten: Am Handy darf die Show nicht mit den alten Bildern laufen.
+        async Task<bool> Fresh(string what)
+        {
+            await room.Do(new EndShow());
+            await Task.Delay(400);   // Stand vor der Änderung
+            var before = room.Deck!.Id;
+            deck.All[1].Notes = what;
+            if (what.StartsWith("gespeichert")) deck.LastSave = deck.LastSave!.Value.AddMinutes(1);
+            else deck.Saved = 0;
+            await room.Do(new StartShow());
+            return await Until(() => room.Deck is { } d && d.Notes[0] == what && d.Id != before && room.State!.Deck == d.Id, 1);
+        }
+        Check("gespeichert und sofort gestartet: neue Bilder", await Fresh("gespeichert"));
+        Check("ungespeichert gestartet: neue Bilder", await Fresh("ungespeichert"));
+        Check("wieder geändert, wieder neu", await Fresh("noch einmal"));
+        deck.Saved = -1;
+        await room.Do(new EndShow());
+        await room.Do(new StartShow());
+        var steady = room.Deck!.Id;
+        await room.Do(new EndShow());
+        await room.Do(new StartShow());
+        await Task.Delay(500);
+        Equal("unverändert gestartet: Bilder bleiben", room.Deck!.Id, steady);
+
         room.Desk.Office.Close(deck);
         var ids = new List<string>();
         for (var i = 0; i < 2; i++)
@@ -270,11 +297,13 @@ static partial class Checks
 
         office.Refusals = int.MaxValue;   // ein Dialog ist offen
         for (var i = 0; i < 3; i++) await room.Phone.Send(new Next());
+        await room.Phone.Send(new NeedImages(room.Deck!.Id, [2], 640));
         Check("lange beschäftigt: Meldung am Handy", await Until(() => room.Heard.OfType<Problem>().Any(p => p.Text.Contains("Dialog"))));
         Equal("Stand bleibt stehen", room.Text, "Showing 2/4 Klick 0/2");
         office.Refusals = 0;
         await Task.Delay(1000);
         Equal("alte Befehle blättern nicht nachträglich", room.Text, "Showing 2/4 Klick 0/2");
+        Check("das Folienbild kommt nach dem Dialog", await Until(() => room.Heard.OfType<SlideImage>().Any(i => i.Slide == 2)));
         Equal("danach geht es weiter", await room.Do(new Next()), "Showing 2/4 Klick 1/2");
 
         office.Close(office.Decks[0]);

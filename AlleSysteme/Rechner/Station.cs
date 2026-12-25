@@ -10,8 +10,9 @@ public interface IDesktop
     string Name { get; }
     /// Ordner nur für diese App: Klassen, Einstellungen, Kopplungen
     string Folder { get; }
-    /// Das laufende PowerPoint oder null, siehe `PowerPoint`
-    object? PowerPoint();
+    /// Das laufende PowerPoint oder null. `idle`: Zuletzt war darin nichts offen. Dann zählt nur eins mit sichtbarem Fenster, denn ein
+    /// unsichtbares beendet sich gerade, und jeder neue Verweis hielte es davon ab.
+    object? PowerPoint(bool idle);
     /// Holt die laufende Show nach vorn. Startet sie ein anderes Programm, bleibt sie sonst hinter dem, was gerade offen ist.
     void ShowToFront();
     /// Laserpunkt über der laufenden Show: 0…1 auf der Folie, Ursprung oben links. Bleibt der nächste 1 s aus, verschwindet er von selbst.

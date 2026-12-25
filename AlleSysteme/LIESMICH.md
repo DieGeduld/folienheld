@@ -90,9 +90,11 @@ zweiter Start holt es wieder hervor. Adminrechte braucht sie nicht, auch keine F
   `kopplungen` (von Windows für das Benutzerkonto verschlüsselt) und `protokoll.txt` seit dem letzten Start.
   **Am Mac nie den Ordner der jetzigen App nehmen:** Dort hieße er gleich, und darin liegen echte Klassen.
 - **PowerPoint:** hängt sich nur an ein laufendes an und startet nie selbst eins. Ein Befehl darf höchstens 1,5 s liegen, sonst verfällt er. Ist
-  PowerPoint beschäftigt, etwa mit einem offenen Dialog, bleibt der letzte Stand stehen, und das Handy erfährt den Grund.
+  PowerPoint beschäftigt, etwa mit einem offenen Dialog, bleibt der letzte Stand stehen, und das Handy erfährt den Grund. Ist nichts mehr
+  offen und kein Fenster zu sehen, hängt sich die App nicht mehr an, sonst könnte sie PowerPoint am Beenden hindern.
 - **Folienbilder** entstehen erst, wenn das Handy darum bittet. Neue Kennung, neue Bilder: wenn eine andere Präsentation dran ist, Folien
-  dazukommen oder verschwinden, spätestens 2 s nach dem Speichern und beim Start der Show, falls Folien ausgeblendet wurden.
+  dazukommen oder verschwinden, rund 2 s nach dem Speichern und beim Start der Show, falls seither etwas geändert wurde. Was sich beim
+  Bearbeiten ungespeichert ändert, sieht das Handy also erst mit der Show.
 - **Klassen:** Kleiner machen lässt sich ein Sitzplan nur, solange kein Name verloren geht. Eine beschädigte Datei wird beiseitegelegt, nie
   überschrieben.
 
@@ -125,6 +127,9 @@ rund 0,3 s. Die Apps sollen Bilder über Bluetooth deshalb klein halten und vora
 Noch offen, weil dafür Geräte oder die fertigen Apps nötig sind:
 - **Die App auf einem echten Windows-PC:** mit dem echten PowerPoint, mit WLAN und mit Bluetooth ist sie noch nie gelaufen, auch nicht mit
   Beamer und Referentenansicht. Auf einem PC mit Smart App Control startet sie erst mit Signatur.
+- **PowerPoint schließen, während die App läuft:** Sie hängt sich mehrmals je Sekunde kurz an. Dass es danach wirklich endet, ist nur mit der
+  Nachbildung geprüft. Auch `BuiltInDocumentProperties` während der Show ist am echten noch nicht gemessen. Beides geht mit einem Skript,
+  sobald der Windows-Laptop wieder da ist.
 - **Bluetooth unter Windows:** `Radio` folgt dem Skript, das am echten PC mit einem iPhone klappte (`Prototype/AlleSysteme/Windows/funk.ps1`),
   gelaufen ist es noch nie. Bei GitHub zeigt sich nur, dass die App ohne Bluetooth nicht stolpert.
 - **Android:** noch nichts gelaufen.
@@ -149,6 +154,13 @@ Handy:
 - `Stop()` erst im Hintergrund aufrufen, nicht schon, wenn ein Systemdialog die App verdeckt. Es bricht sonst eine laufende Kopplung ab.
 - iPhone: In `Info.plist` gehören `_folienheld2._tcp` unter `NSBonjourServices` und die Begründungen für lokales Netz, Bluetooth und Kamera.
 - Android: Bonjour über den NsdManager anmelden, das kann `Phone` nur auf Apple-Geräten selbst.
+
+Microsoft Store (kostenlos, Microsoft signiert selbst, aber nur ein MSIX-Paket; das gibt es noch nicht):
+- Was eine App dort in die Registrierung schreibt, [bleibt ihr privat](https://learn.microsoft.com/en-us/windows/msix/desktop/desktop-to-uwp-prepare).
+  Der Start beim Anmelden wirkte dann nicht, obwohl das Häkchen sitzt. Er braucht eine
+  [startupTask](https://learn.microsoft.com/en-us/uwp/schemas/appxpackage/uapmanifestschema/element-desktop-startuptask) im Paket.
+- Dasselbe gilt womöglich für den Ordner mit den Klassen. Beim Deinstallieren wären sie dann weg, davor muss die App warnen.
+- Die Lizenztexte der benutzten Pakete (.NET, Avalonia, Skia, HarfBuzz, QRCoder, Schrift Inter) müssen mit ins Paket.
 
 Rechner:
 - `System.Threading.ThreadPool.UnfairSemaphoreSpinLimit` auf 0 setzen: Mit Laserpointer kostete der Kern auf dem Mac so 6 statt 11 % eines

@@ -22,11 +22,12 @@ public sealed class PowerPoint
     static readonly TimeSpan Retry = TimeSpan.FromMilliseconds(60);
 
     readonly BlockingCollection<Action> work = [];
-    readonly Func<object?> attach;
+    readonly Func<bool, object?> attach;
+    bool idle;
     string? chosen, activeThen;   // vom Handy gewählte Präsentation; wechselt jemand danach das Fenster in PowerPoint, gilt wieder das aktive
 
-    /// `attach` liefert das laufende PowerPoint oder null. Starten darf es keins.
-    public PowerPoint(Func<object?> attach)
+    /// `attach` liefert das laufende PowerPoint oder null. Starten darf es keins. true: Zuletzt war darin nichts offen, siehe `IDesktop.PowerPoint`.
+    public PowerPoint(Func<bool, object?> attach)
     {
         this.attach = attach;
         var thread = new Thread(() => { foreach (var action in work.GetConsumingEnumerable()) action(); }) { IsBackground = true, Name = "PowerPoint" };
@@ -38,7 +39,8 @@ public sealed class PowerPoint
     {
         if (app is null) return new(Phase.NoPowerPoint);
         int open = app.Presentations.Count, shows = app.SlideShowWindows.Count;
-        if (open == 0 || shows == 0 && app.Windows.Count == 0) return new Glance(Phase.NoPresentation, Locked: app.ProtectedViewWindows.Count > 0);
+        idle = open == 0 || shows == 0 && app.Windows.Count == 0;
+        if (idle) return new Glance(Phase.NoPresentation, Locked: app.ProtectedViewWindows.Count > 0);
         var names = new string[open];
         for (var i = 0; i < open; i++) names[i] = app.Presentations.Item(i + 1).Name;
         var deck = Current(app);
@@ -97,13 +99,14 @@ public sealed class PowerPoint
         return true;
     }, patience);
 
-    /// Welche Folien ausgeblendet sind, und das Seitenverhältnis. Rund 1 ms je Folie.
-    public Task<(Slides Slides, double Aspect)> Read(string file) => Do(app =>
+    /// Welche Folien ausgeblendet sind, das Seitenverhältnis, der Zeitpunkt des letzten Speicherns wie in `Glance` und ob seither etwas geändert
+    /// wurde. Rund 1 ms je Folie.
+    public Task<(Slides Slides, double Aspect, string Saved, bool Changed)> Read(string file) => Do(app =>
     {
         var deck = Find(app, file);
         var hidden = new bool[(int)deck.Slides.Count];
         for (var i = 0; i < hidden.Length; i++) hidden[i] = deck.Slides.Item(i + 1).SlideShowTransition.Hidden != 0;
-        return (new Slides(hidden), (double)deck.PageSetup.SlideWidth / (double)deck.PageSetup.SlideHeight);
+        return (new Slides(hidden), (double)deck.PageSetup.SlideWidth / (double)deck.PageSetup.SlideHeight, (string)LastSaved(deck), (int)deck.Saved == 0);
     }, TimeSpan.FromSeconds(3));
 
     public Task<string> Notes(string file, int position) => Do(app =>
@@ -150,7 +153,7 @@ public sealed class PowerPoint
             work.Add(() =>
             {
                 using var touched = new Touched();
-                try { done.SetResult(action(touched.Add(attach()))); }
+                try { done.SetResult(action(touched.Add(attach(idle)))); }
                 catch (Exception e) { done.SetException(e); }
             });
             try { return await done.Task; }

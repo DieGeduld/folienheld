@@ -12,11 +12,10 @@ public sealed class Show
     static readonly TimeSpan Patience = TimeSpan.FromSeconds(1.5);
     /// So lange muss nach dem Speichern Ruhe sein, bevor das Handy neue Bilder bekommt. Auf OneDrive speichert PowerPoint alle paar Sekunden von selbst.
     static readonly TimeSpan Settled = TimeSpan.FromSeconds(2);
-    static readonly string Session = Guid.NewGuid().ToString();
     const string Locked = "Die Präsentation ist in der geschützten Ansicht. Klicke in PowerPoint auf „Bearbeitung aktivieren“.";
 
     /// Die Präsentation, die das Handy gerade kennt. `Deck` fehlt, solange die Notizen noch gelesen werden.
-    sealed record Loaded(string Id, string File, string? Saved, int Total, Slides Slides, double Aspect)
+    sealed record Loaded(string Id, string File, string Saved, int Total, Slides Slides, double Aspect)
     {
         public Deck? Deck { get; set; }
     }
@@ -30,7 +29,6 @@ public sealed class Show
     readonly Channel<NeedImages> pictures = Channel.CreateBounded<NeedImages>(new BoundedChannelOptions(1) { FullMode = BoundedChannelFullMode.DropOldest });   // eine neue Bitte ersetzt die alte
     volatile Loaded? loaded;
     (string? Saved, long Since) saving;
-    int unsaved;   // zählt ungespeicherte Präsentationen, denn die heißen alle „Präsentation1“
     volatile bool newClasses;
     string? trouble;
 
@@ -156,7 +154,8 @@ public sealed class Show
         if (changed) Changed?.Invoke();
     }
 
-    /// Liest Folien und Notizen neu, wenn eine andere Präsentation dran ist, sie gespeichert wurde oder die Show beginnt.
+    /// Liest Folien und Notizen neu, wenn eine andere Präsentation dran ist, sie gespeichert wurde oder die Show beginnt. Dann zählt jede
+    /// Änderung sofort: Viele speichern noch schnell und starten, oder starten, ohne zu speichern.
     async Task Load(Glance now)
     {
         var other = loaded is null || loaded.File != now.File || loaded.Total != now.Total;
@@ -167,14 +166,13 @@ public sealed class Show
             var starting = now.Phase == Phase.Showing && State.Phase != Phase.Showing;
             if (!saved && !starting) return;
         }
-        var (slides, aspect) = await ppt.Read(now.File);
-        if (other && now.Saved is "" or null) unsaved++;
-        // Ausgeblendete Folien gehören zur Kennung, denn mit ihnen verschieben sich die Nummern der Bilder am Handy.
-        var saveTime = now.Saved ?? (other ? null : loaded!.Saved);
-        var content = $"{now.File}|{(saveTime is null or "" ? $"{Session} {unsaved}" : saveTime)}|{string.Concat(slides.Hidden.Select(h => h ? '-' : '+'))}|{aspect}";
+        var (slides, aspect, time, changed) = await ppt.Read(now.File);
+        // Welche Folien ausgeblendet sind, gehört zur Kennung, denn damit verschieben sich die Nummern der Bilder am Handy. Ist etwas nicht gespeichert,
+        // hilft nur eine neue: Was sich geändert hat, verrät PowerPoint nicht.
+        var content = $"{now.File}|{(changed || time == "" ? Guid.NewGuid().ToString() : time)}|{string.Concat(slides.Hidden.Select(h => h ? '-' : '+'))}|{aspect}";
         var id = Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(content)))[..16];
         if (id == loaded?.Id) return;
-        var next = loaded = new(id, now.File, saveTime, now.Total, slides, aspect);
+        var next = loaded = new(id, now.File, time, now.Total, slides, aspect);
         _ = Task.Run(() => LoadNotes(next));   // Befehle kommen zwischen zwei Folien dran
     }
 
@@ -184,7 +182,7 @@ public sealed class Show
         for (var position = 1; position <= deck.Total && loaded == deck; position++)
         {
             if (deck.Slides.Hidden[position - 1]) continue;
-            try { notes.Add(await ppt.Notes(deck.File, position)); }
+            try { notes.Add(await Patiently(deck, () => ppt.Notes(deck.File, position))); }
             catch (Exception e)
             {
                 Log?.Invoke($"Notizen zu Folie {position}: {e.Message}");
@@ -195,6 +193,16 @@ public sealed class Show
         deck.Deck = new(deck.Id, deck.Slides.Count, deck.Aspect, [.. notes]);
         _ = computer.Send(deck.Deck);
         Log?.Invoke($"Präsentation gelesen: {deck.Deck.Count} Folien");
+    }
+
+    /// Wartet auch einen langen Dialog ab, solange die Präsentation dran ist. Notizen und Bilder fehlten sonst die ganze Stunde.
+    async Task<T> Patiently<T>(Loaded deck, Func<Task<T>> read)
+    {
+        while (true)
+        {
+            try { return await read(); }
+            catch (TimeoutException) when (loaded == deck) { }
+        }
     }
 
     async Task SendPictures(CancellationToken ct)
@@ -208,7 +216,7 @@ public sealed class Show
                     if (deck.Slides.Position(slide) is not { } position) continue;
                     try
                     {
-                        var jpeg = await ppt.Picture(deck.File, position, Math.Clamp(need.Width, 160, 1920), deck.Aspect);
+                        var jpeg = await Patiently(deck, () => ppt.Picture(deck.File, position, Math.Clamp(need.Width, 160, 1920), deck.Aspect));
                         if (!await computer.Send(new SlideImage(deck.Id, slide) { Jpeg = jpeg })) break;   // Verbindung weg: Das Handy bittet nach dem Verbinden neu
                     }
                     catch (Exception e) { Log?.Invoke($"Bild von Folie {slide}: {e.Message}"); }

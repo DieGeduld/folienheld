@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Runtime.InteropServices;
 using System.Security;
 using System.Security.Cryptography;
@@ -19,7 +20,15 @@ sealed class WindowsDesktop : IDesktop
     public string Folder { get; init; } = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Folienheld");
 
     /// Hängt sich nur an ein laufendes PowerPoint. Ein neues Objekt zu erzeugen, startete es ungefragt.
-    public object? PowerPoint() => CLSIDFromProgID("PowerPoint.Application", out var id) == 0 && GetActiveObject(id, 0, out var app) == 0 ? app : null;
+    public object? PowerPoint(bool idle) =>
+        CLSIDFromProgID("PowerPoint.Application", out var id) == 0 && !(idle && Ending()) && GetActiveObject(id, 0, out var app) == 0 ? app : null;
+
+    static bool Ending()
+    {
+        var running = Process.GetProcessesByName("POWERPNT");
+        try { return running.All(p => p.MainWindowHandle == 0); }   // zählt nur sichtbare Fenster
+        finally { foreach (var p in running) p.Dispose(); }
+    }
 
     /// Windows erlaubt den Wechsel nur nach einer Eingabe, daher die Mausbewegung um 0. Die Referentenansicht („PodiumParent“) zuletzt, dort liest
     /// und tippt man. Mit ihr noch nicht am echten PowerPoint geprüft.
