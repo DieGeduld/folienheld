@@ -8,7 +8,7 @@
 
   // Planeten: Name, Mitte, Radius, Farbe
   $('planeten').innerHTML = [['Merkur', 122, 13, '#c9c3e6'], ['Venus', 204, 21, '#ffbf69'], ['Erde', 288, 23, '#74d4ff'], ['Mars', 364, 17, '#ff6b21'], ['Jupiter', 480, 66, '#ffb38a'], ['Saturn', 664, 50, '#ffe02e'], ['Uranus', 820, 34, '#9ff0e8'], ['Neptun', 930, 32, '#5b7bff']].map(([n, x, r, f]) =>
-    `<g data-ziel>${n === 'Saturn' ? `<ellipse cx="${x}" cy="110" rx="92" ry="20" fill="none" stroke="#ff86c0" stroke-width="10" transform="rotate(-14 ${x} 110)"/>` : ''}<circle cx="${x}" cy="110" r="${r}" fill="${f}"/>${n === 'Jupiter' ? `<path d="M417 92h126M417 126h126" stroke="#ff6b21" stroke-width="13" opacity=".7"/>` : ''}<path d="M${x} ${110 - r}a${r} ${r} 0 0 1 0 ${2 * r}a${r * 1.35} ${r * 1.35} 0 0 0 0 ${-2 * r}z" fill="#1b1552" opacity=".28"/><text x="${x}" y="212">${n}</text></g>`).join('');
+    `<g>${n === 'Saturn' ? `<ellipse cx="${x}" cy="110" rx="92" ry="20" fill="none" stroke="#ff86c0" stroke-width="10" transform="rotate(-14 ${x} 110)"/>` : ''}<circle data-ziel cx="${x}" cy="110" r="${r}" fill="${f}"/>${n === 'Jupiter' ? `<path d="M417 92h126M417 126h126" stroke="#ff6b21" stroke-width="13" opacity=".7"/>` : ''}<path d="M${x} ${110 - r}a${r} ${r} 0 0 1 0 ${2 * r}a${r * 1.35} ${r * 1.35} 0 0 0 0 ${-2 * r}z" fill="#1b1552" opacity=".28"/><text x="${x}" y="212">${n}</text></g>`).join('');
 
   // Die Klasse: Name, Kopf, Haar, Kleid, Haar hinter dem Kopf, Haar davor. Die ersten vier sitzen hinten.
   const T = '#15133a', O = '#ff7a3d', W = '#fff3dc', V = '#8b7bff', B = '#3f6bff', G = '#12a06c', Y = '#ffc400', R = '#ff3d4d', L = '#5a2ed1';
@@ -64,7 +64,7 @@
   const lege = () => {
     if (!html.classList.contains('js')) return;
     stelle = (scrollY - $('schau').offsetTop) / H;
-    html.classList.toggle('schauen', soll === null && stelle < N - .02);
+    html.classList.toggle('schauen', soll === null && $('handzettel').getBoundingClientRect().top > 1);   // Safari klappt seine Leiste ein, dann beginnt der Handzettel tiefer als bei N
     folien.forEach((f, i) => {
       const t = stelle - i, da = ruhig.matches ? Math.abs(t) <= .5 || (i === N - 1 && t > 0) : t > -1 && (t < 1 || i === N - 1);
       f.style.visibility = da ? 'visible' : 'hidden';
@@ -100,7 +100,7 @@
     const weg = stelle - ruhe;
     if (stelle > N - .02) ruhe = N;
     else if (Math.abs(stelle - Math.round(stelle)) < .003) ruhe = Math.round(stelle);
-    else geh(Math.abs(weg) < .01 ? ruhe : weg > 0 ? Math.ceil(stelle) : Math.floor(stelle));
+    else geh(Math.abs(weg) < .01 ? ruhe : Math.abs(weg) < .5 ? ruhe + Math.sign(weg) : Math.round(stelle));   // ein kleiner Schubs reicht, ein weiter Schwung überspringt nichts
   };
   addEventListener('scroll', () => { lege(); clearTimeout(warten); warten = setTimeout(rasten, 120); }, { passive: true });
   addEventListener('scrollend', rasten);
@@ -211,11 +211,13 @@
   const mass = () => {
     html.classList.toggle('js', hoch.matches);
     if (!hoch.matches) { folien.forEach(f => f.removeAttribute('style')); html.classList.remove('schauen'); return; }
+    const vorher = H, n = Math.round(stelle);
     H = $('mass').offsetHeight;
     B0 = leinwand.getBoundingClientRect(); B0 = { width: B0.width, height: B0.height, left: B0.left, top: 0 };
     buehne.style.setProperty('--breite', Math.round(B0.width)); buehne.style.setProperty('--hoehe', Math.round(B0.height));
     buehne.style.setProperty('--s', Math.min(B0.height / 790, B0.width * .0062 / 7.9));
     for (const k of klasse) { k.x = k.el.offsetLeft; k.y = $('klasse').offsetTop + k.el.offsetTop + k.el.offsetHeight * .43; }
+    if (vorher > 1 && H !== vorher && stelle < N - .02) { halt(); ruhe = n; scrollTo({ top: $('schau').offsetTop + n * H, behavior: 'instant' }); }   // neue Fenstergröße, dieselbe Folie
     lege();
   };
   // Am Seitenende sitzt nur noch Paul da
