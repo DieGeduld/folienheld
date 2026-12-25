@@ -2,155 +2,195 @@
 <html lang="de">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Folienheld – PowerPoint am Mac mit dem iPhone steuern</title>
   <meta name="description" content="Folienheld macht iPhone und iPad zur Fernbedienung für PowerPoint am Mac: blättern, Notizen lesen, Laserpointer und Mitarbeit im Sitzplan. Kostenlos, ohne Konto, ohne Cloud.">
   <meta property="og:title" content="Folienheld">
-  <meta property="og:description" content="Dein iPhone steuert PowerPoint am Mac. Mit Notizen, Laserpointer und Mitarbeit im Sitzplan.">
+  <meta property="og:description" content="Du hast die Folien in der Hand: Dein iPhone steuert PowerPoint am Mac. Mit Notizen, Laserpointer und Mitarbeit im Sitzplan.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://diegeduld.github.io/folienheld/">
   <meta property="og:image" content="https://diegeduld.github.io/folienheld/bilder/vorschau.jpg">
   <meta property="og:locale" content="de_AT">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#0d0e1b" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#ffe02e">
   <!-- APPSTORE: <meta name="apple-itunes-app" content="app-id=…"> einsetzen, sobald die App freigegeben ist -->
   <link rel="icon" href="favicon.png">
   <link rel="apple-touch-icon" href="icon.png">
-  <link rel="preload" as="image" href="bilder/folie1.webp">
+  <link rel="preload" as="font" type="font/woff2" href="anybody.woff2" crossorigin>
+  <link rel="preload" as="script" href="demo.js">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<a class="sprung" href="#inhalt">Zum Inhalt</a>
-<header class="wrap top">
-  <a class="marke" href="index.html"><img src="icon.png" alt="" width="32" height="32">Folienheld</a>
-  <nav aria-label="Seite">
-    <a href="#stunde">Im Unterricht</a>
-    <a href="#daten">Datenschutz</a>
-    <a href="#einrichten">Einrichten</a>
-    <a href="#fragen">Fragen</a>
-  </nav>
-</header>
+<a class="sprung" href="#handzettel">Zum Handzettel</a>
+<main>
+<div id="schau">
+<i id="mass"></i>
+<div class="buehne" id="buehne">
+  <header class="oben">
+    <a class="marke" href="index.html"><img src="icon.png" alt="" width="32" height="32">Folienheld</a>
+    <nav aria-label="Seite"><a href="#handzettel">Handzettel</a><a class="breit" href="datenschutz.html">Datenschutz</a><a href="impressum.html">Impressum</a></nav>
+  </header>
 
-<main id="inhalt">
-  <section class="wrap start" id="demo">
-    <div class="worum">
-      <h1>Dein iPhone steuert PowerPoint am Mac<i class="punkt"></i></h1>
-      <p>Folienheld zeigt dir Notizen und die nächste Folie, setzt den Laserpointer auf die Leinwand und hält fest, wer mitarbeitet. Für iPhone und iPad, gemacht für den Unterricht.</p>
-      <p class="holen">
-        <!-- APPSTORE: durch den Link zum App Store ersetzen, MACAPP: durch den Link zu https://github.com/DieGeduld/folienheld/releases/latest -->
-        <span class="bald">Bald im App Store</span>
-        <span>Kostenlos. Die Mac-App bekommst du zum Start hier.</span>
-      </p>
-    </div>
-
-    <figure class="leinwand">
-      <div class="bild"><img id="wand" src="bilder/folie1.webp" width="1280" height="720" alt="Folie auf der Leinwand: Das Sonnensystem"><i class="laser"></i></div>
-    </figure>
-
-    <div class="handy" role="group" aria-label="Folienheld zum Ausprobieren">
-      <div class="ui">
-        <div class="status" aria-hidden="true"><span>09:41</span><i></i><svg viewBox="0 0 46 12"><path d="M0 8h3v4H0zM4.500 6h3v6h-3zM9 3h3v9H9zM13.500 0h3v12h-3z"/><rect x="23.500" y=".5" width="19" height="11" rx="3.500" fill="none" stroke="currentColor" opacity=".45"/><rect x="25" y="2" width="16" height="8" rx="2"/><path d="M44 4v4c1-.3 1.600-1 1.600-2S45 4.300 44 4z" opacity=".5"/></svg></div>
-        <div class="wahl"><button id="zuFolien" aria-pressed="true">Folien</button><button id="zuMitarbeit" aria-pressed="false">Mitarbeit</button></div>
-        <div class="seite" id="folien">
-          <div class="kopf"><b class="zahl" aria-live="polite">1 / 6</b><span id="uhr">0:00</span></div>
-          <div class="bild" id="feld"><img id="blatt" src="bilder/folie1.webp" width="1280" height="720" alt="" draggable="false"><i class="laser"></i></div>
-          <div class="danach">
-            <div><small>Nächste</small><img id="naechste" src="bilder/folie2.webp" width="1280" height="720" alt=""><span id="ende" hidden>Ende</span></div>
-            <p id="notiz">Fragen: Welche Planeten kennt ihr schon? Licht aus, sobald alle sitzen.</p>
-          </div>
-          <div class="schrift"><button id="kleiner" aria-label="Notizen kleiner">A−</button><button id="groesser" aria-label="Notizen größer">A+</button></div>
-          <div class="tasten"><button class="zurueck" aria-label="Zurück"><svg viewBox="0 0 12 20"><path d="M10 2 2 10l8 8"/></svg></button><button class="weiter" aria-label="Weiter"><svg viewBox="0 0 12 20"><path d="m2 2 8 8-8 8"/></svg></button></div>
-        </div>
-        <div class="seite" id="mitarbeit" hidden>
-          <div class="kopf"><b>3B</b><span id="heute"></span></div>
-          <div id="plan"></div>
-          <span class="tafel">Tafel</span>
-          <div class="tasten schmal"><button class="zurueck" aria-label="Zurück"><svg viewBox="0 0 12 20"><path d="M10 2 2 10l8 8"/></svg></button><b class="zahl" aria-live="polite">1 / 6</b><button class="weiter" aria-label="Weiter"><svg viewBox="0 0 12 20"><path d="m2 2 8 8-8 8"/></svg></button></div>
-        </div>
+  <div class="leinwand" id="leinwand">
+    <section class="folie" id="f1">
+      <i class="blatt" style="--f:var(--gelb)"></i><i class="blatt zwei" style="--f:var(--blau)"></i>
+      <div class="text">
+        <h1><span data-ziel>Du hast</span> <br>die <span data-ziel>Folien</span> <br>in der <span data-ziel>Hand.</span></h1>
+        <!-- APPSTORE: „bald im App Store“ durch den Link zum App Store ersetzen -->
+        <p>Folienheld macht dein iPhone zur Fernbedienung für PowerPoint am Mac. Kostenlos und bald im App Store.</p>
       </div>
-    </div>
+      <aside class="notiz" hidden><p>Hallo! Das hier sind deine Notizen. Die Klasse sieht sie nicht.</p><p>Drück unten auf Weiter: Die ganze Seite blättert mit.</p></aside>
+    </section>
 
-    <p class="tipp"><b>Probier es aus:</b> <span class="maus">Fahr am iPhone mit der Maus über die Folie,</span><span class="finger">Halte den Finger am iPhone auf die Folie,</span> dann leuchtet der Laserpunkt auf der Leinwand. Blättern und Mitarbeit gehen auch.</p>
-  </section>
+    <section class="folie" id="f2">
+      <i class="blatt" style="--f:var(--blau)"></i><i class="blatt zwei" style="--f:var(--gelb)"></i>
+      <div class="text">
+        <h2>Alle sehen <br>die Folie. <br>Du siehst mehr.</h2>
+        <p>Auf dem iPhone liegen deine Notizen, die nächste Folie und die Zeit. Auf der Leinwand ist davon nichts zu sehen.</p>
+      </div>
+      <aside class="notiz" hidden><p>Zum Beispiel das hier. Da würden jetzt alle gern mitlesen.</p><p class="weit">Zu klein geschrieben? A+ macht die Notizen größer.</p></aside>
+    </section>
 
-  <section class="wrap" id="stunde">
-    <h2>Eine Stunde mit Folienheld</h2>
-    <ol class="stunde">
-      <li>
-        <time>7:58</time>
-        <div><h3>Präsentation öffnen genügt</h3>
-          <p>Du öffnest die Präsentation am Mac und Folienheld am iPhone. Die beiden finden sich von selbst, kurz darauf liegen alle Folien und Notizen bereit.</p></div>
-        <div class="tafelbild"><img class="karte" src="bilder/start.webp" width="800" height="500" loading="lazy" alt="Folienheld am iPhone: MacBook Air, Das Sonnensystem, 6 Folien bereit, Knopf „Präsentation starten“"></div>
-      </li>
-      <li>
-        <time>8:05</time>
-        <div><h3>Frei sprechen, nichts vergessen</h3>
-          <p>Vor dir hast du die Folie, die nächste, deine Notizen und die Zeit. Über die Folienübersicht springst du an jede Stelle. Und wenn alle zu dir schauen sollen, schaltest du die Leinwand schwarz.</p></div>
-        <div class="tafelbild unten"><div class="ipad"><img src="bilder/ipad.webp" width="1600" height="808" loading="lazy" alt="Folienheld am iPad: links die aktuelle Folie, rechts die nächste Folie und die Notizen"></div></div>
-      </li>
-      <li>
-        <time>8:20</time>
-        <div><h3>Wer sich meldet, bekommt einen Tipp</h3>
-          <p>Der Sitzplan liegt gleich neben den Folien. Einmal auf den Namen tippen zählt eine Meldung, doppelt tippen nimmt sie zurück. Blättern kannst du dabei weiter.</p></div>
-        <div class="tafelbild unten"><div class="iphone"><img src="bilder/sitzplan.webp" width="660" height="1434" loading="lazy" alt="Folienheld am iPhone: Sitzplan der Klasse 3B, Namen mit Mitarbeit sind gelb und grün"></div></div>
-      </li>
-      <li>
-        <time>8:50</time>
-        <div><h3>Die Mitarbeit ist schon notiert</h3>
-          <p>Am Mac speicherst du sie als Tabelle für Excel: ~ steht für eine Meldung, + für zwei, ++ für drei und mehr.</p></div>
-        <div class="tafelbild">
-          <table>
-            <caption>Mitarbeit 3B 2027-01-18.csv</caption>
-            <thead><tr><th>Name</th><th>2027-01-11</th><th>2027-01-13</th><th>2027-01-18</th></tr></thead>
-            <tbody>
-              <tr><td>Ben</td><td>+</td><td></td><td>~</td></tr>
-              <tr><td>Emma</td><td>~</td><td>++</td><td>+</td></tr>
-              <tr><td>Klara</td><td></td><td>~</td><td>~</td></tr>
-              <tr><td>Mia</td><td>++</td><td>+</td><td>++</td></tr>
-              <tr><td>Paul</td><td>~</td><td></td><td>+</td></tr>
-            </tbody>
-          </table>
+    <section class="folie dunkel" id="f3">
+      <i class="blatt" style="--f:var(--nacht)"></i>
+      <div class="text">
+        <h2>Ein Laserpointer, <br>der niemanden <br>blendet.</h2>
+      </div>
+      <svg class="planeten" viewBox="0 0 1000 250" role="img" aria-label="Die Sonne und die acht Planeten">
+        <circle cx="-60" cy="110" r="150" fill="#ffe02e"/>
+        <g id="planeten"></g>
+      </svg>
+      <aside class="notiz" hidden><p><span class="maus">Fahr mit der Maus hier über die kleine Folie.</span><span class="finger">Halte den Finger hier auf die kleine Folie und bewege ihn.</span></p><p>Zeig auf den Saturn und schau, wie alle mitgehen.</p></aside>
+    </section>
+
+    <section class="folie" id="f4">
+      <i class="blatt" style="--f:var(--rosa)"></i><i class="blatt zwei" style="--f:var(--gelb)"></i>
+      <div class="text">
+        <h2>Wer <br>zeigt auf?</h2>
+        <p>Ein Tipp auf den Namen im Sitzplan, und die Meldung ist notiert. Nach der Stunde speicherst du alles als Tabelle für Excel.</p>
+      </div>
+      <aside class="notiz" hidden><p>Oben auf „Mitarbeit“ liegt der Sitzplan.</p><p>Einmal tippen zählt eine Meldung, doppelt tippen nimmt sie zurück.</p></aside>
+    </section>
+
+    <section class="folie" id="f5">
+      <i class="blatt" style="--f:var(--gruen)"></i><i class="blatt zwei" style="--f:var(--gelb)"></i>
+      <div class="text">
+        <h2>Und jetzt <br>alle zu dir.</h2>
+        <p>Schalte die Leinwand schwarz, und keiner schaut mehr hin. Noch ein Tipp, und das Bild ist wieder da.</p>
+      </div>
+      <aside class="notiz" hidden><p>Zu laut? Tipp oben auf ⋯ und dann auf „Bildschirm schwarz“.</p></aside>
+    </section>
+
+    <section class="folie" id="f6">
+      <i class="blatt" style="--f:var(--gelb)"></i><i class="blatt zwei" style="--f:var(--blau)"></i><i class="blatt drei" style="--f:var(--rosa)"></i>
+      <div class="text">
+        <h2>Durchsichtig <br>sind hier nur <br>die Folien.</h2>
+        <p>Die Namen deiner Klasse speichert nur dein Mac. Kein Konto, kein Server, keine Werbung. <a href="datenschutz.html">Datenschutzerklärung</a></p>
+      </div>
+      <aside class="notiz" hidden><p>iPhone und Mac sprechen direkt und verschlüsselt miteinander, ohne Umweg über das Internet.</p><p>Das iPhone zeigt Klassen nur an. Gespeichert sind sie am Mac.</p></aside>
+    </section>
+
+    <section class="folie dunkel" id="f7">
+      <i class="blatt" style="--f:#000"></i>
+      <h2 class="ende"><a href="#handzettel">Ende der Bildschirmpräsentation. Zum Beenden klicken.</a></h2>
+      <aside class="notiz" hidden><p>Geschafft!</p><p>Weiter unten liegt der Handzettel: einrichten, Voraussetzungen, Fragen.</p></aside>
+    </section>
+
+    <div class="klasse" id="klasse" aria-hidden="true"></div>
+    <i class="laser" id="laser"></i>
+  </div>
+
+  <p class="ansage" id="ansage" aria-live="polite"></p>
+  <div class="griff">
+    <svg class="hand" viewBox="0 0 320 666" aria-hidden="true"><path fill="var(--haut)" d="M262 318c74-14 130 36 140 120 8 72 0 128 10 192l30 280H170L120 560z"/></svg>
+    <div class="handy" role="group" aria-label="Folienheld zum Ausprobieren"><div class="ui">
+      <div class="status" aria-hidden="true"><span>09:41</span><i></i><svg viewBox="0 0 46 12"><path d="M0 8h3v4H0zM4.500 6h3v6h-3zM9 3h3v9H9zM13.500 0h3v12h-3z"/><rect x="23.500" y=".5" width="19" height="11" rx="3.500" fill="none" stroke="currentColor" opacity=".45"/><rect x="25" y="2" width="16" height="8" rx="2"/><path d="M44 4v4c1-.3 1.600-1 1.600-2S45 4.300 44 4z" opacity=".5"/></svg></div>
+      <div class="wahl"><button id="zuFolien" aria-pressed="true">Folien</button><button id="zuMitarbeit" aria-pressed="false">Mitarbeit</button></div>
+      <div class="seite" id="folien">
+        <div class="kopf"><b class="zahl">1 / 7</b><button id="uhr" aria-label="Timer zurücksetzen">0:00</button><button id="mehr" aria-label="Menü" aria-expanded="false"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10.500" fill="none" stroke="currentColor" stroke-width="1.700"/><circle cx="7" cy="12" r="1.500"/><circle cx="12" cy="12" r="1.500"/><circle cx="17" cy="12" r="1.500"/></svg></button></div>
+        <div class="feld"><div class="mini" id="feld"></div><i class="laser"></i></div>
+        <div class="danach">
+          <div class="naechste"><small>Nächste</small><div class="mini" id="naechste"></div><span id="ende" hidden>Ende</span></div>
+          <div id="notiz"></div>
         </div>
-      </li>
-    </ol>
-  </section>
-
-  <section class="nacht" id="daten">
-    <div class="wrap">
-      <div>
-        <h2>Die Namen deiner Klasse bleiben bei dir</h2>
-        <p>Es gibt kein Konto, keine Server und keine Werbung. iPhone und Mac sprechen direkt miteinander, dafür brauchst du nicht einmal Internet.</p>
-        <p><a href="datenschutz.html">Datenschutzerklärung</a></p>
+        <div class="schrift"><button id="kleiner" aria-label="Notizen kleiner">A−</button><button id="groesser" aria-label="Notizen größer">A+</button></div>
+        <div class="tasten"><button class="zurueck" aria-label="Zurück"><svg viewBox="0 0 12 20"><path d="M10 2 2 10l8 8"/></svg></button><button class="weiter" aria-label="Weiter"><svg viewBox="0 0 12 20"><path d="m2 2 8 8-8 8"/></svg></button></div>
+        <div class="menue" id="menue" hidden><button id="schwarz">Bildschirm schwarz</button><button id="zurUebersicht">Folienübersicht</button><button id="nullen">Timer zurücksetzen</button><button id="beenden">Präsentation beenden</button></div>
       </div>
-      <div class="weg">
-        <div><svg viewBox="0 0 96 64" aria-hidden="true"><rect x="14" y="4" width="68" height="46" rx="5"/><path d="M2 58h92"/></svg><b>Dein Mac</b>speichert Klassen und Mitarbeit</div>
-        <p><svg viewBox="0 0 24 28" aria-hidden="true"><rect x="2" y="12" width="20" height="14" rx="3"/><path d="M7 12V8a5 5 0 0 1 10 0v4"/></svg>direkt und verschlüsselt</p>
-        <div><svg viewBox="0 0 96 64" aria-hidden="true"><rect x="32" y="2" width="32" height="60" rx="7"/><path d="M44 8h8"/></svg><b>Dein iPhone</b>zeigt sie an, speichert sie aber nicht</div>
+      <div class="seite" id="mitarbeit" hidden>
+        <div class="kopf"><b>3B</b><span id="heute"></span></div>
+        <div id="plan"></div>
+        <span class="tafel">Tafel</span>
+        <div class="tasten schmal"><button class="zurueck" aria-label="Zurück"><svg viewBox="0 0 12 20"><path d="M10 2 2 10l8 8"/></svg></button><b class="zahl">1 / 7</b><button class="weiter" aria-label="Weiter"><svg viewBox="0 0 12 20"><path d="m2 2 8 8-8 8"/></svg></button></div>
       </div>
-    </div>
-  </section>
+      <div class="uebersicht" id="uebersicht" hidden><div class="kopf"><b>Folien</b><button id="fertig">Fertig</button></div><div id="alle"></div></div>
+    </div></div>
+    <svg class="hand" viewBox="0 0 320 666" aria-hidden="true"><g fill="var(--haut)"><rect x="-36" y="296" width="60" height="54" rx="27" transform="rotate(-6 0 323)"/><rect x="-43" y="354" width="68" height="57" rx="28" transform="rotate(-3 0 382)"/><rect x="-43" y="415" width="68" height="57" rx="28"/><rect x="-36" y="476" width="60" height="51" rx="25" transform="rotate(4 0 501)"/></g>
+      <g id="daumen"><path fill="var(--haut)" d="M412 640c-6 30-40 66-86 62-22-2-38-14-56-30-10-9-15-22-19-36-9-37 42-52 57-20l10 18z"/><path fill="var(--nagel)" d="M262 634c-8-24 24-34 34-13l6 13c4 10-1 16-8 19l-12 4c-9 3-16-10-20-23z"/></g></svg>
+  </div>
+</div>
+</div>
 
-  <section class="wrap zwei" id="einrichten">
-    <div>
-      <h2>Einmal einrichten</h2>
-      <ol class="schritte">
-        <li><h3>Mac-App starten</h3><p>Sie sitzt oben in der Menüleiste und führt dich durch die nötigen Freigaben.</p></li>
-        <li><h3>iPhone verbinden</h3><p>App öffnen, Mac antippen und den vierstelligen Code aus der Menüleiste eingeben. Danach verbinden sich die beiden von selbst.</p></li>
-        <li><h3>Klasse anlegen, wenn du magst</h3><p>Namen eintippen oder einen Sitzplan aus Excel als CSV laden. Jede Zelle ist ein Platz, die Tafel ist unten. <a href="Sitzplan-Vorlage.csv" download>Vorlage herunterladen</a></p></li>
+<div class="tisch" id="handzettel">
+  <div class="spalten">
+    <section class="zettel" id="einrichten">
+      <h2>Handzettel</h2>
+      <ol>
+        <li>
+          <svg viewBox="0 0 160 90" aria-hidden="true"><path fill="#ffe02e" d="M0 0h160v90H0z"/><rect x="20" y="13" width="120" height="90" rx="6" fill="#fff"/><path fill="#15133a" d="M26 13h108a6 6 0 0 1 6 6v7H20v-7a6 6 0 0 1 6-6z"/><rect x="101" y="16" width="10" height="7" rx="2" fill="#ff86c0"/><path d="M118 19.500h6M128 19.500h6" stroke="#fff" stroke-width="2" stroke-linecap="round"/><rect x="82" y="30" width="50" height="46" rx="5" fill="#74d4ff"/><path d="M90 40h34M90 50h24M90 60h29" stroke="#15133a" stroke-width="4" stroke-linecap="round"/></svg>
+          <div><h3>Mac-App starten</h3><p>Sie sitzt oben in der Menüleiste und führt dich durch die nötigen Freigaben.</p></div>
+        </li>
+        <li>
+          <svg viewBox="0 0 160 90" aria-hidden="true"><path fill="#74d4ff" d="M0 0h160v90H0z"/><rect x="47" y="10" width="66" height="110" rx="12" fill="#15133a"/><rect x="51" y="14" width="58" height="104" rx="9" fill="#fff"/><g fill="#ffe02e"><rect x="56" y="38" width="10" height="17" rx="3"/><rect x="69" y="38" width="10" height="17" rx="3"/><rect x="82" y="38" width="10" height="17" rx="3"/><rect x="95" y="38" width="10" height="17" rx="3"/></g><g class="ziffern"><text x="61" y="51">4</text><text x="74" y="51">8</text><text x="87" y="51">2</text><text x="100" y="51">1</text></g><rect x="62" y="64" width="36" height="11" rx="5.500" fill="#08f"/></svg>
+          <div><h3>iPhone verbinden</h3><p>App öffnen, Mac antippen und den vierstelligen Code aus der Menüleiste eingeben. Danach verbinden sich die beiden von selbst.</p></div>
+        </li>
+        <li>
+          <svg viewBox="0 0 160 90" aria-hidden="true"><path fill="#ff86c0" d="M0 0h160v90H0z"/><g fill="#fff"><path d="M22 14h25v22H22zM52 14h25v22H52zM113 14h25v22h-25zM22 41h25v22H22zM83 41h25v22H83z"/></g><path fill="#ffe02e" d="M83 14h25v22H83zM113 41h25v22h-25z"/><path fill="#5fe3a1" d="M52 41h25v22H52z"/><rect x="50" y="71" width="60" height="9" rx="4.500" fill="#15133a"/></svg>
+          <div><h3>Klasse anlegen, wenn du magst</h3><p>Namen eintippen oder einen Sitzplan aus Excel als CSV laden. Jede Zelle ist ein Platz, die Tafel ist unten. <a href="Sitzplan-Vorlage.csv" download>Vorlage herunterladen</a></p></div>
+        </li>
       </ol>
-    </div>
-    <dl>
-      <dt>Mac</dt><dd>macOS 14 Sonoma oder neuer mit Microsoft PowerPoint</dd>
-      <dt>Fernbedienung</dt><dd>iPhone oder iPad mit iOS 17 oder iPadOS 17 oder neuer</dd>
-      <dt>Verbindung</dt><dd>Eingeschaltetes WLAN an beiden Geräten</dd>
-      <dt>Preis</dt><dd>Kostenlos, der Quellcode liegt offen auf <a href="https://github.com/DieGeduld/folienheld">GitHub</a></dd>
-    </dl>
-  </section>
+    </section>
+    <section class="brauchst">
+      <h2>Das brauchst du</h2>
+      <dl>
+        <dt>Mac</dt><dd>macOS 14 Sonoma oder neuer mit Microsoft PowerPoint</dd>
+        <dt>Fernbedienung</dt><dd>iPhone oder iPad mit iOS 17 oder iPadOS 17 oder neuer</dd>
+        <dt>Verbindung</dt><dd>eingeschaltetes WLAN an beiden Geräten</dd>
+        <dt>Preis</dt><dd>kostenlos, der Quellcode liegt offen auf <a href="https://github.com/DieGeduld/folienheld">GitHub</a></dd>
+      </dl>
+    </section>
+  </div>
+</div>
 
-  <section class="wrap" id="fragen">
-    <h2>Häufige Fragen</h2>
-    <div class="fragen">
+<div class="band gelb">
+  <div class="spalten halb">
+    <section>
+      <h2>Am iPad mit mehr Platz</h2>
+      <p>Folie, nächste Folie und Notizen liegen nebeneinander, auch im Querformat am iPhone.</p>
+      <div class="ipad"><img src="bilder/ipad.webp" width="1600" height="808" loading="lazy" alt="Folienheld am iPad: links die aktuelle Folie, rechts die nächste Folie und die Notizen"></div>
+    </section>
+    <section>
+      <h2>Nach der Stunde schon fertig</h2>
+      <p>Am Mac speicherst du die Mitarbeit als Tabelle für Excel: ~ steht für eine Meldung, + für zwei, ++ für drei und mehr.</p>
+      <table>
+        <caption>Mitarbeit 3B 2027-01-18.csv</caption>
+        <thead><tr><th>Name</th><th>2027-01-11</th><th>2027-01-13</th><th>2027-01-18</th></tr></thead>
+        <tbody>
+          <tr><td>Ben</td><td>+</td><td></td><td>~</td></tr>
+          <tr><td>Clara</td><td></td><td>~</td><td>~</td></tr>
+          <tr><td>Emma</td><td>~</td><td>++</td><td>+</td></tr>
+          <tr><td>Mia</td><td>++</td><td>+</td><td>++</td></tr>
+          <tr><td>Paul</td><td></td><td>~</td><td></td></tr>
+        </tbody>
+      </table>
+    </section>
+  </div>
+</div>
+
+<section class="band blau" id="fragen">
+  <div class="spalten fragen">
+    <h2>Noch Fragen?</h2>
+    <div>
       <details><summary>Kann ich die App ohne Mac ausprobieren?</summary>
         <p>Ja. Tippe in der iPhone-App auf „Ohne Mac ausprobieren“. Eine Beispiel-Präsentation und ein Sitzplan sind dabei.</p></details>
       <details><summary>Klappt es auch ohne Schul-WLAN?</summary>
@@ -163,21 +203,29 @@
         <p>Sie steuert PowerPoint per AppleScript und Tastendruck, und das lässt der Mac App Store nicht zu. Zum Start bekommst du sie deshalb hier.</p></details>
       <details><summary>Geht das auch mit Keynote, Windows oder Android?</summary>
         <p>Derzeit nur mit PowerPoint am Mac und iPhone oder iPad.</p></details>
+      <p>Deine Frage fehlt? Schreib an <a href="mailto:folienheld.app@gmail.com">folienheld.app@gmail.com</a>.</p>
     </div>
-    <p class="kontakt">Deine Frage fehlt? Schreib an <a href="mailto:folienheld.app@gmail.com">folienheld.app@gmail.com</a>.</p>
-  </section>
+  </div>
+</section>
+
+<section class="band rosa schluss">
+  <div class="spalten">
+    <!-- APPSTORE: durch den Link zum App Store ersetzen, MACAPP: durch den Link zu https://github.com/DieGeduld/folienheld/releases/latest -->
+    <h2>Bald im <br>App Store.</h2>
+    <p>Kostenlos. Die Mac-App bekommst du zum Start hier.</p>
+  </div>
+  <div class="pause" id="pause" aria-hidden="true"></div>
+</section>
 </main>
 
 <footer>
-  <div class="wrap">
-    <nav aria-label="Rechtliches und Quellcode">
-      <a href="datenschutz.html">Datenschutz</a>
-      <a href="impressum.html">Impressum</a>
-      <a href="https://github.com/DieGeduld/folienheld">Quellcode</a>
-      <a href="https://github.com/DieGeduld/folienheld/issues">Fehler melden</a>
-    </nav>
-    <p>Folienheld ist ein freies, nicht-kommerzielles Projekt und nicht mit Microsoft oder Apple verbunden. PowerPoint ist eine Marke der Microsoft Corporation. Namen und Präsentation auf dieser Seite sind Beispiele.</p>
-  </div>
+  <nav aria-label="Rechtliches und Quellcode">
+    <a href="datenschutz.html">Datenschutz</a>
+    <a href="impressum.html">Impressum</a>
+    <a href="https://github.com/DieGeduld/folienheld">Quellcode</a>
+    <a href="https://github.com/DieGeduld/folienheld/issues">Fehler melden</a>
+  </nav>
+  <p>Folienheld ist ein freies, nicht-kommerzielles Projekt und nicht mit Microsoft oder Apple verbunden. PowerPoint ist eine Marke der Microsoft Corporation. Namen und Präsentation auf dieser Seite sind Beispiele.</p>
 </footer>
 <script src="demo.js"></script>
 </body>
