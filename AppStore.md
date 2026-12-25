@@ -6,9 +6,9 @@ Texte zum Einfügen in App Store Connect. Die Längen sind gegen Apples Grenzen 
 
 1. **Apple Developer Program** abschließen (99 USD im Jahr). Als Anbieter steht im App Store der Name, mit dem du dich anmeldest.
 2. In Xcode bei beiden Apps das bezahlte Team wählen. Ist `at.folienheld.app` noch an das kostenlose Team gebunden, eine neue Bundle-ID nehmen.
-3. Vor der Prüfung ausprobieren: die Mac-App auf einem fremden Mac, die Verbindung im Schul-WLAN und einmal ganz ohne gemeinsames WLAN.
+3. Vor der Prüfung ausprobieren, in dieser Reihenfolge: beide neuen Apps auf deinen eigenen Geräten (auch den Laserpointer am echten iPhone und iPad, er ist neu gebaut), die Verbindung im Schul-WLAN und einmal ganz ohne gemeinsames WLAN, zuletzt die Mac-App auf einem fremden Mac.
 4. **Mac-App**: `Scripts/release-mac.sh` baut sie und lässt sie von Apple auf Schadsoftware prüfen. Die ZIP-Datei als Version `v1.0` unter GitHub Releases hochladen.
-5. **Webseite** veröffentlichen (Ordner `docs/` in den Zweig `main`) und bei `MACAPP` in `docs/index.html` den Link zum Release eintragen. Support- und Datenschutz-Adresse müssen vor der Prüfung erreichbar sein.
+5. **Webseite** veröffentlichen (Ordner `docs/` in den Zweig `main`) und in `docs/index.html` den Link zum Release eintragen: oben bei `MACAPP` und in der Frage „Warum kommt die Mac-App nicht aus dem App Store?“. An beiden Stellen steht bis dahin „zum Start“. Support- und Datenschutz-Adresse müssen vor der Prüfung erreichbar sein.
 6. iPhone-App in Xcode archivieren und hochladen (*Product → Archive*), Angaben von unten eintragen, einreichen. Freigabe auf „manuell“ stellen.
 7. Nach der Zusage: App freigeben und bei `APPSTORE` in `docs/index.html` den Link zum App Store eintragen (zwei Stellen).
 
