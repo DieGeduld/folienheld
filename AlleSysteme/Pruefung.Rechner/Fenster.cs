@@ -23,7 +23,7 @@ static partial class Checks
     static async Task Windows()
     {
         var session = HeadlessUnitTestSession.StartNew(typeof(Builder));   // nicht aufräumen: `Dispose` hängt
-        await session.Dispatch(async () => { await UseWindows(); return 0; }, CancellationToken.None);
+        await session.Dispatch(async () => { await UseWindows(); await UsePhone(); return 0; }, CancellationToken.None);
     }
 
     static async Task UseWindows()

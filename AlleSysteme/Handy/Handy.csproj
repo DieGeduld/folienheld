@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Die App am Handy, soweit sie auf iPhone und Android gleich ist. Was Apple anders macht, steht in Handy.iOS. -->
+  <PropertyGroup>
+    <AssemblyName>Folienheld.Handy</AssemblyName>
+    <RootNamespace>Folienheld</RootNamespace>
+    <IsAotCompatible>true</IsAotCompatible>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Avalonia" Version="$(AvaloniaVersion)" />
+    <PackageReference Include="Avalonia.Themes.Fluent2" Version="$(AvaloniaVersion)" />
+    <ProjectReference Include="../Kern/Kern.csproj" />
+    <Compile Include="../Rechner/Look.cs" />
+    <EmbeddedResource Include="Beispiel/*.jpg" LogicalName="%(Filename)%(Extension)" />
+  </ItemGroup>
+</Project>

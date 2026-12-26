@@ -1,8 +1,8 @@
 # Folienheld für alle Systeme
 
 Die zweite, gemeinsame App, unabhängig von der jetzigen in `iOS/`, `Mac/` und `Shared/`. Handys (iPhone, iPad, Android) sind die
-Fernbedienung, Rechner (Mac, Windows) empfangen und steuern PowerPoint. Fertig sind die Verbindung und eine erste Fassung der App für
-Windows. Die App fürs Handy fehlt noch, und die jetzige iPhone-App versteht sich mit ihr nicht.
+Fernbedienung, Rechner (Mac, Windows) empfangen und steuern PowerPoint. Fertig sind die Verbindung und die ersten Fassungen der App für
+Windows und der App für iPhone und iPad. Android und die App für den Mac fehlen noch. Mit den jetzigen Apps verstehen sie sich nicht.
 Der Wegwerf-Prototyp dazu mit allen Messungen an echten Geräten liegt in `Prototype/AlleSysteme`.
 
 - `Kern`: Nachrichten, Kopplung, Verschlüsselung, Finden und Wiederverbinden. .NET 10 ohne fremde Pakete, ohne Oberfläche.
@@ -10,13 +10,18 @@ Der Wegwerf-Prototyp dazu mit allen Messungen an echten Geräten liegt in `Proto
   Android fehlt es noch.
 - `Rechner`: die App am Rechner, soweit sie auf jedem System gleich ist, mit Fenstern in Avalonia. `Station` ist alles ohne Oberfläche.
 - `Rechner.Windows`: was Windows anders macht. `./windows-bauen.sh` baut die App auf dem Mac nach `ausgabe/windows/Folienheld`.
+- `Handy`: die App am Handy, soweit sie auf jedem System gleich ist, ebenfalls in Avalonia. `Remote` ist alles ohne Oberfläche.
+- `Handy.iOS`: was iPhone und iPad anders machen: Schlüsselbund, Kamera, Vibration. `./handy.sh` baut die App und prüft sie im
+  iPhone-Simulator gegen die App am Rechner (gut 1 Minute, Bilder in `ausgabe/bilder-simulator`), `./handy.sh "iPad (A16)"` am iPad.
+  `./geraet.sh "iPhone 13" app` baut und signiert sie fürs echte iPhone (rund 3 Minuten), `installieren-app` bringt sie dorthin. Sie heißt
+  vorerst auch „Folienheld-Test“ und ersetzt die Testapp.
 - `Pruefung`: alle Prüfungen, ohne Geräte. `./pruefen.sh` (rund 30 s), `./pruefen.sh Routes` für einen Teil.
 - `Pruefung.iOS`: dieselben Prüfungen im iPhone-Simulator, nur ohne die echte Bonjour-Suche. `./simulator.sh` (rund 40 s).
   Nicht gleichzeitig mit `pruefen.sh`, denn beide benutzen dieselben Anschlüsse.
 - `Pruefung.Mac`: Gegenstelle für ein echtes iPhone. `./geraet.sh "iPhone 13" bauen installieren WlanTraffic` und so weiter, die Schritte
   stehen oben im Skript. Die Testapp heißt auf beiden Geräten „Folienheld-Test“.
-- `Pruefung.Rechner`: Prüfungen der App am Rechner, ohne Geräte und ohne PowerPoint. `./pruefen-rechner.sh` (rund 10 s),
-  `./pruefen-rechner.sh Remote Busy` für einzelne Teile. Bilder aller Fenster liegen danach in
+- `Pruefung.Rechner`: Prüfungen beider Apps, ohne Geräte und ohne PowerPoint. `./pruefen-rechner.sh` (rund 15 s),
+  `./pruefen-rechner.sh Remote Busy` für einzelne Teile. Bilder aller Fenster und aller Ansichten am Handy liegen danach in
   `ausgabe/bin/Pruefung.Rechner/release/bilder`. Geht auch gleichzeitig mit `pruefen.sh`.
 - Unter Windows laufen beide bei GitHub, nach jedem Hochladen des Zweigs `alle-systeme` (`.github/workflows/windows.yml`). Dort kommt dazu,
   was es nur unter Windows gibt, und `start.ps1` startet und bedient die fertige App. Bilder davon hängen 5 Tage lang am Durchlauf.
@@ -98,7 +103,34 @@ zweiter Start holt es wieder hervor. Adminrechte braucht sie nicht, auch keine F
 - **Klassen:** Kleiner machen lässt sich ein Sitzplan nur, solange kein Name verloren geht. Eine beschädigte Datei wird beiseitegelegt, nie
   überschrieben.
 
+## Die App am Handy
+
+Sie sieht aus wie die jetzige iPhone-App und bedient sich auch so. Anders sind das Koppeln (QR-Code statt Zahl) und der Weg über Bluetooth.
+
+- **Seiten:** `PhoneView` leitet aus `Remote` ab, was zu sehen ist: ohne Rechner die Liste, sonst Start, Show oder Mitarbeit. Reißt die
+  Verbindung ab, bleibt der letzte Stand stehen. Notizen lesen geht weiter, nur Befehle sind gesperrt.
+- **Folienbilder:** im WLAN alle in 1280 Pixeln Breite, die aktuelle Folie zuerst. Über Bluetooth 640 Pixel und nur die aktuelle und die
+  nächsten fünf, bei offener Übersicht alle. Sie liegen im Zwischenspeicher, den das System leeren darf, immer nur die der letzten Präsentation.
+- **Erlaubnisse:** Nach der Kamera fragt das System bei „Rechner koppeln“, nach WLAN und Bluetooth erst, wenn der Code gelesen ist. Bis dahin
+  bleibt beides aus. Ob eine Erlaubnis fehlt, verrät iOS nicht. Kommt 8 s lang kein Rechner, nennt die App das deshalb als möglichen Grund.
+- **Demo:** „Ohne Rechner ausprobieren“ spielt den Rechner nach, auch für die Prüfer der App Stores.
+- **Mitarbeit:** Ein Tippen zählt erst nach 0,3 s, denn doppelt tippen nimmt eine Meldung zurück. Die Zahl wechselt und das Handy vibriert,
+  sobald der Rechner sie bestätigt.
+
+Eigenheiten von Avalonia, die Zeit gekostet haben: Eine Rundung über der halben Höhe ergibt eine Ellipse (`Parts.Round`). Gedrückte und
+gesperrte Knöpfe färbt das Thema um, darum haben sie eine eigene Vorlage (`Parts.Flat`). Eine Farbe aus `Tint` kommt beim Wechsel zwischen hell
+und dunkel wieder und überschreibt, was man direkt gesetzt hat. Bei der Systemschrift nimmt es für jede Stärke und Größe die Abstände der
+normalen in 28 Punkt, Überschriften stehen dann viel zu eng; `Handy.iOS/SystemFont.cs` gleicht das an Apples Ausgabe an. Android hat ebenfalls
+eine variable Systemschrift, dort zuerst dasselbe prüfen.
+
 ## Was geprüft ist und was nicht
+
+**Die App am Handy** spricht in allen Prüfungen über eine echte Verbindung mit der echten App am Rechner. Ohne Bildschirm, auf dem Mac und bei
+GitHub unter Windows: jede Ansicht mit nachgestellten Berührungen, dazu Laden und Aufheben der Bilder. Im Simulator, am iPhone und am iPad, auch
+so verschlankt wie fürs echte Gerät: koppeln, verlassen, nach der Rückkehr in 0,3 s wieder verbunden, Neustart ohne neues Koppeln, in Ruhe 0,1 s
+Rechenzeit in 8 s. Auf 9 absichtlich eingebaute Fehler schlugen die Prüfungen an. **Auf einem echten iPhone ist sie noch nie gelaufen.** Offen sind
+dort Kamera, Vibration, Drehen, Bluetooth, Akku und der erste Start mit den Fragen nach den Erlaubnissen. Die Schriftgröße aus den Einstellungen
+übernimmt sie nicht, und wie gut VoiceOver damit klappt, ist ungeprüft; beides kann die jetzige App besser.
 
 **Die App für Windows** läuft bei GitHub auf Windows Server mit Intel/AMD und Windows 11 mit ARM: startet, zeigt ihr Fenster, versteckt es beim
 Schließen, braucht im Hintergrund keine messbare Rechenzeit. PowerPoint spielt dort ein zweites Programm, das sich wie das echte bei Windows
@@ -152,8 +184,9 @@ Bluetooth:
 
 Handy:
 - `Stop()` erst im Hintergrund aufrufen, nicht schon, wenn ein Systemdialog die App verdeckt. Es bricht sonst eine laufende Kopplung ab.
-- iPhone: In `Info.plist` gehören `_folienheld2._tcp` unter `NSBonjourServices` und die Begründungen für lokales Netz, Bluetooth und Kamera.
 - Android: Bonjour über den NsdManager anmelden, das kann `Phone` nur auf Apple-Geräten selbst.
+- App Store: eine eigene Kennung statt `at.folienheld.pruefung`, ein Datenschutz-Manifest (`PrivacyInfo.xcprivacy`), Links zu Webseite und
+  Datenschutzerklärung und die Lizenztexte der benutzten Pakete. All das fehlt noch.
 
 Microsoft Store (kostenlos, Microsoft signiert selbst, aber nur ein MSIX-Paket; das gibt es noch nicht):
 - Was eine App dort in die Registrierung schreibt, [bleibt ihr privat](https://learn.microsoft.com/en-us/windows/msix/desktop/desktop-to-uwp-prepare).

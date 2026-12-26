@@ -128,7 +128,7 @@ public sealed class Show
 
     void Tell(string? problem)
     {
-        if (problem is not null) _ = computer.Send(new Problem(problem));
+        if (problem is not null || Problem is not null) _ = computer.Send(new Problem(problem ?? ""));
         if (problem == Problem) return;
         Problem = problem;
         Changed?.Invoke();
@@ -139,6 +139,7 @@ public sealed class Show
     {
         var now = await ppt.Look();
         if (now.Locked != (Problem == Locked)) Tell(now.Locked ? Locked : null);
+        else if (!now.Locked && now.Phase != State.Phase) Tell(null);   // Was vorhin nicht ging, sagt jetzt nichts mehr.
         if (now.Phase is Phase.Editing or Phase.Showing) await Load(now);
         else loaded = null;
 

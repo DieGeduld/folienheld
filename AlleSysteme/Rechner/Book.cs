@@ -113,13 +113,10 @@ public sealed class Book
             var seated = store.Plans.First(p => p.Id == plan).Students();
             var names = seated.Concat(log.Values.SelectMany(d => d.Keys).Distinct().Except(seated).Order(StringComparer.CurrentCulture));
             static string Cell(string s) => s.AsSpan().ContainsAny(";\"\r\n") ? $"\"{s.Replace("\"", "\"\"")}\"" : s;
-            var lines = names.Select(n => string.Join(';', days.Select(d => Symbol(log[d].GetValueOrDefault(n))).Prepend(Cell(n))));
+            var lines = names.Select(n => string.Join(';', days.Select(d => Folienheld.Mark.Symbol(log[d].GetValueOrDefault(n))).Prepend(Cell(n))));
             return "\uFEFF" + string.Join("\r\n", lines.Prepend(string.Join(';', days.Prepend("Name")))) + "\r\n";   // ohne das Zeichen vorn zeigte Excel Umlaute falsch
         }
     }
-
-    /// ~ nach einer Meldung, + ab zwei, ++ ab drei am selben Tag
-    public static string Symbol(int count) => count switch { < 1 => "", 1 => "~", 2 => "+", _ => "++" };
 
     void Save()
     {

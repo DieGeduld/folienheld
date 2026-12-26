@@ -7,7 +7,7 @@ return 0;
 
 namespace Folienheld.Pruefung
 {
-    /// Prüft die App am Rechner. Ohne Angabe laufen alle Teile gleichzeitig, sonst nur die genannten.
+    /// Prüft die Apps am Rechner und am Handy. Ohne Angabe laufen alle Teile gleichzeitig, sonst nur die genannten.
     static partial class Checks
     {
         static readonly Lock printing = new();
@@ -15,7 +15,13 @@ namespace Folienheld.Pruefung
 
         public static async Task<int> Run(string[] only)
         {
-            Func<Task>[] parts = [Seats, Marks, Damaged, Control, Pairing, Remote, Pictures, Editing, Busy, Return, Windows];
+            if (only is ["--simulator", var device])
+            {
+                await Simulator(device);
+                Console.WriteLine(failed == 0 ? "Alles in Ordnung." : $"{failed} Prüfungen fehlgeschlagen.");
+                return failed;
+            }
+            Func<Task>[] parts = [Seats, Marks, Damaged, Control, Pairing, Remote, Pictures, Editing, Busy, Return, Slides, Windows];
 #if WINDOWS
             if (only is ["--powerpoint"]) return PlayPowerPoint();
             parts = [.. parts, Office, Point, Account, NoRadio];

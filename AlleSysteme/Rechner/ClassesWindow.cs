@@ -203,8 +203,8 @@ sealed class ClassesWindow : Window
         foreach (var ((tile, mark), student) in seats.Zip(plan.Seats))
         {
             var count = today.GetValueOrDefault(student);
-            mark.Text = Book.Symbol(count);
-            tile.Tint(Border.BackgroundProperty, count switch { < 1 => "Seat", 1 => "One", 2 => "Two", _ => "Three" });
+            mark.Text = Mark.Symbol(count);
+            tile.Tint(Border.BackgroundProperty, Shade(count));
         }
     }
 }

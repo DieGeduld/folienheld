@@ -10,7 +10,7 @@ using Avalonia.Themes.Fluent2;
 
 namespace Folienheld;
 
-/// Farben und Bausteine, die beide Fenster teilen. Helle und dunkle Fassung richten sich nach dem System.
+/// Farben und Bausteine, die alle Fenster teilen, auch die der App am Handy. Helle und dunkle Fassung richten sich nach dem System.
 static class Look
 {
     /// Das Blau vom iPhone. Für Knöpfe nimmt das Thema eine dunklere Stufe davon, damit weiße Schrift gut lesbar ist.
@@ -19,8 +19,8 @@ static class Look
     public static void Apply(Application app)
     {
         app.Styles.Add(new Fluent2Theme { Palettes = { [ThemeVariant.Light] = new ColorPaletteResources { Accent = Blue }, [ThemeVariant.Dark] = new ColorPaletteResources { Accent = Blue } } });
-        app.Resources.ThemeDictionaries[ThemeVariant.Light] = Colors(("Page", "#F1F2F6"), ("Card", "#FFFFFF"), ("Quiet", "#5F6472"), ("Line", "#E3E5EB"), ("Warn", "#A34700"), ("Good", "#1F8A43"), ("Seat", "#F1F1F4"), ("One", "#FFEDA6"), ("Two", "#B8EBC5"), ("Three", "#71D88B"));
-        app.Resources.ThemeDictionaries[ThemeVariant.Dark] = Colors(("Page", "#1B1C20"), ("Card", "#282A30"), ("Quiet", "#A9AEBB"), ("Line", "#3A3D46"), ("Warn", "#FFB067"), ("Good", "#5FD487"), ("Seat", "#34363E"), ("One", "#6B5A12"), ("Two", "#245C35"), ("Three", "#2F8A4B"));
+        app.Resources.ThemeDictionaries[ThemeVariant.Light] = Colors(("Sheet", "#FFFFFF"), ("Blue", "#0088FF"), ("Link", "#0066CC"), ("Tab", "#FFFFFF"), ("Page", "#F1F2F6"), ("Card", "#FFFFFF"), ("Quiet", "#5F6472"), ("Line", "#E3E5EB"), ("Warn", "#A34700"), ("Good", "#1F8A43"), ("Seat", "#F1F1F4"), ("One", "#FFEDA6"), ("Two", "#B8EBC5"), ("Three", "#71D88B"));
+        app.Resources.ThemeDictionaries[ThemeVariant.Dark] = Colors(("Sheet", "#000000"), ("Blue", "#0088FF"), ("Link", "#58ABFF"), ("Tab", "#62656F"), ("Page", "#1B1C20"), ("Card", "#282A30"), ("Quiet", "#A9AEBB"), ("Line", "#3A3D46"), ("Warn", "#FFB067"), ("Good", "#5FD487"), ("Seat", "#34363E"), ("One", "#6B5A12"), ("Two", "#245C35"), ("Three", "#2F8A4B"));
 
         static ResourceDictionary Colors(params (string Name, string Code)[] colors)
         {
@@ -29,6 +29,9 @@ static class Look
             return all;
         }
     }
+
+    /// Farbe eines Platzes, je nachdem, wie oft sich jemand heute gemeldet hat
+    public static string Shade(int count) => count switch { < 1 => "Seat", 1 => "One", 2 => "Two", _ => "Three" };
 
     /// Setzt eine der Farben oben, sie wechselt dann mit dem Modus.
     public static T Tint<T>(this T control, AvaloniaProperty property, string color) where T : Control

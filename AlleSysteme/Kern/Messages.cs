@@ -73,7 +73,11 @@ public sealed record NeedImages(string Deck, int[] Slides, int Width) : Message;
 public sealed record Laser(double X, double Y) : Message;
 public sealed record LaserOff : Message;
 /// Mitarbeit: +1 beim Tippen, −1 beim Zurücknehmen
-public sealed record Mark(string Plan, string Student, int Delta) : Message;
+public sealed record Mark(string Plan, string Student, int Delta) : Message
+{
+    /// ~ nach einer Meldung, + ab zwei, ++ ab drei am selben Tag
+    public static string Symbol(int count) => count switch { < 1 => "", 1 => "~", 2 => "+", _ => "++" };
+}
 
 // Rechner → Handy. Nach `Device.Joined` schickt der Rechner Stand, Präsentation und Klassen vollständig.
 
@@ -82,6 +86,7 @@ public enum Phase { NoPowerPoint, NoPresentation, Editing, Showing }   // geht a
 /// Vollständiger Stand bei jeder Änderung. `Slide` ist 0 außerhalb der Show, `Deck` die Kennung der Präsentation, zu der er gehört.
 public sealed record State(Phase Phase, string Title = "", string? Deck = null, int Slide = 0, int Count = 0, int Step = 0, int Steps = 0,
                            bool Black = false, bool Preparing = false, string[]? Open = null) : Message;
+/// Was gerade nicht geht, für den Benutzer. "" heißt: wieder in Ordnung. Bis dahin, oder bis zur nächsten Verbindung, bleibt es stehen.
 public sealed record Problem(string Text) : Message;
 /// Eine Präsentation, nur sichtbare Folien. `Id` ändert sich, wenn die Datei gespeichert wurde; darunter merkt sich das Handy die Bilder.
 public sealed record Deck(string Id, int Count, double Aspect, string[] Notes) : Message;

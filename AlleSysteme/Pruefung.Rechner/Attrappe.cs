@@ -100,13 +100,15 @@ public sealed class FakeSlide(string? notes = null, bool hidden = false, int cli
     internal readonly int Clicks = clicks;
     internal bool Away = hidden;
     internal string? Notes = notes;
+    /// Ein echtes JPEG statt eines Textes, der nur sagt, was verlangt war
+    internal Func<int, int, byte[]>? Draw;
     public int SlideIndex { get; internal set; }
     public object SlideShowTransition => new FakeTransition(this);
     public int HasNotesPage => Notes is null ? 0 : -1;
     /// Das echte legt die Seite beim Lesen an, das wollen wir vermeiden.
     public object NotesPage => Notes is null ? throw new InvalidOperationException("Notizseite angelegt") : new FakeNotes(Notes);
 
-    public void Export(string path, string filter, int width, int height) => File.WriteAllBytes(path, Encoding.UTF8.GetBytes($"{filter} {SlideIndex} {width}x{height}"));
+    public void Export(string path, string filter, int width, int height) => File.WriteAllBytes(path, Draw?.Invoke(width, height) ?? Encoding.UTF8.GetBytes($"{filter} {SlideIndex} {width}x{height}"));
 }
 
 [ComVisible(true), ClassInterface(ClassInterfaceType.AutoDispatch)]
