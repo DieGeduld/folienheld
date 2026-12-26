@@ -69,8 +69,8 @@ sealed class Scanner : UIViewController, IAVCaptureMetadataOutputObjectsDelegate
             hint.TopAnchor.ConstraintEqualTo(safe.TopAnchor, 24), hint.LeadingAnchor.ConstraintEqualTo(safe.LeadingAnchor, 24), hint.TrailingAnchor.ConstraintEqualTo(safe.TrailingAnchor, -24),
             cancel.CenterXAnchor.ConstraintEqualTo(View.CenterXAnchor), cancel.BottomAnchor.ConstraintEqualTo(safe.BottomAnchor, -24)
         ]);
-        // Bis das Bild im Fenster hängt, meldet iOS 0 Grad, dann stünde es quer. Die richtige Drehung kommt erst danach und bei jedem Drehen neu.
-        turning = level.AddObserver("videoRotationAngleForHorizonLevelPreview", NSKeyValueObservingOptions.Initial, _ => Turn());
+        // Bis das Bild im Fenster hängt, meldet iOS 0 Grad, dann stünde es quer. Darum fragen wir auch bei jeder neuen Anordnung nach.
+        turning = level.AddObserver("videoRotationAngleForHorizonLevelPreview", NSKeyValueObservingOptions.New, _ => Turn());
         queue.DispatchAsync(session.StartRunning);
     }
 
@@ -78,6 +78,7 @@ sealed class Scanner : UIViewController, IAVCaptureMetadataOutputObjectsDelegate
     {
         base.ViewDidLayoutSubviews();
         picture.Frame = View!.Bounds;
+        Turn();
     }
 
     void Turn()

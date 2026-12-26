@@ -43,7 +43,12 @@ sealed class ComputersPage : UserControl
 
     async Task Pair()
     {
-        problem = await remote.Pair();
+        try { problem = await remote.Pair(); }
+        catch (Exception e)   // sonst sähe es aus, als täte der Knopf nichts
+        {
+            remote.Phone.Log?.Invoke($"Kamera: {e}");
+            problem = "Die Kamera ließ sich nicht öffnen. Schließ Folienheld ganz und versuch es noch einmal.";
+        }
         Refresh(done.IsVisible);
     }
 

@@ -24,10 +24,11 @@ static partial class Checks
         public string Cache { get; init; } = Checks.Folder();
         public byte[]? Pairings { get; set; }
         public string? Code;
+        public bool Broken;
         public int Radios, Taps;
         public bool Awake { get; set; }
         public void StartRadio(Phone phone) => Radios++;
-        public Task<string?> ScanCode(Func<string, bool> accept) => Task.FromResult(Code is null ? "Folienheld darf die Kamera nicht verwenden." : accept(Code) ? null : "Kein Code von Folienheld.");
+        public Task<string?> ScanCode(Func<string, bool> accept) => Broken ? throw new InvalidOperationException("Kamera kaputt") : Task.FromResult(Code is null ? "Folienheld darf die Kamera nicht verwenden." : accept(Code) ? null : "Kein Code von Folienheld.");
         public void OpenSettings() { }
         public void Tap() => Taps++;
     }
@@ -172,6 +173,10 @@ static partial class Checks
         Picture("h01 Willkommen");
         Tap("Rechner koppeln");
         Check("Handy: Kamera nicht erlaubt", await Shown(() => Says(w, "Kamera nicht verwenden")) && Named<Button>(w, "Einstellungen öffnen").IsEffectivelyVisible);
+        hand.Broken = true;
+        Tap("Rechner koppeln");
+        Check("Handy: Kamera geht nicht auf", await Shown(() => Says(w, "Kamera ließ sich nicht öffnen")));
+        hand.Broken = false;
         station.Computer.Pair();
         await Shown(() => station.Computer.Code is not null);
         hand.Code = "https://example.org";

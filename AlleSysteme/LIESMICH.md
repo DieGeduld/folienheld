@@ -128,9 +128,10 @@ eine variable Systemschrift, dort zuerst dasselbe prüfen.
 **Die App am Handy** spricht in allen Prüfungen über eine echte Verbindung mit der echten App am Rechner. Ohne Bildschirm, auf dem Mac und bei
 GitHub unter Windows: jede Ansicht mit nachgestellten Berührungen, dazu Laden und Aufheben der Bilder. Im Simulator, am iPhone und am iPad, auch
 so verschlankt wie fürs echte Gerät: koppeln, verlassen, nach der Rückkehr in 0,3 s wieder verbunden, Neustart ohne neues Koppeln, in Ruhe 0,1 s
-Rechenzeit in 8 s. Auf 9 absichtlich eingebaute Fehler schlugen die Prüfungen an. **Auf einem echten iPhone ist sie noch nie gelaufen.** Offen sind
-dort Kamera, Vibration, Drehen, Bluetooth, Akku und der erste Start mit den Fragen nach den Erlaubnissen. Die Schriftgröße aus den Einstellungen
-übernimmt sie nicht, und wie gut VoiceOver damit klappt, ist ungeprüft; beides kann die jetzige App besser.
+Rechenzeit in 8 s. Das Fenster der Kamera geht dort auf und wieder zu, aber ohne Bild, denn der Simulator hat keine Kamera. Auf 9 absichtlich
+eingebaute Fehler schlugen die Prüfungen an. **Auf einem echten iPhone ist sie noch nie gelaufen.** Offen sind dort Lesen des QR-Codes, Vibration,
+Drehen, Bluetooth, Akku und der erste Start mit den Fragen nach den Erlaubnissen. Die Schriftgröße aus den Einstellungen übernimmt sie nicht, und
+wie gut VoiceOver damit klappt, ist ungeprüft; beides kann die jetzige App besser.
 
 **Die App für Windows** läuft bei GitHub auf Windows Server mit Intel/AMD und Windows 11 mit ARM: startet, zeigt ihr Fenster, versteckt es beim
 Schließen, braucht im Hintergrund keine messbare Rechenzeit. PowerPoint spielt dort ein zweites Programm, das sich wie das echte bei Windows
