@@ -173,10 +173,13 @@ fehlte keiner. Unter Dauerlast (Bilder und Laserpointer zugleich, 1 Minute) hiel
 rund 0,3 s. Die Apps sollen Bilder über Bluetooth deshalb klein halten und vorab laden.
 
 Noch offen, weil dafür Geräte oder die fertigen Apps nötig sind:
-- **Die App für den Mac mit dem echten PowerPoint:** noch nie gelaufen. Das Skript beruht auf dem der jetzigen App, ist aber umgebaut. Neu und
-  ungeprüft sind: Schwarz und das Ende der Show ablesen, das Seitenverhältnis von der Masterfolie, Notizen einzeln, die Präsentation über ihren
-  Pfad finden, die Show nach vorn holen und die Fristen bei einem offenen Dialog. Dazu Bluetooth mit dem iPhone, getippte Sprünge,
-  Referentenansicht und Beamer.
+- **Die App für den Mac im Alltag:** Mit dem echten PowerPoint fuhr sie eine Testpräsentation mit 6 Folien fehlerfrei ab (26.12.2026, das Handy
+  simuliert): starten, blättern, Klicks, Schwarz, springen, über das Ende hinaus, Notizen, Bilder. Bis der neue Stand am Handy ist, vergehen
+  0,15 bis 0,2 s, beim Starten der Show 0,6 bis 0,9 s. Offen sind lange Präsentationen, Bluetooth mit dem iPhone, getippte Sprünge,
+  Referentenansicht, Beamer und ob der Laserpunkt dort richtig sitzt.
+- **Frage nach den Daten anderer Apps am Mac:** Die Folienbilder liegen kurz im geschützten Ordner von PowerPoint. macOS fragt deshalb nach jedem
+  Start der App einmal um Erlaubnis. Gibt PowerPoint sie stattdessen gleich in unseren Zwischenspeicher aus, fragt es selbst danach, aber nur beim
+  ersten Mal und für den ganzen Ordner. Zu prüfen ist noch, ob es sich das über einen eigenen Neustart hinweg merkt.
 - **Die App auf einem echten Windows-PC:** Sie startet, verbindet sich über Bluetooth mit einem iPhone 13 und erkennt eine Präsentation im
   echten PowerPoint, bisher nur eine mit einer Folie (26.12.2026). Offen sind dort Blättern, Notizen und Folienbilder mit einer längeren, dazu
   WLAN, Beamer und Referentenansicht. Smart App Control beurteilt jede Datei ohne Signatur
