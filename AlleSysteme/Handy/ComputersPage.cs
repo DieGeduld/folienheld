@@ -59,11 +59,11 @@ sealed class ComputersPage : UserControl
         var (waiting, comparing, first) = (phone.Step == PairingStep.Waiting, phone.Step == PairingStep.Comparing && phone.Asking is not null, known.Count == 0);
         var searching = !waiting && !comparing && !first && !remote.Online;
         var blocked = (searching || waiting) && remote.Lost > Long;
-        const string permission = "Vielleicht fehlt die Erlaubnis für das lokale Netzwerk oder für Bluetooth.";
+        const string ways = "Beide Geräte brauchen dasselbe WLAN oder eingeschaltetes Bluetooth.", permission = "Vielleicht fehlt die Erlaubnis für das lokale Netzwerk oder für Bluetooth.";
         (string Title, string? Text, string? Hint) say = comparing ? ("Vergleiche die Zahl", $"Steht sie auch auf „{phone.Asking!.Name}“? Dann klicke dort auf „Ja, stimmt“.", null)
-            : waiting ? ("Verbinde …", $"Fragt dein {me} jetzt nach dem lokalen Netzwerk und nach Bluetooth? Erlaube beides, sonst findet dich der Rechner nicht.", blocked ? $"Das dauert. {permission}" : null)
+            : waiting ? ("Verbinde …", $"Fragt dein {me} jetzt nach dem lokalen Netzwerk und nach Bluetooth? Erlaube beides, sonst findet dich der Rechner nicht.", blocked ? $"Das dauert. {ways} {permission}" : null)
             : first ? ("Folienheld", $"Dein {me} steuert PowerPoint am Rechner: Folien, Notizen, Laserpointer und Mitarbeit.", "Öffne Folienheld am Rechner. Dort erscheint ein QR-Code. Tippe dann hier auf „Rechner koppeln“ und halte die Kamera darauf.")
-            : searching ? ($"Suche {known[0].Name} …", "Läuft Folienheld am Rechner? Beide Geräte brauchen dasselbe WLAN oder eingeschaltetes Bluetooth.",
+            : searching ? ($"Suche {known[0].Name} …", $"Läuft Folienheld am Rechner? {ways}",
                 blocked ? $"Nichts gefunden? {permission}" : null)
             : ("Rechner", null, null);
         title.Say(say.Title);

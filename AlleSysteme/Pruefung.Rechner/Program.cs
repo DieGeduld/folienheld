@@ -15,6 +15,9 @@ namespace Folienheld.Pruefung
 
         public static async Task<int> Run(string[] only)
         {
+#if !WINDOWS
+            if (only is ["--mac", var folder]) return ByHand(folder);
+#endif
             if (only is ["--simulator", var device])
             {
                 await Simulator(device);

@@ -7,16 +7,16 @@ namespace Folienheld.Pruefung;
 static partial class Checks
 {
     /// Der Rechner, wie ihn die App sieht, mit nachgebautem PowerPoint
-    sealed class Desk : IDesktop
+    class Desk : IDesktop
     {
         public FakePowerPoint? Office = new();
         public readonly ConcurrentQueue<string> Seen = new();
-        public string Name => "Klassen-PC";
+        public string Name { get; init; } = "Klassen-PC";
         public string Folder { get; init; } = Checks.Folder();
         public object? PowerPoint(bool idle) => Office;
         public void ShowToFront() => Seen.Enqueue("nach vorn");
-        public void Laser(double x, double y, double aspect, string color, double size) => Seen.Enqueue(FormattableString.Invariant($"Punkt {x} {y} {aspect:0.00} {color} {size}"));
-        public void LaserOff() { if (Seen.LastOrDefault() is { } last && last.StartsWith("Punkt") && last != "Punkt aus") Seen.Enqueue("Punkt aus"); }
+        public virtual void Laser(double x, double y, double aspect, string color, double size) => Seen.Enqueue(FormattableString.Invariant($"Punkt {x} {y} {aspect:0.00} {color} {size}"));
+        public virtual void LaserOff() { if (Seen.LastOrDefault() is { } last && last.StartsWith("Punkt") && last != "Punkt aus") Seen.Enqueue("Punkt aus"); }
         public byte[] Protect(byte[] data) => [.. data.Select(b => (byte)(b ^ 0x55))];
         public byte[] Unprotect(byte[] data) => Protect(data);
         public bool StartsAtLogin { get; set; }

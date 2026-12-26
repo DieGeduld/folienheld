@@ -23,6 +23,8 @@ Der Wegwerf-Prototyp dazu mit allen Messungen an echten Geräten liegt in `Proto
 - `Pruefung.Rechner`: Prüfungen beider Apps, ohne Geräte und ohne PowerPoint. `./pruefen-rechner.sh` (rund 15 s),
   `./pruefen-rechner.sh Remote Busy` für einzelne Teile. Bilder aller Fenster und aller Ansichten am Handy liegen danach in
   `ausgabe/bin/Pruefung.Rechner/release/bilder`. Geht auch gleichzeitig mit `pruefen.sh`.
+  `./pruefen-rechner.sh --mac ausgabe/vonhand` öffnet stattdessen die App am Rechner auf diesem Mac, mit nachgebautem PowerPoint, zum
+  Ausprobieren mit einem echten Handy. Nur über WLAN. In dem Ordner bleiben Kopplung und Protokoll.
 - Unter Windows laufen beide bei GitHub, nach jedem Hochladen des Zweigs `alle-systeme` (`.github/workflows/windows.yml`). Dort kommt dazu,
   was es nur unter Windows gibt, und `start.ps1` startet und bedient die fertige App. Bilder davon hängen 5 Tage lang am Durchlauf.
 
@@ -158,13 +160,15 @@ fehlte keiner. Unter Dauerlast (Bilder und Laserpointer zugleich, 1 Minute) hiel
 rund 0,3 s. Die Apps sollen Bilder über Bluetooth deshalb klein halten und vorab laden.
 
 Noch offen, weil dafür Geräte oder die fertigen Apps nötig sind:
-- **Die App auf einem echten Windows-PC:** mit dem echten PowerPoint, mit WLAN und mit Bluetooth ist sie noch nie gelaufen, auch nicht mit
-  Beamer und Referentenansicht. Auf einem PC mit Smart App Control startet sie erst mit Signatur.
+- **Die App auf einem echten Windows-PC:** Sie startet und verbindet sich über Bluetooth mit einem iPhone 13 (26.12.2026). Mit dem echten
+  PowerPoint, über WLAN, mit Beamer und Referentenansicht ist sie noch nicht gelaufen. Smart App Control beurteilt jede Datei ohne Signatur
+  und jeden Bau einzeln: Mal blockierte es `Avalonia.Themes.Fluent2.dll`, mal `Folienheld.Rechner.dll`, und die App endete ohne Meldung. Auf
+  PCs mit dieser Sperre startet sie verlässlich erst mit Signatur.
 - **PowerPoint schließen, während die App läuft:** Sie hängt sich mehrmals je Sekunde kurz an. Dass es danach wirklich endet, ist nur mit der
   Nachbildung geprüft. Auch `BuiltInDocumentProperties` während der Show ist am echten noch nicht gemessen. Beides geht mit einem Skript,
   sobald der Windows-Laptop wieder da ist.
-- **Bluetooth unter Windows:** `Radio` folgt dem Skript, das am echten PC mit einem iPhone klappte (`Prototype/AlleSysteme/Windows/funk.ps1`),
-  gelaufen ist es noch nie. Bei GitHub zeigt sich nur, dass die App ohne Bluetooth nicht stolpert.
+- **Bluetooth unter Windows:** Koppeln, Verlassen der App und Zurückkommen klappen am echten PC. Verzögerung, Folienbilder und Dauerlast sind
+  mit der App noch nicht gemessen. Bei GitHub zeigt sich nur, dass sie ohne Bluetooth nicht stolpert.
 - **Android:** noch nichts gelaufen.
 - **Andere Netze:** Gemessen ist nur das WLAN, das dieser Mac selbst freigibt. Schul-WLAN, Router und Hotspot des Handys fehlen.
 - **Akku:** Was der Takt des Rechners das Handy kostet, ist nicht gemessen.

@@ -16,6 +16,7 @@
     <PackageReference Include="Avalonia.Headless" Version="$(AvaloniaVersion)" />
     <PackageReference Include="Avalonia.Skia" Version="$(AvaloniaVersion)" />
     <PackageReference Include="Avalonia.HarfBuzz" Version="$(AvaloniaVersion)" />
+    <PackageReference Include="Avalonia.Native" Version="$(AvaloniaVersion)" Condition="!$(MitWindows)" />   <!-- echte Fenster am Mac, für VonHand.cs -->
     <ProjectReference Include="../Rechner/Rechner.csproj" />
     <ProjectReference Include="../Handy/Handy.csproj" />
     <ProjectReference Include="../Rechner.Windows/Rechner.Windows.csproj" Condition="$(MitWindows)" />
