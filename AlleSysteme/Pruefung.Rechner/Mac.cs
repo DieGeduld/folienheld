@@ -69,7 +69,7 @@ static partial class Checks
     {
         part.Value = "Mac: ";
         var folder = Folder();
-        var file = Path.Combine(folder, "Planeten.pptx");
+        var file = folder + "/Planeten.pptx";   // so nennt es die Nachbildung auch unter Windows, wo diese Prüfung mitläuft
         File.WriteAllText(file, "");
         FakePowerPoint? running = null;
         var script = new FakeScript(() => running);
@@ -126,7 +126,7 @@ static partial class Checks
 
         // Folienbilder: alle auf einmal, das dauert, also so selten wie möglich
         async Task<string> Picture(MacPowerPoint from, int position) => System.Text.Encoding.UTF8.GetString(await from.Picture(file, position, 1280, 16.0 / 9));
-        script.ExportTakes = TimeSpan.FromSeconds(0.8);
+        script.ExportTakes = TimeSpan.FromSeconds(2);
         var preparing = ppt.Prepare(file);
         await Until(() => script.Exports == 1);
         Check("während der Ausgabe: Befehl sagt, warum", (await Record(() => ppt.Perform(new StartShow(), TimeSpan.FromSeconds(0.2)))) is TimeoutException late && late.Message.Contains("Folienbilder"));
