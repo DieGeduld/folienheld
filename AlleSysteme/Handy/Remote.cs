@@ -87,7 +87,9 @@ public sealed class Remote
     public bool InDemo => demo is not null;
     /// So lange fehlt die Verbindung schon.
     public TimeSpan Lost => Online ? TimeSpan.Zero : Stopwatch.GetElapsedTime(lost);
-    /// Name des Rechners, auch wenn die Verbindung gerade fehlt
+    /// Der Rechner, von dem `State` stammt
+    public Guid From => computer.Id;
+    /// Sein Name, auch wenn die Verbindung gerade fehlt
     public string Computer => demo is not null ? "Beispiel" : computer.Name;
     /// Warum die Versionen nicht zusammenpassen, sonst null
     public string? TooOld => Phone.Outdated switch
@@ -137,6 +139,9 @@ public sealed class Remote
         Begin();
         return true;
     });
+
+    /// Doch nicht wechseln, sondern bei dem Rechner bleiben, den die App gerade zeigt.
+    public void Stay() => Phone.Choose(computer.Id);
 
     /// Nach einem Abriss nicht mehr auf diesen Rechner warten.
     public void Leave()

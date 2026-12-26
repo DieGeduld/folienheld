@@ -35,6 +35,7 @@ public sealed class PhoneView : UserControl
     int pending;
     bool listing;   // Die Liste der Rechner ist offen, obwohl einer verbunden ist.
     PairingStep step;
+    Guid from;
 
     public PhoneView(Remote remote, IHandset handset)
     {
@@ -52,11 +53,18 @@ public sealed class PhoneView : UserControl
     void Refresh()
     {
         pending = 0;
-        var (before, pairing) = (step, remote.Phone.Step is PairingStep.Waiting or PairingStep.Comparing);
-        step = remote.Phone.Step;
-        if (remote.State is null || step == PairingStep.Done && before != step) listing = false;   // Hat es nicht geklappt, bleibt sie offen, denn dort steht der Grund.
+        var (before, other, pairing) = (step, remote.From != from, remote.Phone.Step is PairingStep.Waiting or PairingStep.Comparing);
+        (step, from) = (remote.Phone.Step, remote.From);
+        // Ist ein anderer Rechner dran, geht die Liste zu und seine Ansicht auf. Hat es nicht geklappt, bleibt sie offen, denn dort steht der
+        // Grund. Nach dem Koppeln zeigt sie, dass es zum neuen Rechner geht.
+        if (remote.State is null || other) listing = false;
+        else if (step == PairingStep.Done && before != step) listing = remote.Phone.Wanted is not null;
         Control page = remote.State is null || pairing || listing ? computers : show;
-        if (Content != page) Content = page;
+        if (Content != page)
+        {
+            if (page == computers) computers.Open();
+            Content = page;
+        }
         if (page == show) show.Refresh();
         else computers.Refresh(listing);
         var showing = remote.State?.Phase == Phase.Showing;

@@ -27,6 +27,7 @@ namespace Folienheld.Pruefung
             if (only is ["--powerpoint"]) return PlayPowerPoint();
             parts = [.. parts, Office, Point, Account, NoRadio];
 #endif
+            foreach (var name in only.Except(parts.Select(p => p.Method.Name))) Check(name, false, "diesen Teil gibt es nicht");   // sonst hieße es „in Ordnung“, ohne dass etwas lief
             var all = Task.WhenAll(parts.Where(p => only.Length == 0 || only.Contains(p.Method.Name)).Select(p => Task.Run(async () =>
             {
                 try { await p(); }

@@ -13,8 +13,16 @@ public sealed class Phone(string name, byte[]? saved, Action<byte[]> save, int p
     public const int Port = 47810;
     const int MaxStrangers = 4;
     static readonly TimeSpan CodeLife = TimeSpan.FromMinutes(2);
+    /// So lange wartet jeder andere Rechner, damit der bisherige wiederkommen kann. Nach einem Abriss braucht er über Bluetooth einige Sekunden,
+    /// bei der Rückkehr in die App höchstens 1,6. Länger soll nicht warten, wer inzwischen in einem anderen Raum steht.
+    static readonly TimeSpan AfterLoss = TimeSpan.FromSeconds(8), AfterReturn = TimeSpan.FromSeconds(5);
+    /// So lange gilt ein Wunsch. Ein Versuch über Bluetooth kann 12 s dauern, ein zweiter soll noch hineinpassen. Endlos darf er nicht gelten:
+    /// Sonst spränge das Handy Minuten später mitten in der Stunde zu einem Rechner, der gerade erst auftaucht.
+    internal TimeSpan Patience { get; set; } = TimeSpan.FromSeconds(20);
 
-    CancellationTokenSource? awake, scan;
+    CancellationTokenSource? awake, scan, wish;
+    bool used;       // Seit dem Start der App war schon ein Rechner verbunden.
+    long reserved;   // bis dahin gehört das Handy dem zuletzt benutzten
     Task listening = Task.CompletedTask;
     PairingCode? code;
     readonly ConcurrentDictionary<string, int> strangers = new();   // je Adresse, wie viele sich noch nicht ausgewiesen haben
@@ -24,6 +32,7 @@ public sealed class Phone(string name, byte[]? saved, Action<byte[]> save, int p
     {
         awake?.Cancel();
         awake = new();
+        if (used) reserved = Environment.TickCount64 + (long)AfterReturn.TotalMilliseconds;
         var (before, token) = (listening, awake.Token);
         listening = Task.Run(() => Listen(before, token));   // Task.Run, hier und anderswo: sonst liefe alles Weitere auf dem Thread der Oberfläche
         Notify();
@@ -40,8 +49,9 @@ public sealed class Phone(string name, byte[]? saved, Action<byte[]> save, int p
 
     /// Ob das Handy gerade über Bluetooth auffindbar sein soll. Die App richtet sich danach, bei jedem `Changed` neu. Im Hintergrund nicht:
     /// Ein Rechner verbände sich mit der schlafenden App und wartete vergeblich. Und nicht, solange schon eine Verbindung über Bluetooth
-    /// läuft, außer es ist gerade ein Code gelesen: Sonst fragte ein Rechner, der ein zweites Handy koppelt, auch dieses und störte es.
-    public bool Findable => awake is not null && (PeerRoute != Route.Bluetooth || Step == PairingStep.Waiting);
+    /// läuft: Sonst fragte ein Rechner, der ein zweites Handy koppelt, auch dieses und störte es. Außer ein anderer Rechner soll es finden,
+    /// weil gerade sein Code gelesen, er gekoppelt oder er gewählt ist.
+    public bool Findable => awake is not null && (PeerRoute != Route.Bluetooth || Step == PairingStep.Waiting || Wanted is not null);
 
     /// Liest den Inhalt eines QR-Codes. false: kein Code von Folienheld, oder `Outdated`. Danach meldet sich der Rechner, siehe `Step`.
     public bool Scan(string text)
@@ -133,6 +143,7 @@ public sealed class Phone(string name, byte[]? saved, Action<byte[]> save, int p
             if (computer.Peer is not { } known) await Compare(computer, scanned!, alive);
             else if (!Busy(known))
             {
+                used = true;
                 _ = computer.Link.Send(new Ready());   // geht als Erstes hinaus, sobald die Verbindung läuft
                 await Adopt(computer.Link, known with { Name = Clean(computer.Hello.Name) });
                 return;
@@ -149,7 +160,39 @@ public sealed class Phone(string name, byte[]? saved, Action<byte[]> save, int p
         return Task.CompletedTask;
     }
 
-    bool Busy(Pairing? asking) => asking is not null && Current is { } c && c.Peer.Id != asking.Id && Wanted != asking.Id;
+    /// Ein Rechner muss warten, solange ein anderer dran ist, ein anderer gewünscht ist oder der bisherige gleich wiederkommen dürfte.
+    bool Busy(Pairing? asking)
+    {
+        if (asking is null || asking.Id == Wanted) return false;
+        var first = Current?.Peer.Id ?? Wanted ?? (Environment.TickCount64 < reserved ? Known.FirstOrDefault()?.Id : null);
+        return first is { } id && id != asking.Id;
+    }
+
+    /// Hat sich der Rechner verabschiedet, darf gleich der nächste.
+    private protected override void Ended(Route route, End end)
+    {
+        if (end != End.Farewell) reserved = Environment.TickCount64 + (long)AfterLoss.TotalMilliseconds;
+        base.Ended(route, end);
+    }
+
+    private protected override void Want(Guid? id)
+    {
+        base.Want(id);
+        wish?.Cancel();
+        wish = Wanted is null ? null : new();
+        if (wish is not null) _ = Forgo(wish.Token);
+    }
+
+    async Task Forgo(CancellationToken over)
+    {
+        await Task.Delay(Patience, over).ContinueWith(_ => { }, TaskScheduler.Default);
+        lock (gate)
+        {
+            if (over.IsCancellationRequested) return;
+            Want(null);
+        }
+        Notify();
+    }
 
     /// Zeigt die Zahl und wartet, bis man sie am Rechner bestätigt hat.
     async Task Compare(Contact computer, PairingCode scanned, CancellationToken alive)

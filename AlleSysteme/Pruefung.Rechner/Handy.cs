@@ -342,24 +342,100 @@ static partial class Checks
         Picture("h14 Suche dunkel");
         Application.Current.RequestedThemeVariant = ThemeVariant.Light;
 
-        // Den verbundenen Rechner vergessen
-        var again = new Station(new Desk { Folder = desk.Folder, Office = desk.Office }, port: 47708, phone: IPAddress.Loopback);
-        again.Start();
+        // Zweiter Rechner: koppeln, antippen, nicht erreichbar
+        Station Started()
+        {
+            var s = new Station(new Desk { Folder = desk.Folder, Office = desk.Office }, port: 47708, phone: IPAddress.Loopback);
+            s.Start();
+            return s;
+        }
+        var again = Started();
         await Shown(() => Says(w, "5 / 6"), 8);
         Tap("Mehr");
         Tap("Präsentation beenden");
         await Shown(() => Says(w, "6 Folien bereit"));
         Tap("Rechner wechseln");
-        Check("Handy: Liste, während einer verbunden ist", await Shown(() => Says(w, "Verbunden über WLAN") && Says(w, "Fertig")));
-        Picture("h16 Liste");
-        Tap("Fertig");
+        Check("Handy: Liste, während einer verbunden ist", await Shown(() => Says(w, "Verbunden über WLAN") && Says(w, "Zurück")) && !Says(w, "immer nur einen"));
+        Tap("Zurück");
         Check("Handy: und wieder zurück", await Shown(() => Says(w, "6 Folien bereit")));
-        Tap("Rechner wechseln");
-        await Shown(() => Says(w, "Vergessen"));
         var saved = hand.Pairings;
-        Tap("Vergessen");
+        var home = new Station(new Desk { Name = "Zuhause" }, port: 47708, phone: IPAddress.Loopback);
+        home.Start();
+        home.Computer.Pair();
+        await Shown(() => home.Computer.Code is not null);
+        hand.Code = home.Computer.Code;
+        Tap("Rechner wechseln");
+        await Shown(() => Says(w, "Weiteren Rechner koppeln"));
+        Tap("Weiteren Rechner koppeln");
+        await Shown(() => home.Computer.Asking is not null);
+        home.Computer.Answer(home.Computer.Asking!, true);
+        Check("Handy: zweiten gekoppelt, gleich bei ihm", await Shown(() => Says(w, "Keine Präsentation geöffnet") && Says(w, "Zuhause") && !Says(w, "Klassen-PC"), 8));
+        home.Computer.Pair();
+        await Shown(() => home.Computer.Code is not null);
+        hand.Code = home.Computer.Code;
+        Tap("Rechner wechseln");
+        await Shown(() => Says(w, "Weiteren Rechner koppeln"));
+        Tap("Weiteren Rechner koppeln");
+        await Shown(() => home.Computer.Asking is not null);
+        Check("Handy: beim Koppeln nur ein Ausgang", await Shown(() => Says(w, "Vergleiche die Zahl") && Says(w, "Abbrechen")) && !Says(w, "Zurück"));
+        home.Computer.Answer(home.Computer.Asking!, true);
+        Check("Handy: den verbundenen noch einmal gekoppelt, wieder bei ihm", await Shown(() => Says(w, "Keine Präsentation geöffnet") && !Says(w, "Weiteren Rechner koppeln")) && remote.Phone.Wanted is null);
+        Tap("Rechner wechseln");
+        Check("Handy: Liste mit zwei Rechnern", await Shown(() => Says(w, "Verbunden über WLAN") && Says(w, "Zum Wechseln tippen") && Says(w, "immer nur einen")));
+        Picture("h16 Liste");
+        Tap("Klassen-PC");
+        SpinWait.SpinUntil(() => remote is { Online: true, Computer: "Klassen-PC", State: not null }, 8000);   // So lange steht die Oberfläche: Sie sieht nie, dass der Stand kurz fehlt.
+        Check("Handy: antippen wechselt und schließt die Liste", await Shown(() => Says(w, "6 Folien bereit") && Says(w, "Klassen-PC") && !Says(w, "Zuhause"), 8));
+        await home.Stop();
+        await again.Stop();
+        await Shown(() => Says(w, "unterbrochen"));
+        Tap("Zur Liste");
+        Check("Handy: vom Wechsel vorhin ist nichts übrig", await Shown(() => Says(w, "Suche Klassen-PC") && Says(w, "Nicht verbunden")) && !Says(w, "Nicht erreichbar"));
+        again = Started();
+        await Shown(() => Says(w, "6 Folien bereit"), 8);
+        Tap("Rechner wechseln");
+        await Shown(() => Says(w, "Verbunden über WLAN"));
+        Tap("Klassen-PC");
+        Check("Handy: den verbundenen antippen führt zurück", await Shown(() => Says(w, "6 Folien bereit")) && remote.Online);
+        await again.Stop();
+        await Shown(() => Says(w, "unterbrochen"));
+        Tap("Rechner wechseln");
+        await Shown(() => Says(w, "Suche Klassen-PC"));
+        Tap("Klassen-PC");
+        again = Started();
+        Check("Handy: den verlorenen angetippt, es geht weiter, sobald er wieder da ist", await Shown(() => Says(w, "6 Folien bereit") && !Says(w, "Weiteren Rechner koppeln"), 8));
+        remote.Phone.Patience = TimeSpan.FromSeconds(2);
+        Tap("Rechner wechseln");
+        await Shown(() => Says(w, "Zum Wechseln tippen"));
+        Tap("Zuhause");
+        var trying = await Shown(() => Says(w, "Verbinde …"));
+        Picture("h17 Wechsel");
+        Check("Handy: der andere ist aus: sagt es und bleibt verbunden", trying && await Shown(() => Says(w, "Nicht erreichbar")) && Says(w, "Verbunden über WLAN"));
+        Picture("h18 Nicht erreichbar");
+
+        // „Zurück“ sagt einen angefangenen Wechsel ab. Sonst spränge es später doch noch weg.
+        remote.Phone.Patience = TimeSpan.FromSeconds(20);
+        Tap("Zuhause");
+        await Shown(() => Says(w, "Verbinde …"));
+        Tap("Zurück");
+        Check("Handy: „Zurück“ bleibt beim jetzigen Rechner", await Shown(() => Says(w, "6 Folien bereit")) && remote.Phone.Wanted is null && remote.Online);
+        Tap("Rechner wechseln");
+        Check("Handy: frisch geöffnet, ohne alte Meldung", await Shown(() => Says(w, "Zum Wechseln tippen")) && !Says(w, "Nicht erreichbar"));
+
+        // Rechner entfernen, zuerst den verbundenen
+        Tap("Rechner entfernen");
+        Check("Handy: Entfernen erst auf Wunsch", await Shown(() => Says(w, "neu koppelst") && !Says(w, "Weiteren Rechner koppeln") && !Says(w, "Zum Wechseln tippen")));
+        Picture("h19 Entfernen");
+        Tap("Zurück");
+        Check("Handy: doch nicht entfernt, zurück zur Liste", await Shown(() => Says(w, "Weiteren Rechner koppeln")) && remote.Phone.Known.Count == 2);
+        Tap("Rechner entfernen");
+        Tap("Entfernen");
         Tap("Wirklich?");
-        Check("Handy: den verbundenen Rechner vergessen", await Shown(() => Says(w, "steuert PowerPoint") && !Says(w, "Fertig")) && remote.State is null && !remote.Online);
+        Check("Handy: den verbundenen Rechner entfernt", await Shown(() => Says(w, "Suche Zuhause") && !Says(w, "Klassen-PC") && !Says(w, "Zurück")) && remote.State is null && !remote.Online);
+        Tap("Rechner entfernen");
+        Tap("Entfernen");
+        Tap("Wirklich?");
+        Check("Handy: auch den letzten", await Shown(() => Says(w, "steuert PowerPoint")) && remote.Phone.Known.Count == 0);
         await again.Stop();
         await remote.Sleep();
         hand.Pairings = saved;   // für den Rest wieder gekoppelt
@@ -382,7 +458,8 @@ static partial class Checks
         Check("Handy: Demo mit Mitarbeit", await Shown(() => Says(w, "heute: 10 ×")));
         Tap("Beenden");
         Check("Handy: Demo beendet, sucht wieder", await Shown(() => Says(w, "Suche Klassen-PC") && remote.Phone.Findable));
-        Tap("Vergessen");
+        Tap("Rechner entfernen");
+        Tap("Entfernen");
         Tap("Wirklich?");
         Check("Handy: vergessen", await Shown(() => remote.Phone.Known.Count == 0 && Says(w, "steuert PowerPoint")));
         await remote.Sleep();

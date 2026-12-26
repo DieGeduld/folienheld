@@ -8,5 +8,6 @@
     <InternalsVisibleTo Include="Pruefung" />
     <InternalsVisibleTo Include="PruefungSimulator" />
     <InternalsVisibleTo Include="PruefungMac" />
+    <InternalsVisibleTo Include="PruefungRechner" />
   </ItemGroup>
 </Project>

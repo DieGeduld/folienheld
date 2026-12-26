@@ -15,7 +15,7 @@ namespace Folienheld;
 static class Parts
 {
     public const string Back = "M15.5,4 L7.5,12 L15.5,20", Forward = "M8.5,4 L16.5,12 L8.5,20",
-        Laptop = "M4,5 H20 V16 H4 Z M1.5,19.5 H22.5", More = "M12,1.5 A10.5,10.5 0 1 1 11.99,1.5 Z M7,12 L7.01,12 M12,12 L12.01,12 M17,12 L17.01,12";
+        Tick = "M4.5,12.5 L10,18 L20,6.5", Laptop = "M4,5 H20 V16 H4 Z M1.5,19.5 H22.5", More = "M12,1.5 A10.5,10.5 0 1 1 11.99,1.5 Z M7,12 L7.01,12 M12,12 L12.01,12 M17,12 L17.01,12";
 
     /// Gezeichnet in einem Feld von 24 mal 24
     public static Control Icon(string data, double size, double thickness, string? color = null)

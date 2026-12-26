@@ -65,24 +65,29 @@ public abstract class Device
         lock (gate)
         {
             Save([.. memory.Others.Where(o => o.Id != id)]);
-            if (wanted == id) wanted = null;
+            if (wanted == id) Want(null);
             if (current?.Peer.Id == id) link = current?.Link;
         }
         if (link is not null) _ = Task.Run(link.Finish);
         Notify();
     }
 
-    /// Zu diesem gekoppelten Gerät wechseln, sobald es erreichbar ist.
+    /// Zu diesem gekoppelten Gerät wechseln. Kommt es nicht bald, bleibt es beim jetzigen.
     public void Choose(Guid id)
     {
-        lock (gate) wanted = current?.Peer.Id != id && memory.Others.Any(o => o.Id == id) ? id : null;
+        lock (gate) Want(memory.Others.Any(o => o.Id == id) ? id : null);
         Notify();
     }
 
-    private protected void GiveUp(Guid id) { lock (gate) if (wanted == id) wanted = null; }
+    /// Zu diesem Gerät soll es gehen, verbunden ist es noch nicht.
+    public Guid? Wanted { get { lock (gate) return wanted; } }
+
+    /// Unter `gate`. Was schon verbunden ist, muss sich niemand wünschen.
+    private protected virtual void Want(Guid? id) => wanted = current?.Peer.Id == id ? null : id;
+
+    private protected void GiveUp(Guid id) { lock (gate) if (wanted == id) Want(null); }
 
     private protected (Link Link, Pairing Peer)? Current { get { lock (gate) return current; } }
-    private protected Guid? Wanted { get { lock (gate) return wanted; } }
 
     private protected Hello Me(bool busy = false) => new(memory.Me, Name, Version, Oldest, busy);
 
@@ -107,7 +112,7 @@ public abstract class Device
         lock (gate)
         {
             Put(new(other.Id, Clean(other.Name), Secrets.Lasting(secret), address));
-            wanted = other.Id;
+            Want(other.Id);
         }
     }
 
@@ -133,7 +138,7 @@ public abstract class Device
             peer = peer with { Secret = stored.Secret };
             old = current;
             current = (link, peer);
-            if (wanted == peer.Id) wanted = null;
+            if (wanted == peer.Id) Want(null);
             Put(peer);
         }
         link.Received += m => Raise(() => Received?.Invoke(m));

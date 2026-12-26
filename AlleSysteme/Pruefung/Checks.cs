@@ -22,7 +22,8 @@ static partial class Checks
             try { await part(); }
             catch (Exception e) { Check(part.Method.Name, false, e.ToString()); }
         });
-        Func<Task>[] parts = [Noise, Messages, Links, Strangers, PairingFlow, LateScan, Attacks, Reconnect, Silence, Routes, RadioOnly, OtherPhone, BadWlan, TwoComputers, Versions, SurfaceThread, Hotspot];
+        Func<Task>[] parts = [Noise, Messages, Links, Strangers, PairingFlow, LateScan, Attacks, Reconnect, Silence, Routes, RadioOnly, OtherPhone, BadWlan, TwoComputers, TwoByRadio, Hop, Versions, SurfaceThread, Hotspot];
+        foreach (var name in only.Except([.. parts.Select(p => p.Method.Name), nameof(Lanes), nameof(RealBonjour)])) Check(name, false, "diesen Teil gibt es nicht");   // sonst hieße es „in Ordnung“, ohne dass etwas lief
         await Task.WhenAll(parts.Select(Try));
         await Try(Lanes);   // allein, denn hier zählen einzelne Millisekunden
         // Allein, denn die Anmeldung bei Bonjour gibt es je App nur einmal, und die Handys der anderen Teile überschreiben sie.
@@ -145,6 +146,8 @@ static partial class Checks
         /// Wie die echte App: richtet sich nach `Findable`, erfährt aber nur mit `Changed` davon.
         public readonly Func<bool> Findable = Follow(phone);
         public volatile bool Late;   // meldet das Handy noch, obwohl es nicht mehr gefunden werden will
+        public volatile bool Off;    // Bluetooth am Rechner ist aus
+        public int Slow { get; init; } = 300;   // so viele Millisekunden dauert das Verbinden; ein Windows-PC braucht beim ersten Mal 3 bis 4 s
 
         static Func<bool> Follow(Phone phone)
         {
@@ -160,7 +163,7 @@ static partial class Checks
         {
             while (true)
             {
-                if (Findable() || Late) yield return new("funk", Open);
+                if (!Off && (Findable() || Late)) yield return new("funk", Open);
                 await Task.Delay(100, ct);
             }
         }
@@ -172,7 +175,7 @@ static partial class Checks
                 Interlocked.Increment(ref Clashes);
                 throw new IOException("Mit diesem Handy besteht schon eine Funkverbindung");
             }
-            try { await Task.Delay(300, ct); }
+            try { await Task.Delay(Slow, ct); }
             catch { open = 0; throw; }
             var (onComputer, onPhone) = Pair(() => open = 0);
             _ = phone.Serve(onPhone);

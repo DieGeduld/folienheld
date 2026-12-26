@@ -14,7 +14,7 @@ static partial class Checks
         public bool Mac { get; init; }
         public FakeScript Script => field ??= new(() => Office);
         public readonly ConcurrentQueue<string> Seen = new();
-        public string Name => "Klassen-PC";
+        public string Name { get; init; } = "Klassen-PC";
         public string Folder { get; init; } = Checks.Folder();
         public IPowerPoint PowerPoint => field ??= Mac ? new MacPowerPoint(Script, Path.Combine(Folder, "ausgang"), Path.Combine(Folder, "folienbilder")) : new PowerPoint(_ => Office);
         public void ShowToFront() => Seen.Enqueue("nach vorn");

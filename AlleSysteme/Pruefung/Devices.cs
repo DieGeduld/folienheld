@@ -497,6 +497,83 @@ static partial class Checks
         await phone.Stop();
     }
 
+    /// 14b. Dasselbe nur über Bluetooth: Verbunden mit einem Rechner, muss das Handy für den anderen erst wieder auffindbar werden.
+    static async Task TwoByRadio()
+    {
+        const int port = 48060;
+        using CancellationTokenSource endA = new(), endB = new(), endC = new();
+        Guid me = Guid.NewGuid(), a = Guid.NewGuid(), b = Guid.NewGuid(), gone = Guid.NewGuid();
+        byte[] sa = Random(32), sb = Random(32), sx = Random(32);
+        var phone = new Phone("Handy", Save(me, new(a, "Schule", sa), new(b, "Zuhause", sb), new(gone, "Fort", sx)), _ => { }, port) { Patience = TimeSpan.FromSeconds(5) };
+        phone.Start();
+        var school = NewComputer(new() { Data = Save(a, new Pairing(me, "Handy", sa)) }, port + 1, endA.Token, "Schule", new(phone));
+        await Until(() => Together(phone, school), 8);
+        var home = NewComputer(new() { Data = Save(b, new Pairing(me, "Handy", sb)) }, port + 1, endB.Token, "Zuhause", new(phone));
+        await Task.Delay(2500);
+        Check("Nur Bluetooth: Ein zweiter Rechner drängelt sich nicht vor", home.Peer is null && school.Peer is not null);
+        phone.Choose(b);
+        var there = await Until(() => home.Peer is not null && phone.Peer?.Name == "Zuhause" && school.Peer is null, 10);
+        phone.Choose(a);
+        var back = await Until(() => school.Peer is not null && phone.Peer?.Name == "Schule" && home.Peer is null, 10);
+        Check("Nur Bluetooth: am Handy gewählt, hin und zurück", there < 4000 && back < 4000, $"{there / 1000:0.0} s, {back / 1000:0.0} s");
+        Check("Nur Bluetooth: danach nicht mehr auffindbar", !phone.Findable);
+
+        // Der gewählte ist nicht da und taucht erst später auf.
+        phone.Choose(gone);
+        var open = phone.Findable && phone.Wanted == gone;
+        await Until(() => phone.Wanted is null, 8);
+        var late = NewComputer(new() { Data = Save(gone, new Pairing(me, "Handy", sx)) }, port + 1, endC.Token, "Fort", new(phone));
+        await Task.Delay(2500);
+        Check("Nur Bluetooth: Ist der gewählte nicht da, bleibt es beim jetzigen, auch wenn er später kommt", open && !phone.Findable && late.Peer is null && Together(phone, school));
+
+        // Einen neuen koppeln, während die Verbindung zum ersten steht
+        var third = NewComputer(new(), port + 1, endC.Token, "Neu", new(phone));
+        third.Pair();
+        await Until(() => third.Code is not null, 1);
+        phone.Scan(third.Code!);
+        await Until(() => third.Asking is not null && phone.Asking is not null, 10);
+        if (third.Asking is { } question) third.Answer(question, true);
+        var taken = await Until(() => third.Peer is not null && phone.Peer?.Name == "Neu", 10);
+        Check("Nur Bluetooth: frisch gekoppelt geht vor", taken < 5000, $"{taken / 1000:0.0} s");
+        await Task.WhenAll(endA.CancelAsync(), endB.CancelAsync(), endC.CancelAsync());
+        await phone.Stop();
+    }
+
+    /// 14c. Reißt das WLAN ab, während ein zweiter Rechner in der Nähe ist, bleibt das Handy bei seinem.
+    static async Task Hop()
+    {
+        const int port = 48070;
+        using CancellationTokenSource endA = new(), endB = new();
+        Guid me = Guid.NewGuid(), a = Guid.NewGuid(), b = Guid.NewGuid();
+        byte[] sa = Random(32), sb = Random(32);
+        var phone = NewPhone(new() { Data = Save(me, new(a, "Schule", sa), new(b, "Zuhause", sb)) }, port);
+        phone.Start();
+        using var relay = new Relay(port + 1, port);
+        Radio far = new(phone) { Slow = 3000 };
+        var school = NewComputer(new() { Data = Save(a, new Pairing(me, "Handy", sa)) }, port + 1, endA.Token, "Schule", far);
+        await Until(() => Together(phone, school), 5);
+        var home = NewComputer(new() { Data = Save(b, new Pairing(me, "Handy", sb)) }, port + 2, endB.Token, "Zuhause", new(phone));
+        await Task.Delay(3000);
+        var visits = 0;
+        home.Changed += () => { if (home.Peer is not null) visits++; };
+        relay.Hole = true;
+        await Until(() => phone.Peer is null, 8);
+        var back = await Until(() => Together(phone, school) && phone.Peer?.Name == "Schule", 12);
+        Check("WLAN reißt ab, zweiter Rechner in der Nähe: Das Handy bleibt bei seinem", back < 8000 && visits == 0, $"nach {back / 1000:0.0} s, der andere war {visits}-mal dran");
+
+        // Kommt der eigene nicht wieder, darf der andere.
+        await phone.Stop();
+        phone.Start();
+        await Until(() => Together(phone, school), 12);
+        far.Off = true;
+        far.Jam();
+        await Until(() => phone.Peer is null, 8);
+        var other = await Until(() => phone.Peer?.Name == "Zuhause", 20);
+        Check("Kommt der nicht wieder, übernimmt der andere", other < 13_000, $"nach {other / 1000:0.0} s");
+        await Task.WhenAll(endA.CancelAsync(), endB.CancelAsync());
+        await phone.Stop();
+    }
+
     /// 17. Das Handy ist selbst der Hotspot, also das Standardgateway. Das wird selten gefragt, darf aber die anderen Wege nicht bremsen.
     static async Task Hotspot()
     {

@@ -55,7 +55,10 @@ Hört eine Seite 4 s lang nichts, ist die Verbindung tot. Der Rechner sendet im 
 30 ms, sonst schläft unter Windows der WLAN-Adapter ein. Über Bluetooth und vom Handy aus kommt nur eins je Sekunde.
 
 Ein Handy bedient einen Rechner. Ein anderer gekoppelter bekommt „belegt“ und fragt alle 2 s wieder, bis das Handy frei ist oder man ihn dort
-wählt (`Choose`). Fremde Handys, etwa die von Kollegen, fragt ein Rechner immer seltener, am Ende alle 10 s.
+wählt (`Choose`). So ein Wunsch gilt 20 s, und so lange ist das Handy auch über Bluetooth auffindbar, obwohl es schon verbunden ist. Kommt der
+andere nicht, bleibt es beim bisherigen. Reißt die Verbindung ab, hält das Handy dem bisherigen Rechner 8 s lang den Platz frei, nach der
+Rückkehr in die App 5 s. Sonst bekäme es, wer gerade zuerst fragt. Verabschiedet sich der Rechner, darf gleich der nächste. Fremde Handys,
+etwa die von Kollegen, fragt ein Rechner immer seltener, am Ende alle 10 s.
 
 ## Kopplung und Verschlüsselung
 
@@ -118,6 +121,8 @@ Sie sieht aus wie die jetzige iPhone-App und bedient sich auch so. Anders sind d
 
 - **Seiten:** `PhoneView` leitet aus `Remote` ab, was zu sehen ist: ohne Rechner die Liste, sonst Start, Show oder Mitarbeit. Reißt die
   Verbindung ab, bleibt der letzte Stand stehen. Notizen lesen geht weiter, nur Befehle sind gesperrt.
+- **Mehrere Rechner:** In der Liste genügt es, einen anzutippen. Ist er dran, geht sie von selbst zu. „Zurück“ bleibt beim jetzigen und sagt
+  einen angefangenen Wechsel ab, sonst spränge das Handy womöglich mitten in der Show noch weg.
 - **Folienbilder:** im WLAN alle in 1280 Pixeln Breite, die aktuelle Folie zuerst. Über Bluetooth 640 Pixel und nur die aktuelle und die
   nächsten fünf, bei offener Übersicht alle. Sie liegen im Zwischenspeicher, den das System leeren darf, immer nur die der letzten Präsentation.
 - **Erlaubnisse:** Nach der Kamera fragt das System bei „Rechner koppeln“, nach WLAN und Bluetooth erst, wenn der Code gelesen ist. Bis dahin
@@ -136,12 +141,12 @@ eine variable Systemschrift, dort zuerst dasselbe prüfen.
 ## Was geprüft ist und was nicht
 
 **Die App am Handy** spricht in allen Prüfungen über eine echte Verbindung mit der echten App am Rechner. Ohne Bildschirm, auf dem Mac und bei
-GitHub unter Windows: jede Ansicht mit nachgestellten Berührungen, dazu Laden und Aufheben der Bilder. Im Simulator, am iPhone und am iPad, auch
-so verschlankt wie fürs echte Gerät: koppeln, verlassen, nach der Rückkehr in 0,3 s wieder verbunden, Neustart ohne neues Koppeln, in Ruhe 0,1 s
-Rechenzeit in 8 s. Das Fenster der Kamera geht dort auf und wieder zu, aber ohne Bild, denn der Simulator hat keine Kamera. Auf 9 absichtlich
-eingebaute Fehler schlugen die Prüfungen an. Auf einem echten iPhone 13 klappen seit dem 26.12.2026 QR-Code, Koppeln und Bluetooth mit einem
-Windows-PC. Offen sind dort WLAN, eine Präsentation mit mehr als einer Folie, Vibration, Drehen und Akku. Die Schriftgröße aus den Einstellungen
-übernimmt sie nicht, und wie gut VoiceOver damit klappt, ist ungeprüft; beides kann die jetzige App besser.
+GitHub unter Windows: jede Ansicht mit nachgestellten Berührungen, dazu Laden und Aufheben der Bilder. Im Simulator, am iPhone und am iPad,
+auch so verschlankt wie fürs echte Gerät: koppeln, verlassen, nach der Rückkehr in 0,3 s wieder verbunden, Neustart ohne neues Koppeln, in
+Ruhe 0,1 s Rechenzeit in 8 s. Das Fenster der Kamera geht dort auf und wieder zu, aber ohne Bild, denn der Simulator hat keine Kamera. Auf 9
+absichtlich eingebaute Fehler schlugen die Prüfungen an. Auf einem echten iPhone 13 klappen seit dem 26.12.2026 QR-Code, Koppeln, WLAN und
+Bluetooth mit einem Windows-PC und einem Mac, auch der Laserpointer sitzt richtig. Offen sind dort Vibration, Drehen und Akku. Die
+Schriftgröße aus den Einstellungen übernimmt sie nicht, und wie gut VoiceOver damit klappt, ist ungeprüft; beides kann die jetzige App besser.
 
 **Die App für Windows** läuft bei GitHub auf Windows Server mit Intel/AMD und Windows 11 mit ARM: startet, zeigt ihr Fenster, versteckt es beim
 Schließen, braucht im Hintergrund keine messbare Rechenzeit. PowerPoint spielt dort ein zweites Programm, das sich wie das echte bei Windows
@@ -155,9 +160,10 @@ neues Koppeln, Start wie bei der Anmeldung, beenden. Der Bildschirm bleibt währ
 denselben Abläufen wie für Windows. Auf 5 absichtlich eingebaute Fehler schlugen die Prüfungen an.
 
 Den Kern geprüft auf dem Mac, im iPhone-Simulator und unter Windows (bei GitHub, Windows Server mit Intel/AMD und Windows 11 mit ARM):
-offizielle Noise-Testdaten für beide Muster; dieselben Muster mit P-256 gegen eine zweite, unabhängige Umsetzung mit Apples CryptoKit (`Pruefung/gegenprobe.swift`); jedes veränderte, wiederholte, verschluckte oder vertauschte
-Paket fällt auf; Angriffe mit abfotografiertem Code; Störer; Funkloch; 20-mal zurück in die App; Wechsel der Wege; zwei Handys, zwei Rechner;
-alte und neue Version; klemmender Funk. Auf 25 absichtlich eingebaute Fehler schlugen die Prüfungen jedes Mal an.
+offizielle Noise-Testdaten für beide Muster; dieselben Muster mit P-256 gegen eine zweite, unabhängige Umsetzung mit Apples CryptoKit
+(`Pruefung/gegenprobe.swift`); jedes veränderte, wiederholte, verschluckte oder vertauschte Paket fällt auf; Angriffe mit abfotografiertem
+Code; Störer; Funkloch; 20-mal zurück in die App; Wechsel der Wege; zwei Handys; zwei Rechner, auch nur über Bluetooth; alte und neue Version;
+klemmender Funk. Auf 25 absichtlich eingebaute Fehler schlugen die Prüfungen jedes Mal an.
 
 **Echtes iPhone gegen den Mac** (iPhone 13, WLAN vom Mac freigegeben, 25.12.2026, alle Teile von `geraet.sh` bestanden):
 
@@ -175,16 +181,17 @@ rund 0,3 s. Die Apps sollen Bilder über Bluetooth deshalb klein halten und vora
 Noch offen, weil dafür Geräte oder die fertigen Apps nötig sind:
 - **Die App für den Mac im Alltag:** Mit dem echten PowerPoint fuhr sie eine Testpräsentation mit 6 Folien fehlerfrei ab (26.12.2026, das Handy
   simuliert): starten, blättern, Klicks, Schwarz, springen, über das Ende hinaus, Notizen, Bilder. Bis der neue Stand am Handy ist, vergehen
-  0,15 bis 0,2 s, beim Starten der Show 0,6 bis 0,9 s. Offen sind lange Präsentationen, Bluetooth mit dem iPhone, getippte Sprünge,
-  Referentenansicht, Beamer und ob der Laserpunkt dort richtig sitzt.
+  0,15 bis 0,2 s, beim Starten der Show 0,6 bis 0,9 s. Mit einem iPhone 13 klappte sie am selben Tag über WLAN und eine Minute lang über
+  Bluetooth. Offen sind lange Präsentationen, eine ganze Stunde über Bluetooth, getippte Sprünge, Referentenansicht und Beamer.
+- **Zwischen zwei Rechnern wechseln, wenn das iPhone in keinem WLAN ist:** Bis zum 26.12.2026 ging das nicht, denn über Bluetooth verbunden war
+  das Handy für den zweiten unauffindbar. Behoben ist es nur mit nachgebildetem Funk geprüft, noch nicht mit einem echten iPhone.
 - **Frage nach den Daten anderer Apps am Mac:** Die Folienbilder liegen kurz im geschützten Ordner von PowerPoint. macOS fragt deshalb nach jedem
   Start der App einmal um Erlaubnis. Gibt PowerPoint sie stattdessen gleich in unseren Zwischenspeicher aus, fragt es selbst danach, aber nur beim
   ersten Mal und für den ganzen Ordner. Zu prüfen ist noch, ob es sich das über einen eigenen Neustart hinweg merkt.
 - **Die App auf einem echten Windows-PC:** Sie startet, verbindet sich über Bluetooth mit einem iPhone 13 und erkennt eine Präsentation im
-  echten PowerPoint, bisher nur eine mit einer Folie (26.12.2026). Offen sind dort Blättern, Notizen und Folienbilder mit einer längeren, dazu
-  WLAN, Beamer und Referentenansicht. Smart App Control beurteilt jede Datei ohne Signatur
-  und jeden Bau einzeln: Mal blockierte es `Avalonia.Themes.Fluent2.dll`, mal `Folienheld.Rechner.dll`, und die App endete ohne Meldung. Auf
-  PCs mit dieser Sperre startet sie verlässlich erst mit Signatur.
+  echten PowerPoint, auch über WLAN und mit 13 Folien (26.12.2026). Offen sind dort Beamer und Referentenansicht. Smart App Control beurteilt
+  jede Datei ohne Signatur und jeden Bau einzeln: Mal blockierte es `Avalonia.Themes.Fluent2.dll`, mal `Folienheld.Rechner.dll`, und die App
+  endete ohne Meldung. Auf PCs mit dieser Sperre startet sie verlässlich erst mit Signatur.
 - **PowerPoint schließen, während die App läuft:** Sie hängt sich mehrmals je Sekunde kurz an. Dass es danach wirklich endet, ist nur mit der
   Nachbildung geprüft. Auch `BuiltInDocumentProperties` während der Show ist am echten noch nicht gemessen. Beides geht mit einem Skript,
   sobald der Windows-Laptop wieder da ist.
