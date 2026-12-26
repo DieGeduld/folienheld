@@ -1,8 +1,8 @@
 # Folienheld für alle Systeme
 
 Die zweite, gemeinsame App, unabhängig von der jetzigen in `iOS/`, `Mac/` und `Shared/`. Handys (iPhone, iPad, Android) sind die
-Fernbedienung, Rechner (Mac, Windows) empfangen und steuern PowerPoint. Fertig sind die Verbindung und die ersten Fassungen der App für
-Windows und der App für iPhone und iPad. Android und die App für den Mac fehlen noch. Mit den jetzigen Apps verstehen sie sich nicht.
+Fernbedienung, Rechner (Mac, Windows) empfangen und steuern PowerPoint. Fertig sind die Verbindung und die ersten Fassungen der Apps für
+Windows, Mac, iPhone und iPad. Android fehlt noch. Mit den jetzigen Apps verstehen sie sich nicht.
 Der Wegwerf-Prototyp dazu mit allen Messungen an echten Geräten liegt in `Prototype/AlleSysteme`.
 
 - `Kern`: Nachrichten, Kopplung, Verschlüsselung, Finden und Wiederverbinden. .NET 10 ohne fremde Pakete, ohne Oberfläche.
@@ -10,6 +10,9 @@ Der Wegwerf-Prototyp dazu mit allen Messungen an echten Geräten liegt in `Proto
   Android fehlt es noch.
 - `Rechner`: die App am Rechner, soweit sie auf jedem System gleich ist, mit Fenstern in Avalonia. `Station` ist alles ohne Oberfläche.
 - `Rechner.Windows`: was Windows anders macht. `./windows-bauen.sh` baut die App auf dem Mac nach `ausgabe/windows/Folienheld`.
+- `Rechner.Mac`: was der Mac anders macht. `./mac-bauen.sh` baut und signiert die App (rund 30 s, PowerPoint muss dafür installiert sein). Sie
+  heißt vorerst „Folienheld-Test“, hat eigene Ordner und kann neben der jetzigen Mac-App installiert sein. Beide gleichzeitig laufen lassen
+  sollte man nicht: Beide ließen PowerPoint ihre Folienbilder ausgeben.
 - `Handy`: die App am Handy, soweit sie auf jedem System gleich ist, ebenfalls in Avalonia. `Remote` ist alles ohne Oberfläche.
 - `Handy.iOS`: was iPhone und iPad anders machen: Schlüsselbund, Kamera, Vibration. `./handy.sh` baut die App und prüft sie im
   iPhone-Simulator gegen die App am Rechner (gut 1 Minute, Bilder in `ausgabe/bilder-simulator`), `./handy.sh "iPad (A16)"` am iPad.
@@ -23,8 +26,6 @@ Der Wegwerf-Prototyp dazu mit allen Messungen an echten Geräten liegt in `Proto
 - `Pruefung.Rechner`: Prüfungen beider Apps, ohne Geräte und ohne PowerPoint. `./pruefen-rechner.sh` (rund 15 s),
   `./pruefen-rechner.sh Remote Busy` für einzelne Teile. Bilder aller Fenster und aller Ansichten am Handy liegen danach in
   `ausgabe/bin/Pruefung.Rechner/release/bilder`. Geht auch gleichzeitig mit `pruefen.sh`.
-  `./pruefen-rechner.sh --mac ausgabe/vonhand` öffnet stattdessen die App am Rechner auf diesem Mac, mit nachgebautem PowerPoint, zum
-  Ausprobieren mit einem echten Handy. Nur über WLAN. In dem Ordner bleiben Kopplung und Protokoll.
 - Unter Windows laufen beide bei GitHub, nach jedem Hochladen des Zweigs `alle-systeme` (`.github/workflows/windows.yml`). Dort kommt dazu,
   was es nur unter Windows gibt, und `start.ps1` startet und bedient die fertige App. Bilder davon hängen 5 Tage lang am Durchlauf.
 
@@ -90,18 +91,24 @@ der neueste Punkt.
 
 ## Die App am Rechner
 
-Ein Symbol neben der Uhr, dazu zwei Fenster. Beim ersten Start steht gleich der QR-Code da. Schließt man das Fenster, läuft die App weiter; ein
+Ein Symbol neben der Uhr, am Mac in der Menüleiste, dazu zwei Fenster. Beim ersten Start steht gleich der QR-Code da. Schließt man das Fenster, läuft die App weiter; ein
 zweiter Start holt es wieder hervor. Adminrechte braucht sie nicht, auch keine Freigabe in der Firewall, denn sie nimmt keine Verbindungen an.
 
 - **Ordner:** unter Windows `%LOCALAPPDATA%\Folienheld` mit `klassen.json` (derselbe Aufbau wie bei der jetzigen Mac-App), `einstellungen.json`,
   `kopplungen` (von Windows für das Benutzerkonto verschlüsselt) und `protokoll.txt` seit dem letzten Start.
-  **Am Mac nie den Ordner der jetzigen App nehmen:** Dort hieße er gleich, und darin liegen echte Klassen.
+  Am Mac `~/Library/Application Support/Folienheld-Test`, der Schlüssel zu `kopplungen` liegt im Schlüsselbund.
+  **Dort nie den Ordner der jetzigen App nehmen:** Er heißt nur „Folienheld“, und darin liegen echte Klassen.
 - **PowerPoint:** hängt sich nur an ein laufendes an und startet nie selbst eins. Ein Befehl darf höchstens 1,5 s liegen, sonst verfällt er. Ist
   PowerPoint beschäftigt, etwa mit einem offenen Dialog, bleibt der letzte Stand stehen, und das Handy erfährt den Grund. Ist nichts mehr
   offen und kein Fenster zu sehen, hängt sich die App nicht mehr an, sonst könnte sie PowerPoint am Beenden hindern.
 - **Folienbilder** entstehen erst, wenn das Handy darum bittet. Neue Kennung, neue Bilder: wenn eine andere Präsentation dran ist, Folien
   dazukommen oder verschwinden, rund 2 s nach dem Speichern und beim Start der Show, falls seither etwas geändert wurde. Was sich beim
   Bearbeiten ungespeichert ändert, sieht das Handy also erst mit der Show.
+- **Am Mac** (`MacPowerPoint`, `Rechner.Mac/powerpoint.applescript`) kann PowerPoint weniger. Den Klick verrät es nicht, die App zählt mit, und
+  Klicks direkt am Mac fehlen ihr. Folienbilder gibt es nur alle auf einmal als PDF; das dauert 6 bis 9 s, in denen es nichts anderes annimmt.
+  Deshalb geschieht es einmal gleich nach dem Lesen, und die letzten 5 PDFs bleiben für den nächsten Start liegen. Wer speichert und sofort
+  startet, sieht in dieser Show noch die vorigen Bilder. Ungespeichertes sieht das Handy am Mac gar nicht, Änderungen an einer Datei aus der
+  Cloud erst nach dem nächsten Öffnen. Direkt zu einer Folie springt es nur über getippte Ziffern, dafür braucht es die Bedienungshilfen.
 - **Klassen:** Kleiner machen lässt sich ein Sitzplan nur, solange kein Name verloren geht. Eine beschädigte Datei wird beiseitegelegt, nie
   überschrieben.
 
@@ -114,7 +121,8 @@ Sie sieht aus wie die jetzige iPhone-App und bedient sich auch so. Anders sind d
 - **Folienbilder:** im WLAN alle in 1280 Pixeln Breite, die aktuelle Folie zuerst. Über Bluetooth 640 Pixel und nur die aktuelle und die
   nächsten fünf, bei offener Übersicht alle. Sie liegen im Zwischenspeicher, den das System leeren darf, immer nur die der letzten Präsentation.
 - **Erlaubnisse:** Nach der Kamera fragt das System bei „Rechner koppeln“, nach WLAN und Bluetooth erst, wenn der Code gelesen ist. Bis dahin
-  bleibt beides aus. Ob eine Erlaubnis fehlt, verrät iOS nicht. Kommt 8 s lang kein Rechner, nennt die App das deshalb als möglichen Grund.
+  bleibt beides aus. Ob eine Erlaubnis fehlt, verrät iOS nicht. Kommt 8 s lang kein Rechner, nennt die App deshalb alles, was fehlen kann:
+  dasselbe WLAN, Bluetooth oder eine Erlaubnis.
 - **Demo:** „Ohne Rechner ausprobieren“ spielt den Rechner nach, auch für die Prüfer der App Stores.
 - **Mitarbeit:** Ein Tippen zählt erst nach 0,3 s, denn doppelt tippen nimmt eine Meldung zurück. Die Zahl wechselt und das Handy vibriert,
   sobald der Rechner sie bestätigt.
@@ -131,15 +139,20 @@ eine variable Systemschrift, dort zuerst dasselbe prüfen.
 GitHub unter Windows: jede Ansicht mit nachgestellten Berührungen, dazu Laden und Aufheben der Bilder. Im Simulator, am iPhone und am iPad, auch
 so verschlankt wie fürs echte Gerät: koppeln, verlassen, nach der Rückkehr in 0,3 s wieder verbunden, Neustart ohne neues Koppeln, in Ruhe 0,1 s
 Rechenzeit in 8 s. Das Fenster der Kamera geht dort auf und wieder zu, aber ohne Bild, denn der Simulator hat keine Kamera. Auf 9 absichtlich
-eingebaute Fehler schlugen die Prüfungen an. **Auf einem echten iPhone ist sie noch nie gelaufen.** Offen sind dort Lesen des QR-Codes, Vibration,
-Drehen, Bluetooth, Akku und der erste Start mit den Fragen nach den Erlaubnissen. Die Schriftgröße aus den Einstellungen übernimmt sie nicht, und
-wie gut VoiceOver damit klappt, ist ungeprüft; beides kann die jetzige App besser.
+eingebaute Fehler schlugen die Prüfungen an. Auf einem echten iPhone 13 klappen seit dem 26.12.2026 QR-Code, Koppeln und Bluetooth mit einem
+Windows-PC. Offen sind dort WLAN, eine Präsentation mit mehr als einer Folie, Vibration, Drehen und Akku. Die Schriftgröße aus den Einstellungen
+übernimmt sie nicht, und wie gut VoiceOver damit klappt, ist ungeprüft; beides kann die jetzige App besser.
 
 **Die App für Windows** läuft bei GitHub auf Windows Server mit Intel/AMD und Windows 11 mit ARM: startet, zeigt ihr Fenster, versteckt es beim
 Schließen, braucht im Hintergrund keine messbare Rechenzeit. PowerPoint spielt dort ein zweites Programm, das sich wie das echte bei Windows
 anmeldet und die Eigenheiten nachmacht, die am echten gemessen sind. Geprüft sind auch Laserpunkt (Ort, Farbe, Klicks gehen durch, nach 1 s weg;
 nur auf dem Server, sonst liegt dort ein Fenster von Windows davor), verschlüsselte Kopplungen und der Start beim Anmelden. Auf 15 absichtlich
 eingebaute Fehler schlugen die Prüfungen an.
+
+**Die App für den Mac** ist dort als fertige, signierte App gelaufen, mit einem nachgebildeten Handy im WLAN und einem Skript, das PowerPoint nur
+spielt: koppeln, Notizen, Bilder aus dem PDF, blättern, Laserpunkt (auch nach 1 s ohne Nachricht weg), schließen und wieder öffnen, Neustart ohne
+neues Koppeln, Start wie bei der Anmeldung, beenden. Der Bildschirm bleibt während der Show an. Was das Handy sieht, prüft `pruefen-rechner.sh` mit
+denselben Abläufen wie für Windows. Auf 5 absichtlich eingebaute Fehler schlugen die Prüfungen an.
 
 Den Kern geprüft auf dem Mac, im iPhone-Simulator und unter Windows (bei GitHub, Windows Server mit Intel/AMD und Windows 11 mit ARM):
 offizielle Noise-Testdaten für beide Muster; dieselben Muster mit P-256 gegen eine zweite, unabhängige Umsetzung mit Apples CryptoKit (`Pruefung/gegenprobe.swift`); jedes veränderte, wiederholte, verschluckte oder vertauschte
@@ -160,6 +173,9 @@ fehlte keiner. Unter Dauerlast (Bilder und Laserpointer zugleich, 1 Minute) hiel
 rund 0,3 s. Die Apps sollen Bilder über Bluetooth deshalb klein halten und vorab laden.
 
 Noch offen, weil dafür Geräte oder die fertigen Apps nötig sind:
+- **Die App für den Mac mit dem echten PowerPoint:** noch nie gelaufen. Das Skript ist bis auf vier Stellen das der jetzigen App. Neu und
+  ungeprüft sind: Schwarz und das Ende der Show ablesen, das Seitenverhältnis von der Masterfolie, Notizen einzeln und die Fristen bei einem
+  offenen Dialog. Dazu Bluetooth mit dem iPhone, getippte Sprünge, Referentenansicht und Beamer.
 - **Die App auf einem echten Windows-PC:** Sie startet und verbindet sich über Bluetooth mit einem iPhone 13 (26.12.2026). Mit dem echten
   PowerPoint, über WLAN, mit Beamer und Referentenansicht ist sie noch nicht gelaufen. Smart App Control beurteilt jede Datei ohne Signatur
   und jeden Bau einzeln: Mal blockierte es `Avalonia.Themes.Fluent2.dll`, mal `Folienheld.Rechner.dll`, und die App endete ohne Meldung. Auf
@@ -192,6 +208,10 @@ Handy:
 - Android: Bonjour über den NsdManager anmelden, das kann `Phone` nur auf Apple-Geräten selbst.
 - App Store: eine eigene Kennung statt `at.folienheld.pruefung`, ein Datenschutz-Manifest (`PrivacyInfo.xcprivacy`), Links zu Webseite und
   Datenschutzerklärung und die Lizenztexte der benutzten Pakete. All das fehlt noch.
+
+Mac:
+- Zum Weitergeben fehlen eine eigene Kennung, die Signatur für fremde Macs samt Beglaubigung durch Apple und dafür das Recht
+  `com.apple.security.automation.apple-events`. Gebaut ist sie nur für Macs mit Apple-Chip. Mit 152 MB ist sie groß.
 
 Microsoft Store (kostenlos, Microsoft signiert selbst, aber nur ein MSIX-Paket; das gibt es noch nicht):
 - Was eine App dort in die Registrierung schreibt, [bleibt ihr privat](https://learn.microsoft.com/en-us/windows/msix/desktop/desktop-to-uwp-prepare).

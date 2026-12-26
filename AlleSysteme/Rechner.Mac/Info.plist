@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CFBundleDevelopmentRegion</key>
+	<string>de</string>
+	<key>CFBundleLocalizations</key>
+	<array>
+		<string>de</string>
+	</array>
+	<key>LSUIElement</key>
+	<true/>
+	<key>NSAppleEventsUsageDescription</key>
+	<string>Folienheld blättert damit in deiner Präsentation und zeigt Notizen und Folien auf deinem Handy.</string>
+	<key>NSBluetoothAlwaysUsageDescription</key>
+	<string>Folienheld verbindet sich auch ohne WLAN mit deinem Handy.</string>
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>Folienheld verbindet sich im WLAN mit deinem Handy.</string>
+</dict>
+</plist>

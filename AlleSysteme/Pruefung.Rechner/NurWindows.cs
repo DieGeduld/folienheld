@@ -42,7 +42,7 @@ static partial class Checks
             return;
         }
         using (var key = Registry.CurrentUser.CreateSubKey(@"Software\Classes\PowerPoint.Application\CLSID")) key.SetValue("", $"{{{PowerPointId}}}");
-        var ppt = new PowerPoint(desktop.PowerPoint);
+        var ppt = desktop.PowerPoint;
         Equal("COM: PowerPoint läuft nicht", (await ppt.Look()).Phase, Phase.NoPowerPoint);
         using var other = Process.Start(new ProcessStartInfo(Environment.ProcessPath!, "--powerpoint") { RedirectStandardInput = true, RedirectStandardOutput = true, StandardInputEncoding = new UTF8Encoding(false), StandardOutputEncoding = Encoding.UTF8 })!;
         try
@@ -74,7 +74,7 @@ static partial class Checks
             Equal("COM: nichts hält das Programm fest", await other.StandardOutput.ReadLineAsync(), "frei");
             other.WaitForExit(5000);
             Equal("COM: danach läuft es nicht mehr", (await ppt.Look()).Phase, Phase.NoPowerPoint);
-            Check("COM: ohne sichtbares Fenster nicht mehr anhängen", desktop.PowerPoint(idle: true) is null);
+            Check("COM: ohne sichtbares Fenster nicht mehr anhängen", WindowsDesktop.Running(idle: true) is null);
         }
         finally
         {

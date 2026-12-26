@@ -7,16 +7,19 @@ namespace Folienheld.Pruefung;
 static partial class Checks
 {
     /// Der Rechner, wie ihn die App sieht, mit nachgebautem PowerPoint
-    class Desk : IDesktop
+    sealed class Desk : IDesktop
     {
         public FakePowerPoint? Office = new();
+        /// Statt eines Windows-PCs, siehe Mac.cs
+        public bool Mac { get; init; }
+        public FakeScript Script => field ??= new(() => Office);
         public readonly ConcurrentQueue<string> Seen = new();
-        public string Name { get; init; } = "Klassen-PC";
+        public string Name => "Klassen-PC";
         public string Folder { get; init; } = Checks.Folder();
-        public object? PowerPoint(bool idle) => Office;
+        public IPowerPoint PowerPoint => field ??= Mac ? new MacPowerPoint(Script, Path.Combine(Folder, "ausgang"), Path.Combine(Folder, "folienbilder")) : new PowerPoint(_ => Office);
         public void ShowToFront() => Seen.Enqueue("nach vorn");
-        public virtual void Laser(double x, double y, double aspect, string color, double size) => Seen.Enqueue(FormattableString.Invariant($"Punkt {x} {y} {aspect:0.00} {color} {size}"));
-        public virtual void LaserOff() { if (Seen.LastOrDefault() is { } last && last.StartsWith("Punkt") && last != "Punkt aus") Seen.Enqueue("Punkt aus"); }
+        public void Laser(double x, double y, double aspect, string color, double size) => Seen.Enqueue(FormattableString.Invariant($"Punkt {x} {y} {aspect:0.00} {color} {size}"));
+        public void LaserOff() { if (Seen.LastOrDefault() is { } last && last.StartsWith("Punkt") && last != "Punkt aus") Seen.Enqueue("Punkt aus"); }
         public byte[] Protect(byte[] data) => [.. data.Select(b => (byte)(b ^ 0x55))];
         public byte[] Unprotect(byte[] data) => Protect(data);
         public bool StartsAtLogin { get; set; }
@@ -27,9 +30,9 @@ static partial class Checks
     static FakeSlide[] Five() => [new("Eins:\rBegrüßen\vund Heft"), new("Zwei", clicks: 2), new("Versteckt", hidden: true), new(), new("Fünf")];
 
     /// Rechner und Handy, schon gekoppelt und verbunden. Dazwischen läuft die echte, verschlüsselte Verbindung.
-    sealed class Room(int port) : IAsyncDisposable
+    sealed class Room(int port, bool mac = false) : IAsyncDisposable
     {
-        public readonly Desk Desk = new();
+        public readonly Desk Desk = new() { Mac = mac };
         public readonly ConcurrentQueue<Message> Heard = new();
         public Station Station = null!;
         public Phone Phone = null!;
@@ -92,7 +95,7 @@ static partial class Checks
         running = office;
         Equal("nichts offen", (await ppt.Look()).Phase, Phase.NoPresentation);
         office.Locked.Add(new object());
-        Check("geschützte Ansicht erkannt", (await ppt.Look()) is { Phase: Phase.NoPresentation, Locked: true });
+        Check("geschützte Ansicht erkannt", (await ppt.Look()) is { Phase: Phase.NoPresentation, Blocked: { Length: > 0 } });
         office.Locked.Clear();
         Check("nichts offen: hält ein PowerPoint, das sich beendet, nicht fest", idle);
 
@@ -148,9 +151,11 @@ static partial class Checks
         Check("wieder speicherbar: Hinweis weg, nichts verloren", room.Station.Book.Trouble is null && new Book(room.Desk.Folder).Plans.Count == 2);
     }
 
-    static async Task Remote()
+    static Task Remote() => Remote(new(47702));
+
+    static async Task Remote(Room place)
     {
-        await using var room = new Room(47702);
+        await using var room = place;
         var deck = room.Desk.Office!.Open("Planeten.pptx", @"C:\Schule\", Five());
         room.Open();
         await room.Pair();
@@ -205,9 +210,11 @@ static partial class Checks
         Check("Mitarbeit kommt zurück", await Until(() => room.Heard.OfType<Classes>().LastOrDefault()?.Today.GetValueOrDefault(plan.Id)?.GetValueOrDefault("Ben") == 1));
     }
 
-    static async Task Pictures()
+    static Task Pictures() => Pictures(new(47703));
+
+    static async Task Pictures(Room place)
     {
-        await using var room = new Room(47703);
+        await using var room = place;
         room.Desk.Office!.Open("Planeten.pptx", @"C:\Schule\", Five());
         room.Open();
         await room.Pair();

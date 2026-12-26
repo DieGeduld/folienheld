@@ -1,0 +1,32 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Die App für den Mac: nur, was dort anders ist. Alles andere steht in Rechner. Bauen und signieren mit mac-bauen.sh.
+       Bis entschieden ist, ob sie die jetzige Mac-App ablöst, heißt sie wie die Gegenstelle aus Pruefung.Mac und hat eigene Daten. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0-macos</TargetFramework>
+    <SupportedOSPlatformVersion>14.0</SupportedOSPlatformVersion>
+    <RuntimeIdentifier>osx-arm64</RuntimeIdentifier>
+    <AssemblyName>FolienheldMac</AssemblyName>
+    <RootNamespace>Folienheld</RootNamespace>
+    <ApplicationId>at.folienheld.pruefung.mac</ApplicationId>
+    <ApplicationTitle>Folienheld-Test</ApplicationTitle>
+    <ApplicationDisplayVersion>0.1</ApplicationDisplayVersion>
+    <ApplicationVersion>1</ApplicationVersion>
+    <AppIcon>AppIcon</AppIcon>
+    <CollectBundleResourcesDependsOn>$(CollectBundleResourcesDependsOn);Skript</CollectBundleResourcesDependsOn>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Avalonia.Native" Version="$(AvaloniaVersion)" />
+    <PackageReference Include="Avalonia.Skia" Version="$(AvaloniaVersion)" />
+    <PackageReference Include="Avalonia.HarfBuzz" Version="$(AvaloniaVersion)" />
+    <Compile Include="../Funk/ComputerRadio.cs" />
+    <ProjectReference Include="../Rechner/Rechner.csproj" />
+    <ImageAsset Include="../../Mac/Assets.xcassets/**" Link="Assets.xcassets/%(RecursiveDir)%(Filename)%(Extension)" />
+  </ItemGroup>
+  <!-- Dafür muss PowerPoint installiert sein: Von ihm kommen die Wörter, die das Skript verwendet. Gestartet wird es nicht. -->
+  <Target Name="Skript" Inputs="powerpoint.applescript" Outputs="$(IntermediateOutputPath)powerpoint.scpt">
+    <MakeDir Directories="$(IntermediateOutputPath)" />
+    <Exec Command="osacompile -o &quot;$(IntermediateOutputPath)powerpoint.scpt&quot; powerpoint.applescript" />
+    <ItemGroup><BundleResource Include="$(IntermediateOutputPath)powerpoint.scpt" LogicalName="powerpoint.scpt" /></ItemGroup>
+  </Target>
+</Project>

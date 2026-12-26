@@ -1,11 +1,14 @@
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
+using Avalonia.Media;
+using Avalonia.Media.Imaging;
+using Avalonia.Platform;
 using Avalonia.Threading;
 
 namespace Folienheld;
 
-/// Die App am Rechner: ein Symbol neben der Uhr und zwei Fenster. `quiet`: beim Anmelden gestartet, also ohne Fenster.
+/// Die App am Rechner: ein Symbol neben der Uhr, am Mac in der Menüleiste, und zwei Fenster. `quiet`: beim Anmelden gestartet, also ohne Fenster.
 public sealed class App(Station station, bool quiet = false) : Application
 {
     readonly TrayIcon tray = new();
@@ -26,16 +29,30 @@ public sealed class App(Station station, bool quiet = false) : Application
         main = new(station, icon, ShowClasses, () => _ = Quit());
         station.Changed += () => { if (Interlocked.Exchange(ref pending, 1) == 0) Dispatcher.UIThread.Post(Refresh); };
 
-        tray.Icon = icon;
+        tray.Icon = OperatingSystem.IsMacOS() ? Outline() : icon;
+        MacOSProperties.SetIsTemplateIcon(tray, true);   // Der Mac färbt es passend zur Menüleiste ein.
+        if (this.TryGetFeature<IActivatableLifetime>() is { } life) life.Activated += (_, e) => { if (e.Kind == ActivationKind.Reopen) Open(); };   // am Mac noch einmal gestartet
         tray.Clicked += (_, _) => Open();
         tray.Menu = [Item("Folienheld öffnen", Open), Item("Klassen und Mitarbeit …", ShowClasses), new NativeMenuItemSeparator(), Item("Beenden", () => _ = Quit())];
         TrayIcon.SetIcons(this, [tray]);
 
-        if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime life) life.ShutdownMode = ShutdownMode.OnExplicitShutdown;
+        if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop) desktop.ShutdownMode = ShutdownMode.OnExplicitShutdown;
         station.Start();
         Refresh();
         if (!quiet) Open();
         base.OnFrameworkInitializationCompleted();
+    }
+
+    /// Das Bild der App als Umriss: eine Folie mit dem Laserpunkt
+    static WindowIcon Outline()
+    {
+        var picture = new RenderTargetBitmap(new(54, 54));
+        using (var draw = picture.CreateDrawingContext())
+        {
+            draw.DrawRectangle(null, new Pen(Brushes.Black, 4), new Rect(3, 10, 48, 34), 7, 7);
+            draw.DrawEllipse(Brushes.Black, null, new Point(37, 31), 6.5, 6.5);
+        }
+        return new(picture);
     }
 
     static NativeMenuItem Item(string text, Action action)

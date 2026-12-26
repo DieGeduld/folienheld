@@ -3,16 +3,14 @@ using System.Text.Json;
 
 namespace Folienheld;
 
-/// Was jedes System anders macht. Für Windows steht es in Rechner.Windows, die Prüfungen bilden es nach.
+/// Was jedes System anders macht. Es steht in Rechner.Windows und Rechner.Mac, die Prüfungen bilden es nach.
 public interface IDesktop
 {
     /// So heißt der Rechner am Handy.
     string Name { get; }
     /// Ordner nur für diese App: Klassen, Einstellungen, Kopplungen
     string Folder { get; }
-    /// Das laufende PowerPoint oder null. `idle`: Zuletzt war darin nichts offen. Dann zählt nur eins mit sichtbarem Fenster, denn ein
-    /// unsichtbares beendet sich gerade, und jeder neue Verweis hielte es davon ab.
-    object? PowerPoint(bool idle);
+    IPowerPoint PowerPoint { get; }
     /// Holt die laufende Show nach vorn. Startet sie ein anderes Programm, bleibt sie sonst hinter dem, was gerade offen ist.
     void ShowToFront();
     /// Laserpunkt über der laufenden Show: 0…1 auf der Folie, Ursprung oben links. Bleibt der nächste 1 s aus, verschwindet er von selbst.
@@ -23,6 +21,8 @@ public interface IDesktop
     byte[] Unprotect(byte[] data);
     /// Lässt es sich nicht ändern, etwa auf einem verwalteten Schul-PC, bleibt es, wie es war.
     bool StartsAtLogin { get; set; }
+    /// Was mit einer Erlaubnis des Benutzers besser ginge, und der Weg dorthin. null: nichts, oder er hat es schon erlaubt.
+    (string Text, Action Allow)? Wish => null;
     /// Siehe `Computer.Bluetooth`. null: Hier gibt es keins.
     Func<CancellationToken, IAsyncEnumerable<Nearby>>? Bluetooth { get; }
 }
@@ -59,7 +59,7 @@ public sealed class Station
         Book = new(desktop.Folder);
         var pairings = Path.Combine(desktop.Folder, "kopplungen");
         Computer = new(desktop.Name, Load(pairings, desktop.Unprotect), d => Files.Write(pairings, desktop.Protect(d)), port) { Bluetooth = desktop.Bluetooth, Typed = phone, Log = log };
-        Show = new(Computer, new(desktop.PowerPoint), Book, desktop, () => Settings) { Log = log };
+        Show = new(Computer, desktop.PowerPoint, Book, desktop, () => Settings) { Log = log };
         Computer.Changed += () => Changed?.Invoke();
         Show.Changed += () => Changed?.Invoke();
         Book.Changed += () => Changed?.Invoke();
@@ -88,6 +88,7 @@ public sealed class Station
     }
 
     public bool StartsAtLogin { get => desktop.StartsAtLogin; set => desktop.StartsAtLogin = value; }
+    public (string Text, Action Allow)? Wish => desktop.Wish;
 
     public void Start() => work = Task.WhenAll(Computer.Run(running.Token), Show.Run(running.Token));
 

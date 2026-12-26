@@ -12,7 +12,6 @@ public sealed class Show
     static readonly TimeSpan Patience = TimeSpan.FromSeconds(1.5);
     /// So lange muss nach dem Speichern Ruhe sein, bevor das Handy neue Bilder bekommt. Auf OneDrive speichert PowerPoint alle paar Sekunden von selbst.
     static readonly TimeSpan Settled = TimeSpan.FromSeconds(2);
-    const string Locked = "Die Präsentation ist in der geschützten Ansicht. Klicke in PowerPoint auf „Bearbeitung aktivieren“.";
 
     /// Die Präsentation, die das Handy gerade kennt. `Deck` fehlt, solange die Notizen noch gelesen werden.
     sealed record Loaded(string Id, string File, string Saved, int Total, Slides Slides, double Aspect)
@@ -21,7 +20,7 @@ public sealed class Show
     }
 
     readonly Computer computer;
-    readonly PowerPoint ppt;
+    readonly IPowerPoint ppt;
     readonly Book book;
     readonly IDesktop desktop;
     readonly Func<Settings> settings;
@@ -30,9 +29,10 @@ public sealed class Show
     volatile Loaded? loaded;
     (string? Saved, long Since) saving;
     volatile bool newClasses;
+    volatile string? blocked;   // siehe `Glance.Blocked`
     string? trouble;
 
-    internal Show(Computer computer, PowerPoint ppt, Book book, IDesktop desktop, Func<Settings> settings)
+    internal Show(Computer computer, IPowerPoint ppt, Book book, IDesktop desktop, Func<Settings> settings)
     {
         (this.computer, this.ppt, this.book, this.desktop, this.settings) = (computer, ppt, book, desktop, settings);
         computer.Received += Receive;
@@ -72,7 +72,7 @@ public sealed class Show
         _ = computer.Send(State);
         if (loaded?.Deck is { } deck) _ = computer.Send(deck);
         SendClasses();
-        if (Problem == Locked) _ = computer.Send(new Problem(Locked));   // sonst stünde am Handy nur, dass nichts offen ist
+        if (blocked is { } reason) _ = computer.Send(new Problem(reason));   // sonst stünde am Handy nur, dass nichts offen ist
     }
 
     void SendClasses()
@@ -138,8 +138,10 @@ public sealed class Show
     async Task Look(bool tell)
     {
         var now = await ppt.Look();
-        if (now.Locked != (Problem == Locked)) Tell(now.Locked ? Locked : null);
-        else if (!now.Locked && now.Phase != State.Phase) Tell(null);   // Was vorhin nicht ging, sagt jetzt nichts mehr.
+        var was = blocked;
+        blocked = now.Blocked;
+        if (blocked is not null) { if (Problem != blocked) Tell(blocked); }
+        else if (Problem == was || now.Phase != State.Phase) Tell(null);   // Was vorhin nicht ging, sagt jetzt nichts mehr.
         if (now.Phase is Phase.Editing or Phase.Showing) await Load(now);
         else loaded = null;
 
@@ -193,7 +195,9 @@ public sealed class Show
         if (loaded != deck) return;
         deck.Deck = new(deck.Id, deck.Slides.Count, deck.Aspect, [.. notes]);
         _ = computer.Send(deck.Deck);
-        Log?.Invoke($"Präsentation gelesen: {deck.Deck.Count} Folien");
+        Log?.Invoke($"Präsentation gelesen, Folien: {deck.Deck.Count}");
+        try { await ppt.Prepare(deck.File); }
+        catch (Exception e) { Log?.Invoke($"Folienbilder: {e.Message}"); }   // Dann versucht es das erste Bild noch einmal.
     }
 
     /// Wartet auch einen langen Dialog ab, solange die Präsentation dran ist. Notizen und Bilder fehlten sonst die ganze Stunde.

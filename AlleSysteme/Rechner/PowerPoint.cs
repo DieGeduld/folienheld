@@ -8,39 +8,73 @@ using System.Runtime.InteropServices;
 namespace Folienheld;
 
 /// Was PowerPoint gerade zeigt. `Position` ist die Nummer in der Datei, ausgeblendete Folien zählen mit; 0 heißt außerhalb der Show.
-/// `Saved` ist der Zeitpunkt des letzten Speicherns, null während der Show. `Locked`: Es ist nur etwas in der geschützten Ansicht offen.
+/// `Saved` ist der Zeitpunkt des letzten Speicherns, null während der Show. `Blocked`: warum sich nichts steuern lässt, für den Benutzer.
 public sealed record Glance(Phase Phase, string Title = "", string File = "", string? Saved = null, int Total = 0, int Position = 0,
-                            int Step = 0, int Steps = 0, bool Black = false, bool Locked = false, string[]? Open = null);
+                            int Step = 0, int Steps = 0, bool Black = false, string? Blocked = null, string[]? Open = null);
 
-/// Steuert das laufende PowerPoint über seine COM-Schnittstelle. Spät gebunden: ohne Paket von Microsoft und ohne feste Version.
-/// Alles läuft nacheinander auf einem eigenen Thread, damit ein hängendes PowerPoint nie die Oberfläche blockiert.
+/// Das PowerPoint am Rechner, wie `Show` es braucht: unter Windows `PowerPoint`, am Mac `MacPowerPoint`. Nichts davon startet es.
+public interface IPowerPoint
+{
+    Task<Glance> Look();
+    /// Führt einen Befehl vom Handy aus. `GoTo` nennt hier schon die Nummer in der Datei. Geht es nicht, steht der Grund für den Benutzer im Fehler.
+    /// Ist PowerPoint beschäftigt, versucht es das `patience` lang. Danach darf der Befehl nicht mehr wirken.
+    Task Perform(Message command, TimeSpan patience);
+    /// Welche Folien ausgeblendet sind, das Seitenverhältnis, der Zeitpunkt des letzten Speicherns wie in `Glance` und ob seither etwas geändert wurde
+    Task<(Slides Slides, double Aspect, string Saved, bool Changed)> Read(string file);
+    Task<string> Notes(string file, int position);
+    /// Eine Folie als JPEG, `width` Bildpunkte breit
+    Task<byte[]> Picture(string file, int position, int width, double aspect);
+    /// Was gleich nach dem Lesen geschehen soll, damit es später nicht die Show aufhält
+    Task Prepare(string file) => Task.CompletedTask;
+}
+
+/// Führt alles nacheinander auf einem eigenen Thread aus, damit ein hängendes PowerPoint nie die Oberfläche blockiert.
+sealed class Worker
+{
+    readonly BlockingCollection<Action> work = [];
+
+    public Worker()
+    {
+        var thread = new Thread(() => { foreach (var action in work.GetConsumingEnumerable()) action(); }) { IsBackground = true, Name = "PowerPoint" };
+        if (OperatingSystem.IsWindows()) thread.SetApartmentState(ApartmentState.STA);
+        thread.Start();
+    }
+
+    public Task<T> Run<T>(Func<T> action)
+    {
+        var done = new TaskCompletionSource<T>(TaskCreationOptions.RunContinuationsAsynchronously);
+        work.Add(() =>
+        {
+            try { done.SetResult(action()); }
+            catch (Exception e) { done.SetException(e); }
+        });
+        return done.Task;
+    }
+}
+
+/// Steuert das laufende PowerPoint unter Windows über seine COM-Schnittstelle. Spät gebunden: ohne Paket von Microsoft und ohne feste Version.
 /// Wie sich PowerPoint dabei verhält, ist an einem echten gemessen: Prototype/AlleSysteme/Windows, die drei Skripte zu PowerPoint.
-public sealed class PowerPoint
+public sealed class PowerPoint : IPowerPoint
 {
     const int Black = 3, Running = 1, Ended = 5;   // PpSlideShowState
     const int Placeholder = 14, Body = 2;          // MsoShapeType, PpPlaceholderType
     static readonly TimeSpan Retry = TimeSpan.FromMilliseconds(60);
 
-    readonly BlockingCollection<Action> work = [];
+    readonly Worker worker = new();
     readonly Func<bool, object?> attach;
     bool idle;
     string? chosen, activeThen;   // vom Handy gewählte Präsentation; wechselt jemand danach das Fenster in PowerPoint, gilt wieder das aktive
 
-    /// `attach` liefert das laufende PowerPoint oder null. Starten darf es keins. true: Zuletzt war darin nichts offen, siehe `IDesktop.PowerPoint`.
-    public PowerPoint(Func<bool, object?> attach)
-    {
-        this.attach = attach;
-        var thread = new Thread(() => { foreach (var action in work.GetConsumingEnumerable()) action(); }) { IsBackground = true, Name = "PowerPoint" };
-        if (OperatingSystem.IsWindows()) thread.SetApartmentState(ApartmentState.STA);
-        thread.Start();
-    }
+    /// `attach` liefert das laufende PowerPoint oder null. Starten darf es keins. true: Zuletzt war darin nichts offen. Dann zählt nur eins mit
+    /// sichtbarem Fenster, denn ein unsichtbares beendet sich gerade, und jeder neue Verweis hielte es davon ab.
+    public PowerPoint(Func<bool, object?> attach) => this.attach = attach;
 
     public Task<Glance> Look() => Do(app =>
     {
         if (app is null) return new(Phase.NoPowerPoint);
         int open = app.Presentations.Count, shows = app.SlideShowWindows.Count;
         idle = open == 0 || shows == 0 && app.Windows.Count == 0;
-        if (idle) return new Glance(Phase.NoPresentation, Locked: app.ProtectedViewWindows.Count > 0);
+        if (idle) return new Glance(Phase.NoPresentation, Blocked: app.ProtectedViewWindows.Count > 0 ? "Die Präsentation ist in der geschützten Ansicht. Klicke in PowerPoint auf „Bearbeitung aktivieren“." : null);
         var names = new string[open];
         for (var i = 0; i < open; i++) names[i] = app.Presentations.Item(i + 1).Name;
         var deck = Current(app);
@@ -73,7 +107,6 @@ public sealed class PowerPoint
         catch (Exception e) when (!Busy(e)) { return ""; }
     }
 
-    /// Führt einen Befehl vom Handy aus. `GoTo` nennt hier schon die Nummer in der Datei. Geht es nicht, steht der Grund für den Benutzer im Fehler.
     public Task Perform(Message command, TimeSpan patience) => Do(app =>
     {
         if (app is null) throw new InvalidOperationException("PowerPoint läuft nicht.");
@@ -99,8 +132,7 @@ public sealed class PowerPoint
         return true;
     }, patience);
 
-    /// Welche Folien ausgeblendet sind, das Seitenverhältnis, der Zeitpunkt des letzten Speicherns wie in `Glance` und ob seither etwas geändert
-    /// wurde. Rund 1 ms je Folie.
+    /// Rund 1 ms je Folie
     public Task<(Slides Slides, double Aspect, string Saved, bool Changed)> Read(string file) => Do(app =>
     {
         var deck = Find(app, file);
@@ -120,10 +152,13 @@ public sealed class PowerPoint
             var shape = shapes.Item(i);
             if (shape.Type == Placeholder && shape.PlaceholderFormat.Type == Body) text += (string)shape.TextFrame.TextRange.Text;
         }
-        return text.Replace("\r\n", "\n").Replace('\r', '\n').Replace('\v', '\n').Trim();   // Absatz, Zeile
+        return Lines(text);
     }, TimeSpan.FromSeconds(3));
 
-    /// Eine Folie als JPEG, `width` Bildpunkte breit. Höchstens 0,1 s, und die laufende Show merkt nichts davon.
+    /// PowerPoint trennt Absätze und Zeilen mit eigenen Zeichen.
+    internal static string Lines(string text) => text.Replace("\r\n", "\n").Replace('\r', '\n').Replace('\v', '\n').Trim();
+
+    /// Höchstens 0,1 s, und die laufende Show merkt nichts davon
     public Task<byte[]> Picture(string file, int position, int width, double aspect) => Do(app =>
     {
         var path = Path.Combine(Path.GetTempPath(), $"folienheld-{Guid.NewGuid():N}.jpg");
@@ -149,21 +184,23 @@ public sealed class PowerPoint
         var since = Stopwatch.GetTimestamp();
         while (true)
         {
-            var done = new TaskCompletionSource<T>(TaskCreationOptions.RunContinuationsAsynchronously);
-            work.Add(() =>
+            try
             {
-                using var touched = new Touched();
-                try { done.SetResult(action(touched.Add(attach(idle)))); }
-                catch (Exception e) { done.SetException(e); }
-            });
-            try { return await done.Task; }
+                return await worker.Run(() =>
+                {
+                    using var touched = new Touched();
+                    return action(touched.Add(attach(idle)));
+                });
+            }
             catch (Exception e) when (Busy(e))
             {
-                if (Stopwatch.GetElapsedTime(since) > patience) throw new TimeoutException("PowerPoint ist gerade beschäftigt. Ist am Rechner ein Dialog offen?", e);
+                if (Stopwatch.GetElapsedTime(since) > patience) throw new TimeoutException(Dialog, e);
                 await Task.Delay(Retry);
             }
         }
     }
+
+    internal const string Dialog = "PowerPoint ist gerade beschäftigt. Ist am Rechner ein Dialog offen?";
 
     /// PowerPoint nimmt gerade nichts an, etwa weil ein Dialog offen ist: RPC_E_CALL_REJECTED, RPC_E_SERVERCALL_RETRYLATER.
     static bool Busy(Exception e) => (uint)e.HResult is 0x80010001 or 0x8001010A;

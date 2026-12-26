@@ -11,20 +11,18 @@ namespace Folienheld.Pruefung
     static partial class Checks
     {
         static readonly Lock printing = new();
+        static readonly AsyncLocal<string> part = new();   // steht vor jeder Prüfung dieses Teils
         static int failed;
 
         public static async Task<int> Run(string[] only)
         {
-#if !WINDOWS
-            if (only is ["--mac", var folder]) return ByHand(folder);
-#endif
             if (only is ["--simulator", var device])
             {
                 await Simulator(device);
                 Console.WriteLine(failed == 0 ? "Alles in Ordnung." : $"{failed} Prüfungen fehlgeschlagen.");
                 return failed;
             }
-            Func<Task>[] parts = [Seats, Marks, Damaged, Control, Pairing, Remote, Pictures, Editing, Busy, Return, Slides, Windows];
+            Func<Task>[] parts = [Seats, Marks, Damaged, Control, Pairing, Remote, Pictures, Editing, Busy, Return, Slides, Windows, Mac, RemoteMac, PicturesMac, EditingMac];
 #if WINDOWS
             if (only is ["--powerpoint"]) return PlayPowerPoint();
             parts = [.. parts, Office, Point, Account, NoRadio];
@@ -41,7 +39,7 @@ namespace Folienheld.Pruefung
 
         static void Check(string what, bool ok, string detail = "")
         {
-            lock (printing) Console.WriteLine($"{(ok ? "✓" : "✗")} {what}{(detail == "" ? "" : $" ({detail})")}");
+            lock (printing) Console.WriteLine($"{(ok ? "✓" : "✗")} {part.Value}{what}{(detail == "" ? "" : $" ({detail})")}");
             if (!ok) Interlocked.Increment(ref failed);
         }
 

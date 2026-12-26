@@ -100,6 +100,8 @@ public sealed class FakeSlide(string? notes = null, bool hidden = false, int cli
     internal readonly int Clicks = clicks;
     internal bool Away = hidden;
     internal string? Notes = notes;
+    /// Steht nur am Mac im Bild, siehe `FakeScript`.
+    internal string Title = "";
     /// Ein echtes JPEG statt eines Textes, der nur sagt, was verlangt war
     internal Func<int, int, byte[]>? Draw;
     public int SlideIndex { get; internal set; }

@@ -22,6 +22,8 @@ sealed class MainWindow : Window
 
     readonly TextBlock deck = Text(size: 16, weight: FontWeight.SemiBold), slide = Text(size: 13, color: "Quiet"), problem = Text(size: 13, color: "Warn");
     readonly ProgressBar progress = new() { Height = 4, MinHeight = 4 };
+    readonly TextBlock wish = Text(size: 13, color: "Quiet");
+    readonly Button allow;
 
     readonly TextBlock codeTitle = Text(size: 20, weight: FontWeight.SemiBold);
     readonly QrCode qr = new() { Width = 288, Height = 288 };
@@ -45,9 +47,11 @@ sealed class MainWindow : Window
         this.Tint(BackgroundProperty, "Page");
 
         pair = Look.Button("Handy koppeln", station.Computer.Pair);
+        allow = Look.Button("Erlauben …", () => station.Wish?.Allow());
+        Activated += (_, _) => Refresh();   // zurück aus den Einstellungen des Systems
         home.Children.AddRange([
             Card(new ScrollViewer { MaxHeight = 190, Content = phones }, hint, outdated, pair),   // an einem Rechner im Klassenzimmer koppeln sich viele
-            Card(deck, slide, progress, problem),
+            Card(deck, slide, progress, problem, wish, allow),
             Card(Row(Text("Laserpointer", weight: FontWeight.SemiBold), Swatches()), Sizes()),
             Wide(Look.Button("Klassen und Mitarbeit …", classes)),
             Footer(quit)]);
@@ -130,7 +134,7 @@ sealed class MainWindow : Window
             station.StartsAtLogin = start.IsChecked == true;
             start.IsChecked = station.StartsAtLogin;
         };
-        return new StackPanel { Spacing = 4, Children = { start, Row(Text("Schließt du das Fenster, läuft Folienheld neben der Uhr weiter.", 12, color: "Quiet"), Look.Button("Beenden", quit)) } };
+        return new StackPanel { Spacing = 4, Children = { start, Row(Text($"Schließt du das Fenster, läuft Folienheld {(OperatingSystem.IsMacOS() ? "in der Menüleiste" : "neben der Uhr")} weiter.", 12, color: "Quiet"), Look.Button("Beenden", quit)) } };
     }
 
     /// Zeigt den neuesten Stand. Nur auf dem Thread der Oberfläche aufrufen.
@@ -184,6 +188,8 @@ sealed class MainWindow : Window
         progress.IsVisible = state.Phase == Phase.Showing;
         (progress.Maximum, progress.Value) = (Math.Max(1, state.Count), state.Slide);
         Set(problem, station.Show.Problem);
+        Set(wish, station.Wish?.Text);
+        allow.IsVisible = wish.IsVisible;
 
         static void Set(TextBlock block, string? text) => (block.Text, block.IsVisible) = (text, text is not null);
     }

@@ -19,8 +19,10 @@ sealed class WindowsDesktop : IDesktop
     public string Name => Environment.MachineName;
     public string Folder { get; init; } = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Folienheld");
 
+    public IPowerPoint PowerPoint { get; } = new PowerPoint(Running);
+
     /// Hängt sich nur an ein laufendes PowerPoint. Ein neues Objekt zu erzeugen, startete es ungefragt.
-    public object? PowerPoint(bool idle) =>
+    internal static object? Running(bool idle) =>
         CLSIDFromProgID("PowerPoint.Application", out var id) == 0 && !(idle && Ending()) && GetActiveObject(id, 0, out var app) == 0 ? app : null;
 
     static bool Ending()
