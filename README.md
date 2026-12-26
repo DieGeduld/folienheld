@@ -5,7 +5,7 @@ Laserpointer am Beamer – und für Lehrkräfte ein Sitzplan, in dem man Mitarbe
 
 Alles lokal: Die Geräte verbinden sich direkt über WLAN (Multipeer Connectivity, verschlüsselt). Keine Server, kein Konto.
 
-Webseite: https://DieGeduld.github.io/folienheld
+Webseite: https://folienheld.at
 
 ## Aufbau
 
@@ -15,7 +15,7 @@ Webseite: https://DieGeduld.github.io/folienheld
 | `iOS/` | Fernbedienung für iPhone und iPad (iOS 17+). „Ohne Mac ausprobieren“ startet eine Demo mit Beispiel-Folien (`DemoDeck.swift`). |
 | `Shared/` | Swift-Paket `RemoteKit`: Protokoll, Kopplung, Verbindung, Sitzplan, nachgespielter Mac für die Demo – mit Tests. |
 | `Prototype/` | Testwerkzeuge: Kommandozeilen-Client, Symbol-Generator, AppleScript-Test. |
-| `docs/` | Webseite (GitHub Pages). |
+| `docs/` | Webseite (folienheld.at, liegt bei Host Europe). |
 | `AppStore.md` | Texte, Angaben und Reihenfolge für die Veröffentlichung im App Store. |
 
 Der Mac ist die einzige Quelle der Wahrheit: Er liest den Stand aus PowerPoint und schickt ihn bei jeder Änderung vollständig ans iPhone.

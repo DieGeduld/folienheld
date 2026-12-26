@@ -8,7 +8,7 @@ Texte zum Einfügen in App Store Connect. Die Längen sind gegen Apples Grenzen 
 2. In Xcode bei beiden Apps das bezahlte Team wählen. Ist `at.folienheld.app` noch an das kostenlose Team gebunden, eine neue Bundle-ID nehmen.
 3. Vor der Prüfung ausprobieren, in dieser Reihenfolge: beide neuen Apps auf deinen eigenen Geräten (auch den Laserpointer am echten iPhone und iPad, er ist neu gebaut), die Verbindung im Schul-WLAN und einmal ganz ohne gemeinsames WLAN, zuletzt die Mac-App auf einem fremden Mac.
 4. **Mac-App**: `Scripts/release-mac.sh` baut sie und lässt sie von Apple auf Schadsoftware prüfen. Die ZIP-Datei als Version `v1.0` unter GitHub Releases hochladen.
-5. **Webseite** veröffentlichen (Ordner `docs/` in den Zweig `main`) und in `docs/index.html` den Link zum Release eintragen: ganz unten bei `MACAPP` und in der Frage „Warum kommt die Mac-App nicht aus dem App Store?“. An beiden Stellen steht bis dahin „zum Start“. Support- und Datenschutz-Adresse müssen vor der Prüfung erreichbar sein.
+5. **Webseite** veröffentlichen: den Inhalt von `docs/` nach `folienheld.at` laden, vorher in `docs/datenschutz.html` bei `SERVER` die Speicherdauer eintragen. Die alte Adresse bei GitHub leitet danach dorthin weiter. In `docs/index.html` den Link zum Release eintragen: ganz unten bei `MACAPP` und in der Frage „Warum kommt die Mac-App nicht aus dem App Store?“. An beiden Stellen steht bis dahin „zum Start“. Support- und Datenschutz-Adresse müssen vor der Prüfung erreichbar sein.
 6. iPhone-App in Xcode archivieren und hochladen (*Product → Archive*), Angaben von unten eintragen, einreichen. Freigabe auf „manuell“ stellen.
 7. Nach der Zusage: App freigeben und bei `APPSTORE` in `docs/index.html` den Link zum App Store eintragen (drei Stellen: Kopf der Datei, erste Folie, Schluss).
 
@@ -64,7 +64,7 @@ PRIVAT
 
 DAS BRAUCHST DU
 • Einen Mac mit macOS 14 oder neuer und Microsoft PowerPoint
-• Die Mac-App Folienheld: diegeduld.github.io/folienheld
+• Die Mac-App Folienheld: folienheld.at
 • Eingeschaltetes WLAN an beiden Geräten
 
 Ohne Mac zeigt dir die eingebaute Demo alles mit einer Beispiel-Präsentation und einem Beispiel-Sitzplan.
@@ -87,7 +87,7 @@ No account and no second device are needed. On the first screen tap "Ohne Mac au
 "Beenden" leaves the demo.
 
 REVIEW WITH A MAC
-The Mac app is available at https://diegeduld.github.io/folienheld/ and is notarized by Apple. It is not in the Mac App Store because it controls PowerPoint with AppleScript and keystrokes. The four-digit pairing code is shown when you click the Folienheld icon in the menu bar.
+The Mac app is available at https://folienheld.at/ and is notarized by Apple. It is not in the Mac App Store because it controls PowerPoint with AppleScript and keystrokes. The four-digit pairing code is shown when you click the Folienheld icon in the menu bar.
 The iPhone and the Mac connect directly (Multipeer Connectivity). This is why the app asks for access to the local network.
 
 PRIVACY
@@ -101,13 +101,13 @@ No data leaves the user's own devices. Class lists and participation are stored 
 | Sprache | Deutsch |
 | Kategorie | Bildung, zweite Kategorie Produktivität |
 | Preis | kostenlos |
-| Support-URL | https://diegeduld.github.io/folienheld/#fragen |
-| Marketing-URL | https://diegeduld.github.io/folienheld/ |
-| Datenschutz-URL | https://diegeduld.github.io/folienheld/datenschutz.html |
+| Support-URL | https://folienheld.at/#fragen |
+| Marketing-URL | https://folienheld.at/ |
+| Datenschutz-URL | https://folienheld.at/datenschutz.html |
 | Copyright | 2026 Timo Fabian Wolf |
 | App-Datenschutz | „Daten werden nicht erfasst“. Alles bleibt auf den eigenen Geräten. |
 | Altersfreigabe | Fragebogen ausfüllen, alle Fragen treffen nicht zu. |
-| Verschlüsselung | Nur die in iOS eingebaute. Dafür verlangt Apple keine Unterlagen. |
+| Verschlüsselung | Nur die in iOS eingebaute. Dafür verlangt Apple keine Unterlagen. In `iOS/Info.plist` steht es schon, die Frage beim Hochladen entfällt. |
 | Händlerstatus (EU) | Musst du selbst einschätzen. Apple schreibt, wer ohne kommerzielle Absicht entwickelt, gelte unter Umständen nicht als Händler. Bei Händlern stehen Adresse, Telefon und E-Mail öffentlich im App Store. |
 
 ## Bilder
