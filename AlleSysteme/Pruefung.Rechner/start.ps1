@@ -5,7 +5,16 @@ if (-not $env:GITHUB_ACTIONS) { throw 'Nur für GitHub gedacht.' }
 $art = if ($env:PROCESSOR_ARCHITECTURE -eq 'ARM64') { 'win-arm64' } else { 'win-x64' }
 dotnet publish "$PSScriptRoot/../Rechner.Windows" -c Release -v q -r $art --self-contained -o app
 if ($LASTEXITCODE) { exit 1 }
-Add-Type -AssemblyName System.Drawing, System.Windows.Forms
+Add-Type -AssemblyName System.Drawing, System.Windows.Forms, UIAutomationClient, UIAutomationTypes
+Add-Type -Namespace Win -Name U -MemberDefinition @'
+[DllImport("user32", CharSet = CharSet.Unicode)] public static extern IntPtr FindWindow(string windowClass, string title);
+[DllImport("user32")] public static extern bool IsWindowVisible(IntPtr window);
+[DllImport("user32")] public static extern bool PostMessage(IntPtr window, uint message, IntPtr w, IntPtr l);
+[DllImport("user32")] public static extern int GetWindowLong(IntPtr window, int index);
+[DllImport("user32")] public static extern IntPtr GetWindow(IntPtr window, uint which);
+[DllImport("user32")] public static extern bool GetWindowRect(IntPtr window, out Rect rect);
+public struct Rect { public int Left, Top, Right, Bottom; }
+'@
 $bilder = (New-Item -ItemType Directory -Force bilder).FullName
 $fehler = 0
 function Pruefe($was, $gut, $mehr = '') { "$(if ($gut) { '✓' } else { '✗'; $script:fehler++ }) $was$(if ("$mehr") { " ($mehr)" })" }
@@ -13,22 +22,44 @@ function Bild($name) {
     $f = [Windows.Forms.Screen]::PrimaryScreen.Bounds; $b = New-Object Drawing.Bitmap $f.Width, $f.Height; $g = [Drawing.Graphics]::FromImage($b)
     $g.CopyFromScreen(0, 0, 0, 0, $b.Size); $b.Save("$bilder/$name.png"); $g.Dispose(); $b.Dispose()
 }
-function Fenster { $app.Refresh(); $app.MainWindowTitle }
+# Nach dem Titel gesucht: Ein Fenster ohne Knopf in der Taskleiste zählt für `Process.MainWindowTitle` nicht.
+function Fenster($titel = 'Folienheld') { $f = [Win.U]::FindWindow([NullString]::Value, $titel); if ($f -ne 0 -and [Win.U]::IsWindowVisible($f)) { $f } }
+function Schliesse($titel = 'Folienheld') { [void][Win.U]::PostMessage((Fenster $titel), 0x10, 0, 0) }   # wie ein Klick auf das X
+function Klick($titel, $name) {
+    $gesucht = New-Object Windows.Automation.PropertyCondition ([Windows.Automation.AutomationElement]::NameProperty), $name
+    $knopf = [Windows.Automation.AutomationElement]::FromHandle((Fenster $titel)).FindFirst('Descendants', $gesucht)
+    $knopf.GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern).Invoke()
+}
+# Ohne WS_EX_APPWINDOW und mit einem Besitzer bekommt ein Fenster keinen Knopf in der Taskleiste.
+function Taskleiste($titel) { $f = Fenster $titel; ([Win.U]::GetWindowLong($f, -20) -band 0x40000) -or [Win.U]::GetWindow($f, 4) -eq 0 }
+function Verkleinern($titel) { [bool]([Win.U]::GetWindowLong((Fenster $titel), -16) -band 0x20000) }
+$hinweis = 'Folienheld läuft weiter'; $klassen = 'Klassen und Mitarbeit – Folienheld'
 function Warte($bis, $s = 15) { $t = [Diagnostics.Stopwatch]::StartNew(); while (-not (& $bis) -and $t.Elapsed.TotalSeconds -lt $s) { Start-Sleep -Milliseconds 50 }; [math]::Round($t.Elapsed.TotalSeconds, 1) }
 
 $app = Start-Process app/Folienheld.exe -PassThru
-$s = Warte { (Fenster) -eq 'Folienheld' }
-Pruefe 'App startet und zeigt ihr Fenster' ((Fenster) -eq 'Folienheld') "$s s"
+$s = Warte { Fenster }
+Pruefe 'App startet und zeigt ihr Fenster' (Fenster) "$s s"
+Pruefe 'Kein Knopf in der Taskleiste, kein Verkleinern' (-not (Taskleiste 'Folienheld') -and -not (Verkleinern 'Folienheld'))
 Start-Sleep 2; Bild 'App 1 Start'
 $zweite = Start-Process app/Folienheld.exe -PassThru
 Pruefe 'Ein zweiter Start endet von selbst' $zweite.WaitForExit(10000)
-[void]$app.CloseMainWindow(); [void](Warte { -not (Fenster) } 5)
-Pruefe 'Schließen versteckt nur das Fenster' (-not (Fenster) -and -not $app.HasExited)
+Schliesse; [void](Warte { -not (Fenster) -and (Fenster $hinweis) } 5)
+Pruefe 'Erstes Schließen: Fenster weg, Hinweis da, App läuft' (-not (Fenster) -and (Fenster $hinweis) -and -not $app.HasExited)
+$ort = New-Object Win.U+Rect; [void][Win.U]::GetWindowRect((Fenster $hinweis), [ref]$ort); $frei = [Windows.Forms.Screen]::PrimaryScreen.WorkingArea
+$rechts = $frei.Right - $ort.Right; $unten = $frei.Bottom - $ort.Bottom
+Pruefe 'Der Hinweis steht unten rechts über der Uhr' ($rechts -ge 0 -and $rechts -lt 40 -and $unten -ge 0 -and $unten -lt 40) "$rechts und $unten Punkte vom Rand"
+Start-Sleep 1; Bild 'App 2 Hinweis'
+Schliesse $hinweis; [void](Warte { -not (Fenster $hinweis) } 5)
 Start-Sleep 3; $app.Refresh(); $vorher = $app.TotalProcessorTime.TotalSeconds; Start-Sleep 10; $app.Refresh()
 Pruefe 'Im Hintergrund fast keine Rechenzeit' (($app.TotalProcessorTime.TotalSeconds - $vorher) -lt 0.5) ('{0:0.00} s in 10 s, {1:0} MB' -f ($app.TotalProcessorTime.TotalSeconds - $vorher), ($app.PrivateMemorySize64 / 1MB))
 Start-Process app/Folienheld.exe; [void](Warte { Fenster } 10)
-Pruefe 'Noch einmal gestartet: Fenster wieder da' ((Fenster) -eq 'Folienheld')
-Start-Sleep 1; Bild 'App 2 wieder da'
+Pruefe 'Noch einmal gestartet: Fenster wieder da' (Fenster)
+Klick 'Folienheld' 'Abbrechen'; Start-Sleep 1; Klick 'Folienheld' 'Klassen und Mitarbeit …'; [void](Warte { Fenster $klassen } 10)
+Pruefe 'Auch die Klassen: kein Knopf in der Taskleiste, kein Verkleinern' ((Fenster $klassen) -and -not (Taskleiste $klassen) -and -not (Verkleinern $klassen))
+Start-Sleep 1; Bild 'App 3 Klassen'
+Schliesse $klassen; [void](Warte { -not (Fenster $klassen) } 5); Bild 'App 4 wieder da'
+Schliesse; [void](Warte { -not (Fenster) } 5); Start-Sleep 1
+Pruefe 'Zweites Schließen: kein Hinweis' (-not (Fenster) -and -not (Fenster $hinweis))
 $ordner = "$env:LOCALAPPDATA/Folienheld"
 $text = Get-Content "$ordner/protokoll.txt" -Raw
 Pruefe 'Kein Absturz im Protokoll' ($text -notmatch 'Abgestürzt|Fehler (in der App|im Fenster)')
@@ -41,7 +72,9 @@ $app = Start-Process app/Folienheld.exe --leise -PassThru   # so startet Windows
 Start-Sleep 4
 Pruefe 'Beim Anmelden gestartet: läuft, aber ohne Fenster' (-not $app.HasExited -and -not (Fenster))
 Start-Process app/Folienheld.exe; [void](Warte { Fenster } 10)
-Pruefe 'Von Hand gestartet: Fenster da' ((Fenster) -eq 'Folienheld')
+Pruefe 'Von Hand gestartet: Fenster da' (Fenster)
+Schliesse; [void](Warte { -not (Fenster) } 5); Start-Sleep 1
+Pruefe 'Auch nach einem Neustart kein Hinweis mehr' (-not (Fenster) -and -not (Fenster $hinweis))
 Pruefe 'Auch dabei kein Fehler im Protokoll' ((Get-Content "$ordner/protokoll.txt" -Raw) -notmatch 'Abgestürzt|Fehler (in der App|im Fenster)')
 $app.Kill()
 exit $fehler

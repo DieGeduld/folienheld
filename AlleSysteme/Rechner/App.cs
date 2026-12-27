@@ -84,6 +84,7 @@ public sealed class App(Station station, bool quiet = false) : Application
         if (classes is null)
         {
             classes = new(station.Book, icon);
+            if (station.InTray) classes.ShowInTaskbar = classes.CanMinimize = false;
             classes.Closed += (_, _) => classes = null;
         }
         classes.Show();

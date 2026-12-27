@@ -94,8 +94,13 @@ der neueste Punkt.
 
 ## Die App am Rechner
 
-Ein Symbol neben der Uhr, am Mac in der Menüleiste, dazu zwei Fenster. Beim ersten Start steht gleich der QR-Code da. Schließt man das Fenster, läuft die App weiter; ein
-zweiter Start holt es wieder hervor. Adminrechte braucht sie nicht, auch keine Freigabe in der Firewall, denn sie nimmt keine Verbindungen an.
+Ein Symbol neben der Uhr, am Mac in der Menüleiste, dazu zwei Fenster. Beim ersten Start steht gleich der QR-Code da. Schließt man das
+Fenster, läuft die App weiter; ein zweiter Start holt es wieder hervor. Adminrechte braucht sie nicht, auch keine Freigabe in der Firewall,
+denn sie nimmt keine Verbindungen an.
+
+Unter Windows steht sie nur dort, kein Fenster hat einen Knopf in der Taskleiste. Verkleinern gibt es deshalb nicht, davon bliebe nur ein Rest
+unten links am Bildschirm. Neue Symbole versteckt Windows hinter dem kleinen Pfeil, und nur der Benutzer kann das ändern. Beim allerersten
+Schließen sagt deshalb ein kleines Fenster über der Uhr, wo die App zu finden ist (`TrayHint`), außer es läuft gerade eine Show.
 
 - **Ordner:** unter Windows `%LOCALAPPDATA%\Folienheld` mit `klassen.json` (derselbe Aufbau wie bei der jetzigen Mac-App), `einstellungen.json`,
   `kopplungen` (von Windows für das Benutzerkonto verschlüsselt) und `protokoll.txt` seit dem letzten Start.
@@ -148,11 +153,12 @@ absichtlich eingebaute Fehler schlugen die Prüfungen an. Auf einem echten iPhon
 Bluetooth mit einem Windows-PC und einem Mac, auch der Laserpointer sitzt richtig. Offen sind dort Vibration, Drehen und Akku. Die
 Schriftgröße aus den Einstellungen übernimmt sie nicht, und wie gut VoiceOver damit klappt, ist ungeprüft; beides kann die jetzige App besser.
 
-**Die App für Windows** läuft bei GitHub auf Windows Server mit Intel/AMD und Windows 11 mit ARM: startet, zeigt ihr Fenster, versteckt es beim
-Schließen, braucht im Hintergrund keine messbare Rechenzeit. PowerPoint spielt dort ein zweites Programm, das sich wie das echte bei Windows
-anmeldet und die Eigenheiten nachmacht, die am echten gemessen sind. Geprüft sind auch Laserpunkt (Ort, Farbe, Klicks gehen durch, nach 1 s weg;
-nur auf dem Server, sonst liegt dort ein Fenster von Windows davor), verschlüsselte Kopplungen und der Start beim Anmelden. Auf 15 absichtlich
-eingebaute Fehler schlugen die Prüfungen an.
+**Die App für Windows** läuft bei GitHub auf Windows Server mit Intel/AMD und Windows 11 mit ARM: startet, zeigt ihr Fenster, versteckt es
+beim Schließen, beim ersten Mal mit dem Hinweis über der Uhr, hat keinen Knopf in der Taskleiste, braucht im Hintergrund keine messbare
+Rechenzeit. PowerPoint spielt dort ein zweites Programm, das sich wie das echte bei Windows anmeldet und die Eigenheiten nachmacht, die am
+echten gemessen sind. Geprüft sind auch Laserpunkt (Ort, Farbe, Klicks gehen durch, nach 1 s weg; nur auf dem Server, sonst liegt dort ein
+Fenster von Windows davor), verschlüsselte Kopplungen und der Start beim Anmelden. Auf 15 absichtlich eingebaute Fehler schlugen die Prüfungen
+an.
 
 **Die App für den Mac** ist dort als fertige, signierte App gelaufen, mit einem nachgebildeten Handy im WLAN und einem Skript, das PowerPoint nur
 spielt: koppeln, Notizen, Bilder aus dem PDF, blättern, Laserpunkt (auch nach 1 s ohne Nachricht weg), schließen und wieder öffnen, Neustart ohne

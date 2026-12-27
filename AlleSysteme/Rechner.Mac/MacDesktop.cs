@@ -67,6 +67,8 @@ sealed class MacDesktop : IDesktop
         set { if (value) SMAppService.MainApp.Register(out _); else SMAppService.MainApp.Unregister(out _); }
     }
 
+    public bool InTray => false;
+
     public (string Text, Action Allow)? Wish => Office.MayType ? null :
         ("Mit den Bedienungshilfen springt PowerPoint direkt zu einer Folie, statt sichtbar durch alle dazwischen zu blättern.", Office.AskToType);
 

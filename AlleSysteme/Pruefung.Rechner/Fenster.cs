@@ -66,7 +66,7 @@ static partial class Checks
         Application.Current!.RequestedThemeVariant = ThemeVariant.Dark;
         Picture(main, "5 Show dunkel");
         main.Close();
-        Check("Fenster: Schließen versteckt es nur", !main.IsVisible && !quit && room.Station.Computer.Peer is not null);
+        Check("Fenster: Schließen versteckt es nur, während der Show ohne Hinweis", !main.IsVisible && !quit && room.Station.Computer.Peer is not null && main.TrayHint is null);
         main.Show();
         Click(main, Named<Button>(main, "Beenden"));
         Check("Fenster: Beenden", quit);
@@ -102,6 +102,7 @@ static partial class Checks
         main.Quitting = true;
         classes.Close();
         main.Close();
+        UseTray(Picture);
 
         async Task<bool> Shown(Func<bool> done)
         {
@@ -120,6 +121,54 @@ static partial class Checks
             using var frame = w.CaptureRenderedFrame();
             frame!.Save(Path.Combine(pictures, $"{name}.png"), new Avalonia.Media.Imaging.PngBitmapEncoderOptions());
         }
+    }
+
+    /// Am PC steht die App nur neben der Uhr. Beim ersten Schließen sagt sie, wo.
+    static void UseTray(Action<Window, string> picture)
+    {
+        var icon = new WindowIcon(typeof(App).Assembly.GetManifestResourceStream("Folienheld.ico")!);
+        MainWindow Start(Desk on)
+        {
+            var window = new MainWindow(new Station(on, port: 47706), icon, () => { }, () => { });
+            window.Show();
+            return window;
+        }
+        Application.Current!.RequestedThemeVariant = ThemeVariant.Light;
+        var desk = new Desk();
+        var settings = Path.Combine(desk.Folder, "einstellungen.json");
+        File.WriteAllText(settings, """{"laserColor":"Blau","laserSize":1.5}""");   // von einer älteren Fassung
+        var main = Start(desk);
+        Check("Tray: kein Knopf in der Taskleiste, kein Verkleinern", main is { ShowInTaskbar: false, CanMinimize: false });
+        main.Close();
+        var hint = main.TrayHint;
+        Check("Tray: beim ersten Schließen kommt der Hinweis", !main.IsVisible && hint is { IsVisible: true, ShowInTaskbar: false } && Says(hint, "unten rechts neben der Uhr"));
+        picture(hint!, "9 Hinweis");
+        Application.Current.RequestedThemeVariant = ThemeVariant.Dark;
+        picture(hint!, "9 Hinweis dunkel");
+        Application.Current.RequestedThemeVariant = ThemeVariant.Light;
+        var saved = File.ReadAllText(settings);
+        Check("Tray: gemerkt, die alten Einstellungen bleiben", saved.Contains("true") && saved.Contains("Blau") && saved.Contains("1.5"), saved);
+        Click(hint!, Named<Button>(hint!, "Verstanden"));
+        Check("Tray: „Verstanden“ schließt ihn", !hint!.IsVisible && main.TrayHint is null);
+        main.Show();
+        main.Close();
+        var again = main.TrayHint;
+        main = Start(desk);   // neu gestartet
+        main.Close();
+        Check("Tray: danach nie wieder, auch nicht nach einem Neustart", !main.IsVisible && again is null && main.TrayHint is null);
+
+        main = Start(new());
+        main.Close();
+        hint = main.TrayHint!;
+        main.Show();
+        Check("Tray: Fenster wieder offen, Hinweis weg", main.IsVisible && !hint.IsVisible && main.TrayHint is null);
+        main = Start(new());
+        main.Quitting = true;
+        main.Close();
+        Check("Tray: Beenden ohne Hinweis", main.TrayHint is null);
+        main = Start(new() { Mac = true });
+        main.Close();
+        Check("Tray: am Mac bleibt alles, wie es war", main is { ShowInTaskbar: true, CanMinimize: true, IsVisible: false, TrayHint: null });
     }
 
     static bool Says(Window w, string text) => w.GetVisualDescendants().OfType<TextBlock>().Any(t => t.IsEffectivelyVisible && t.Text?.Contains(text) == true);

@@ -34,6 +34,8 @@ sealed class MainWindow : Window
 
     /// Damit die App nach dem Schließen des Fensters weiterläuft
     public bool Quitting { get; set; }
+    /// Solange er zu sehen ist
+    public TrayHint? TrayHint { get; private set; }
 
     public MainWindow(Station station, WindowIcon icon, Action classes, Action quit)
     {
@@ -43,6 +45,7 @@ sealed class MainWindow : Window
         Width = 380;
         SizeToContent = SizeToContent.Height;
         CanResize = CanMaximize = false;
+        if (station.InTray) ShowInTaskbar = CanMinimize = false;   // Verkleinert läge es ohne Knopf in der Taskleiste als Rest unten links.
         WindowStartupLocation = WindowStartupLocation.CenterScreen;
         this.Tint(BackgroundProperty, "Page");
 
@@ -71,8 +74,10 @@ sealed class MainWindow : Window
             if (Quitting || e.CloseReason is WindowCloseReason.OSShutdown or WindowCloseReason.ApplicationShutdown) return;
             e.Cancel = true;
             station.Computer.StopPairing();
+            Explain();
             Hide();
         };
+        Opened += (_, _) => TrayHint?.Close();
         Refresh();
     }
 
@@ -86,6 +91,16 @@ sealed class MainWindow : Window
     public void Welcome()
     {
         if (station.Computer.Known.Count == 0 && station.Computer.Step is PairingStep.None) station.Computer.Pair();
+    }
+
+    /// Nach dem ersten Schließen am PC. Sonst sähe es aus, als wäre die App beendet. Nicht während der Show, sonst stünde es am Beamer.
+    void Explain()
+    {
+        if (!station.InTray || station.Settings.KnowsTray || station.Show.State.Phase == Phase.Showing) return;
+        station.Settings = station.Settings with { KnowsTray = true };
+        TrayHint = new(Icon!);
+        TrayHint.Closed += (_, _) => TrayHint = null;
+        TrayHint.Show();   // vor `Hide`, sonst käme es hinter dem Programm, das gerade offen ist
     }
 
     void Answer(bool same)
@@ -134,7 +149,7 @@ sealed class MainWindow : Window
             station.StartsAtLogin = start.IsChecked == true;
             start.IsChecked = station.StartsAtLogin;
         };
-        return new StackPanel { Spacing = 4, Children = { start, Row(Text($"Schließt du das Fenster, läuft Folienheld {(OperatingSystem.IsMacOS() ? "in der Menüleiste" : "neben der Uhr")} weiter.", 12, color: "Quiet"), Look.Button("Beenden", quit)) } };
+        return new StackPanel { Spacing = 4, Children = { start, Row(Text($"Schließt du das Fenster, läuft Folienheld {(station.InTray ? "neben der Uhr" : "in der Menüleiste")} weiter.", 12, color: "Quiet"), Look.Button("Beenden", quit)) } };
     }
 
     /// Zeigt den neuesten Stand. Nur auf dem Thread der Oberfläche aufrufen.

@@ -23,6 +23,7 @@ static partial class Checks
         public byte[] Protect(byte[] data) => [.. data.Select(b => (byte)(b ^ 0x55))];
         public byte[] Unprotect(byte[] data) => Protect(data);
         public bool StartsAtLogin { get; set; }
+        public bool InTray => !Mac;
         public Func<CancellationToken, IAsyncEnumerable<Nearby>>? Bluetooth { get; init; }
     }
 

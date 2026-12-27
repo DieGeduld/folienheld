@@ -21,14 +21,16 @@ public interface IDesktop
     byte[] Unprotect(byte[] data);
     /// Lässt es sich nicht ändern, etwa auf einem verwalteten Schul-PC, bleibt es, wie es war.
     bool StartsAtLogin { get; set; }
+    /// Steht die App nur neben der Uhr, ohne Knopf in der Taskleiste? Am Mac steht sie in der Menüleiste.
+    bool InTray => true;
     /// Was mit einer Erlaubnis des Benutzers besser ginge, und der Weg dorthin. null: nichts, oder er hat es schon erlaubt.
     (string Text, Action Allow)? Wish => null;
     /// Siehe `Computer.Bluetooth`. null: Hier gibt es keins.
     Func<CancellationToken, IAsyncEnumerable<Nearby>>? Bluetooth { get; }
 }
 
-/// `LaserColor` ist ein Name aus `Colors`, `LaserSize` ein Vielfaches der üblichen Größe.
-public sealed record Settings(string LaserColor = "Rot", double LaserSize = 1)
+/// `LaserColor` ist ein Name aus `Colors`, `LaserSize` ein Vielfaches der üblichen Größe. `KnowsTray`: Der Hinweis nach dem ersten Schließen kam schon.
+public sealed record Settings(string LaserColor = "Rot", double LaserSize = 1, bool KnowsTray = false)
 {
     public static readonly (string Name, string Code)[] Colors = [("Rot", "#FF0000"), ("Grün", "#00D84A"), ("Blau", "#1E6BFF"), ("Gelb", "#FFD60A"), ("Magenta", "#FF2DAA")];
 
@@ -88,6 +90,7 @@ public sealed class Station
     }
 
     public bool StartsAtLogin { get => desktop.StartsAtLogin; set => desktop.StartsAtLogin = value; }
+    public bool InTray => desktop.InTray;
     public (string Text, Action Allow)? Wish => desktop.Wish;
 
     public void Start() => work = Task.WhenAll(Computer.Run(running.Token), Show.Run(running.Token));
