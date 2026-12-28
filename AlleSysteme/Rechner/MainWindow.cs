@@ -42,6 +42,7 @@ sealed class MainWindow : Window
     /// Damit die App nach dem Schließen des Fensters weiterläuft
     public bool Quitting { get; set; }
     long left;
+    bool showed;
     /// Solange er zu sehen ist
     public TrayHint? TrayHint { get; private set; }
 
@@ -89,7 +90,7 @@ sealed class MainWindow : Window
         };
         Opened += (_, _) => TrayHint?.Close();
         SizeChanged += (_, _) => station.Place(this);
-        Deactivated += (_, _) => Dispatcher.UIThread.Post(Leave);   // Nicht sofort: Auch `Hide` löst es aus, und zwar mittendrin.
+        Deactivated += (_, _) => Dispatcher.UIThread.Post(() => { if (!IsActive) Leave(); });   // Nicht sofort: Auch `Hide` löst es aus, und zwar mittendrin.
         KeyDown += (_, e) => { if (e.Key == Key.Escape) Close(); };
         Refresh();
     }
@@ -101,6 +102,8 @@ sealed class MainWindow : Window
         station.Place(this);
         Show();
         Activate();
+        // Nach einem Update klappt es auf, während man vielleicht längst woanders arbeitet. Windows holt es dann nicht nach vorn, und kein Klick daneben schließt es.
+        DispatcherTimer.RunOnce(() => { if (!IsActive) Leave(); }, TimeSpan.FromSeconds(10));
     }
 
     /// Ein Klick aufs Symbol. War es gerade offen, hat es derselbe Klick schon zugeklappt, denn er ging daneben: Dann bleibt es zu.
@@ -241,7 +244,9 @@ sealed class MainWindow : Window
             Phase.Editing => $"{state.Count} Folien, die Show läuft noch nicht",
             _ => null
         });
-        progress.IsVisible = state.Phase == Phase.Showing;
+        progress.IsVisible = Showing;
+        if (Showing && !showed) Leave();   // Sonst stünde es am Beamer über der ersten Folie. Aufklappen geht danach trotzdem.
+        showed = Showing;
         (progress.Maximum, progress.Value) = (Math.Max(1, state.Count), state.Slide);
         Set(problem, station.Show.Problem);
         Set(wish, station.Wish?.Text);

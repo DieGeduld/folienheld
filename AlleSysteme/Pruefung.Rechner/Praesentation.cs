@@ -117,7 +117,8 @@ static partial class Checks
         Equal("Notizen ohne Notizseite", await ppt.Notes(one.FullName, 4), "");
         Equal("Notizen mit Absätzen", await ppt.Notes(one.FullName, 1), "Eins:\nBegrüßen\nund Heft");
         Equal("Folienbild", Encoding.UTF8.GetString(await ppt.Picture(one.FullName, 5, 640, 16.0 / 9)), "JPG 5 640x360");
-        Check("keine Bilder übrig", Directory.GetFiles(Path.GetTempPath(), "folienheld-*.jpg").Length == 0);
+        var pictures = Directory.GetFiles(Path.GetTempPath(), "folienheld-*.jpg");   // Andere Teile der Prüfung malen vielleicht gerade auch.
+        Check("keine Bilder übrig", await Until(() => !pictures.Any(File.Exists)));
         office.Shows.Clear();
         office.Decks.Clear();
         office.Active = null;

@@ -112,10 +112,11 @@ Windows über der Uhr, am Mac unter dem Symbol. Nur der Sitzplan hat ein eigenes
 QR-Code da, ein zweiter Start klappt sie auch auf. Adminrechte braucht sie nicht, auch keine Freigabe in der Firewall, denn sie nimmt keine
 Verbindungen an.
 
-Zu geht es mit einem Klick daneben, noch einem aufs Symbol oder mit Esc, die App läuft weiter. Beim Koppeln bleibt es offen, bis man abbricht: Sonst
-wäre der QR-Code weg, sobald sich ein Dialog des Systems davorschiebt. Am Mac zeichnet `MacDesktop` das Symbol selbst, denn das von Avalonia meldet
-dort keine Klicks und verrät nicht, wo es steht. Ist dort kein Fenster mehr offen, gibt `Program` die Tastatur ans vorige Programm zurück, sonst
-reagierte PowerPoint erst nach einem Klick wieder auf Tasten.
+Zu geht es mit einem Klick daneben, noch einem aufs Symbol oder mit Esc, die App läuft weiter. Beginnt eine Show, klappt es von selbst zu,
+sonst stünde es am Beamer über der ersten Folie. Ebenso nach 10 Sekunden, wenn es gar nicht nach vorn kam, etwa nach einem Update. Beim
+Koppeln bleibt es offen, bis man abbricht: Sonst wäre der QR-Code weg, sobald sich ein Dialog des Systems davorschiebt. Am Mac zeichnet
+`MacDesktop` das Symbol selbst, denn das von Avalonia meldet dort keine Klicks und verrät nicht, wo es steht. Ist dort kein Fenster mehr
+offen, gibt `Program` die Tastatur ans vorige Programm zurück, sonst reagierte PowerPoint erst nach einem Klick wieder auf Tasten.
 
 Ist kein Handy verbunden, sucht der Rechner dauernd, und das Fenster sagt, was zu tun ist: Folienheld am Handy öffnen, oder dort wechseln, wenn
 es gerade an einem anderen Rechner ist (`Elsewhere`). Einen Knopf zum Verbinden gibt es absichtlich nicht: Ist die App am Handy zu, bewirkte er

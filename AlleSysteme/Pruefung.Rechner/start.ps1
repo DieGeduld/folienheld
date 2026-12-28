@@ -36,6 +36,7 @@ function Taskleiste($titel) { $f = Fenster $titel; ([Win.U]::GetWindowLong($f, -
 function Verkleinern($titel) { [bool]([Win.U]::GetWindowLong((Fenster $titel), -16) -band 0x20000) }
 # Steht es gleich über der Uhr, also unten rechts?
 function Ecke($titel) {
+    if (-not (Fenster $titel)) { return $false }
     $o = New-Object Win.U+Rect; [void][Win.U]::GetWindowRect((Fenster $titel), [ref]$o); $frei = [Windows.Forms.Screen]::PrimaryScreen.WorkingArea
     $rechts = $frei.Right - $o.Right; $unten = $frei.Bottom - $o.Bottom; $script:abstand = "$rechts und $unten Punkte vom Rand"
     $rechts -ge 0 -and $rechts -lt 40 -and $unten -ge 0 -and $unten -lt 40 -and $o.Top -ge $frei.Top
@@ -58,10 +59,13 @@ Daneben
 Pruefe 'Beim Koppeln bleibt es offen, auch wenn man daneben klickt' (Fenster)
 $zweite = Start-Process app/Folienheld.exe -PassThru
 Pruefe 'Ein zweiter Start endet von selbst' $zweite.WaitForExit(10000)
-Start-Sleep 1; Klick 'Folienheld' 'Abbrechen'; Start-Sleep 1; Bild 'App 1 Übersicht'
+Start-Sleep 1; Klick 'Folienheld' 'Abbrechen'; Start-Sleep 1
 Pruefe 'Auch die kleinere Übersicht steht über der Uhr' (Ecke 'Folienheld') $abstand
-Daneben; [void](Warte { -not (Fenster) -and (Fenster $hinweis) } 5)
-Pruefe 'Ein Klick daneben klappt es zu, beim ersten Mal kommt der Hinweis, die App läuft' (-not (Fenster) -and (Fenster $hinweis) -and -not $app.HasExited)
+Bild 'App 1 Übersicht'
+# Auf der Maschine mit ARM liegt die Ersteinrichtung von Windows über allem. Dort kommt die App nie nach vorn, und kein Klick geht daneben.
+Daneben; $s = Warte { -not (Fenster) -and (Fenster $hinweis) } 15
+$wie = if ($art -eq 'win-arm64') { 'Kommt es nicht nach vorn, klappt es von selbst zu' } else { 'Ein Klick daneben klappt es zu' }
+Pruefe "$wie, beim ersten Mal kommt der Hinweis, die App läuft" (-not (Fenster) -and (Fenster $hinweis) -and -not $app.HasExited) "$s s"
 Pruefe 'Der Hinweis steht unten rechts über der Uhr' (Ecke $hinweis) $abstand
 Start-Sleep 1; Bild 'App 2 Hinweis'
 Schliesse $hinweis; [void](Warte { -not (Fenster $hinweis) } 5)
@@ -71,7 +75,7 @@ Start-Process app/Folienheld.exe; [void](Warte { Fenster } 10)
 Pruefe 'Noch einmal gestartet: wieder da' (Fenster)
 Klick 'Folienheld' 'Abbrechen'; Start-Sleep 1; Klick 'Folienheld' 'Klassen und Mitarbeit …'; [void](Warte { Fenster $klassen } 10)
 Pruefe 'Auch die Klassen: kein Knopf in der Taskleiste, kein Verkleinern' ((Fenster $klassen) -and -not (Taskleiste $klassen) -and -not (Verkleinern $klassen))
-Start-Sleep 1; Bild 'App 3 Klassen'
+Start-Sleep 1; Bild 'App 3 Klassen'; [void](Warte { -not (Fenster) } 15)
 Pruefe 'Der Sitzplan ist offen, der Rest zugeklappt, kein zweiter Hinweis' (-not (Fenster) -and -not (Fenster $hinweis))
 Schliesse $klassen; [void](Warte { -not (Fenster $klassen) } 5)
 $ordner = "$env:LOCALAPPDATA/Folienheld"
@@ -104,19 +108,24 @@ function Veroeffentliche($nummer) {
     [IO.Compression.ZipFile]::CreateFromDirectory("$PWD/neu", "$ziel/Folienheld-Windows.zip")
     "$nummer`n$((Get-FileHash "$ziel/Folienheld-Windows.zip").Hash)" | Set-Content web/latest/download/version.txt
 }
+# Steht das da? Ist es zugeklappt, klappt es wie bei einem Benutzer erst wieder auf, und ohne Handy steht dann immer zuerst der QR-Code da.
+function Zeigt($text) {
+    if (-not (Fenster)) { Start-Process $exe; [void](Warte { Fenster } 10) }
+    if (Sagt 'Abbrechen') { Klick 'Folienheld' 'Abbrechen'; [void](Warte { -not (Sagt 'Abbrechen') }) }
+    Sagt $text
+}
 function Suche($nummer) {
-    [void](Warte { Sagt 'Abbrechen' }); Klick 'Folienheld' 'Abbrechen'; [void](Warte { Sagt 'Nach Updates suchen' })   # Ohne Handy steht beim Öffnen immer der QR-Code da.
-    Klick 'Folienheld' 'Nach Updates suchen'; [void](Warte { Sagt "Version $nummer ist da." })
-    Pruefe "Update auf $nummer gefunden" (Sagt "Version $nummer ist da.")
+    [void](Warte { Zeigt 'Nach Updates suchen' }); Klick 'Folienheld' 'Nach Updates suchen'; [void](Warte { Zeigt "Version $nummer ist da." })
+    Pruefe "Update auf $nummer gefunden" (Zeigt "Version $nummer ist da.")
 }
 function Neue { -not (Get-ChildItem neu/Folienheld -Recurse -File | Where-Object { (Get-FileHash $_).Hash -ne (Get-FileHash "$hier/$([IO.Path]::GetRelativePath("$PWD/neu/Folienheld", $_))").Hash }) }
 $web = Start-Process python -ArgumentList '-m http.server 47890 --bind 127.0.0.1 --directory web' -PassThru -WindowStyle Hidden
 $env:FOLIENHELD_UPDATES = 'http://127.0.0.1:47890/'
 Veroeffentliche '99.0.0'
-$app = Start-Process $exe -PassThru
+$app = Start-Process $exe -PassThru; [void](Warte { Fenster })
 Suche '99.0.0'; Bild 'App 5 Update'
 $vorher = (Get-FileHash "$ordner/einstellungen.json").Hash
-Klick 'Folienheld' 'Jetzt aktualisieren'
+[void](Zeigt 'Jetzt aktualisieren'); Klick 'Folienheld' 'Jetzt aktualisieren'
 $s = Warte { $app.HasExited } 60
 try { Start-Process $exe } catch { }   # ein ungeduldiger Doppelklick mitten im Tausch
 Pruefe 'Die alte Version beendet sich, wenn die neue läuft' $app.HasExited "$s s"
@@ -133,19 +142,19 @@ $stand = Stand; Move-Item neu/Folienheld/QRCoder.dll heil.dll; 'kaputt' | Set-Co
 Veroeffentliche '100.0.0'
 Suche '100.0.0'
 Klick 'Folienheld' 'Jetzt aktualisieren'
-$s = Warte { Sagt 'Die neue Version startet auf diesem Rechner nicht. Es bleibt bei 99.0.0.' } 90; Bild 'App 7 Kaputtes Update'
-Pruefe 'Kaputtes Update: Die alte läuft weiter und sagt es' ((Sagt 'Die neue Version startet auf diesem Rechner nicht. Es bleibt bei 99.0.0.') -and -not $app.HasExited -and @(Get-Process Folienheld).Count -eq 1) "$s s"
+$s = Warte { Zeigt 'Die neue Version startet auf diesem Rechner nicht. Es bleibt bei 99.0.0.' } 90; Bild 'App 7 Kaputtes Update'
+Pruefe 'Kaputtes Update: Die alte läuft weiter und sagt es' ((Zeigt 'Die neue Version startet auf diesem Rechner nicht. Es bleibt bei 99.0.0.') -and -not $app.HasExited -and @(Get-Process Folienheld).Count -eq 1) "$s s"
 Pruefe 'Kaputtes Update: keine Datei verändert' ((Stand) -eq $stand)
 
 # Der Tausch bleibt mittendrin stecken, weil ein anderes Programm eine der letzten Dateien festhält. Dann müssen die schon getauschten zurück.
 Move-Item heil.dll neu/Folienheld/QRCoder.dll -Force; Add-Content neu/Folienheld/Folienheld.runtimeconfig.json ' '   # nur damit sie anders ist
 Veroeffentliche '101.0.0'
 $fest = [IO.File]::Open("$hier/WindowsBase.dll", 'Open', 'Read', 'Read')
-Klick 'Folienheld' 'Nach Updates suchen'; [void](Warte { Sagt 'Version 101.0.0 ist da.' })
+Suche '101.0.0'
 Klick 'Folienheld' 'Jetzt aktualisieren'; [void](Warte { $app.HasExited } 60)
-$s = Warte { Sagt 'Abbrechen' } 60; $fest.Dispose(); Klick 'Folienheld' 'Abbrechen'
-[void](Warte { Sagt 'Das Update hat nicht geklappt. Es bleibt bei 99.0.0.' }); Bild 'App 8 Festgehalten'
-Pruefe 'Datei festgehalten: Die alte startet wieder und sagt es' ((Sagt 'Das Update hat nicht geklappt. Es bleibt bei 99.0.0.') -and @(Get-Process Folienheld).Count -eq 1) "$s s"
+$s = Warte { Sagt 'Abbrechen' } 60; $fest.Dispose()
+[void](Warte { Zeigt 'Das Update hat nicht geklappt. Es bleibt bei 99.0.0.' }); Bild 'App 8 Festgehalten'
+Pruefe 'Datei festgehalten: Die alte startet wieder und sagt es' ((Zeigt 'Das Update hat nicht geklappt. Es bleibt bei 99.0.0.') -and @(Get-Process Folienheld).Count -eq 1) "$s s"
 Pruefe 'Datei festgehalten: alle Dateien wie zuvor' ((Stand) -eq $stand)
 $app = Get-Process Folienheld
 $text = Get-Content "$ordner/protokoll.txt" -Raw; $text
