@@ -10,7 +10,8 @@ Der Wegwerf-Prototyp dazu mit allen Messungen an echten Geräten liegt in `Proto
   (`Announcement`). Bluetooth für Windows steht in `Rechner.Windows`, für Android in `Handy.Android`.
 - `Rechner`: die App am Rechner, soweit sie auf jedem System gleich ist, mit Fenstern in Avalonia. `Station` ist alles ohne Oberfläche.
 - `Rechner.Windows`: was Windows anders macht. `./windows-bauen.sh` baut die App auf dem Mac nach `ausgabe/windows/Folienheld`.
-- `Rechner.Mac`: was der Mac anders macht. `./mac-bauen.sh` baut und signiert die App (rund 30 s, PowerPoint muss dafür installiert sein). Sie
+- `Rechner.Mac`: was der Mac anders macht. `./mac-bauen.sh` baut und signiert die App (rund 30 s). PowerPoint muss dafür nur
+  installiert sein, wenn sich `powerpoint.applescript` geändert hat; die neue Übersetzung (`powerpoint.scpt`) gehört dann mit hochgeladen. Sie
   heißt vorerst „Folienheld-Test“, hat eigene Ordner und kann neben der jetzigen Mac-App installiert sein. Beide gleichzeitig laufen lassen
   sollte man nicht: Beide ließen PowerPoint ihre Folienbilder ausgeben.
 - `Handy`: die App am Handy, soweit sie auf jedem System gleich ist, ebenfalls in Avalonia. `Remote` ist alles ohne Oberfläche.
@@ -32,8 +33,12 @@ Der Wegwerf-Prototyp dazu mit allen Messungen an echten Geräten liegt in `Proto
 - `Pruefung.Rechner`: Prüfungen beider Apps, ohne Geräte und ohne PowerPoint. `./pruefen-rechner.sh` (rund 15 s),
   `./pruefen-rechner.sh Remote Busy` für einzelne Teile. Bilder aller Fenster und aller Ansichten am Handy liegen danach in
   `ausgabe/bin/Pruefung.Rechner/release/bilder`. Geht auch gleichzeitig mit `pruefen.sh`.
-- Unter Windows laufen beide bei GitHub, nach jedem Hochladen des Zweigs `alle-systeme` (`.github/workflows/windows.yml`). Dort kommt dazu,
-  was es nur unter Windows gibt, und `start.ps1` startet und bedient die fertige App. Bilder davon hängen 5 Tage lang am Durchlauf.
+- **Bei GitHub** läuft nach jedem Hochladen `.github/workflows/alle-systeme.yml`, auf jedem Zweig. Unter Windows laufen dort beide Prüfungen, dazu
+  kommt, was es nur unter Windows gibt, und `start.ps1` startet und bedient die fertige App. Der Mac baut seine App und sieht nach, ob sie startet;
+  für iPhone und Android wird nur gebaut. Geprüft werden sie hier mit `handy.sh` und `android.sh`.
+  Die fertigen Apps für Windows, Mac und Android hängen 5 Tage lang am Durchlauf, laden kann sie jeder mit einem Konto bei GitHub. Sie sind nur zum
+  Ausprobieren: ohne Zertifikat, deshalb warnen Windows und macOS davor, und unter Android muss man die vorige zuerst löschen, denn jeder Bau hat dort
+  einen eigenen Schlüssel. Die Mac-App von dort nicht auf dem Mac öffnen, auf dem schon die eigene läuft: Beide teilen sich Ordner und Schlüsselbund.
 - `global.json` legt die Fassung von .NET fest, damit GitHub und der Mac dasselbe bauen. Die Werkzeuge für Handys stehen absichtlich nicht darin:
   Mit ihnen ließe sich nirgends mehr bauen, wo sie fehlen. Die passende Fassung ist 10.0.405.2.
 

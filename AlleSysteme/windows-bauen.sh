@@ -1,6 +1,6 @@
 #!/bin/zsh
 # Baut die App für Windows auf dem Mac nach ausgabe/windows/Folienheld und übersetzt die Prüfungen dazu. Ausführen lässt sie sich hier nicht:
-# Das macht GitHub, siehe .github/workflows/windows.yml.
+# Das macht GitHub, siehe .github/workflows/alle-systeme.yml.
 set -e
 cd "${0:A:h}"
 export DOTNET_ROOT=~/Library/Developer/Folienheld/dotnet DOTNET_CLI_TELEMETRY_OPTOUT=1 DOTNET_NOLOGO=1

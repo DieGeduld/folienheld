@@ -1,0 +1,126 @@
+# Nach jedem Hochladen: prüft die gemeinsame App und baut sie für jedes System. Die fertigen Apps hängen 5 Tage lang am Durchlauf. Signiert ist davon
+# nichts, was für andere Leute taugt, und die fürs iPhone wird nur zur Probe gebaut: Dafür braucht es das bezahlte Apple-Konto.
+name: Alle Systeme
+on:
+  push:
+    paths: [AlleSysteme/**, "!AlleSysteme/**.md", Mac/Assets.xcassets/**, iOS/Assets.xcassets/**, .github/workflows/alle-systeme.yml]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:   # Kommt schnell noch etwas nach, ist der alte Durchlauf überholt.
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+defaults:
+  run:
+    working-directory: AlleSysteme   # Dort steht in global.json, welches .NET gilt. GitHubs Rechner haben auch neuere.
+env:
+  HANDYWERKZEUGE: 10.0.405.2   # die Teile von .NET für Mac, iPhone und Android, passend zu global.json
+  DOTNET_CLI_TELEMETRY_OPTOUT: 1
+  AVALONIA_TELEMETRY_OPTOUT: 1
+jobs:
+  kern:
+    strategy:
+      fail-fast: false
+      matrix:
+        rechner: [windows-latest, windows-11-arm]   # Windows Server mit Intel/AMD, Windows 11 mit ARM
+    runs-on: ${{ matrix.rechner }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1   # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73   # v6.1.0
+        with:
+          global-json-file: AlleSysteme/global.json
+      - run: dotnet run --project Pruefung -c Release
+  windows:
+    strategy:
+      fail-fast: false
+      matrix:
+        rechner: [windows-latest, windows-11-arm]
+    runs-on: ${{ matrix.rechner }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1   # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73   # v6.1.0
+        with:
+          global-json-file: AlleSysteme/global.json
+      - name: Teile der Apps prüfen
+        run: dotnet run --project Pruefung.Rechner -c Release
+      - name: Fertige App bauen, starten und bedienen
+        if: ${{ !cancelled() }}
+        run: Pruefung.Rechner/start.ps1
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9   # v7.0.2
+        if: ${{ !cancelled() }}
+        with:
+          name: bilder-${{ matrix.rechner }}
+          path: |
+            AlleSysteme/bilder
+            AlleSysteme/Pruefung.Rechner/bin/Release/net10.0-windows10.0.26100.0/bilder
+          retention-days: 5
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9   # v7.0.2
+        if: matrix.rechner == 'windows-latest'
+        with:
+          name: Folienheld-Windows
+          path: AlleSysteme/app
+          retention-days: 5
+  mac:
+    runs-on: xcode-27
+    timeout-minutes: 20
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_27.3.app
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1   # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73   # v6.1.0
+        with:
+          global-json-file: AlleSysteme/global.json
+      - run: dotnet workload install macos --version $HANDYWERKZEUGE
+      - run: SIGNATUR=- ./mac-bauen.sh
+      - name: Starten und nachsehen, ob sie läuft
+        run: |
+          app=ausgabe/mac/bin/Rechner.Mac/release_osx-arm64/Folienheld-Test.app
+          $app/Contents/MacOS/FolienheldMac & sleep 15
+          cat ~/Library/Application\ Support/Folienheld-Test/protokoll.txt
+          kill $!   # schlägt fehl, wenn sie nicht mehr läuft
+          ditto -c -k --keepParent $app Folienheld-Mac.zip
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9   # v7.0.2
+        with:
+          path: AlleSysteme/Folienheld-Mac.zip
+          archive: false
+          retention-days: 5
+  iphone:
+    runs-on: xcode-27
+    timeout-minutes: 30
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_27.3.app
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1   # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73   # v6.1.0
+        with:
+          global-json-file: AlleSysteme/global.json
+      - run: dotnet workload install ios --version $HANDYWERKZEUGE
+      - run: dotnet build Handy.iOS -c Release -r ios-arm64 -p:EnableCodeSigning=false
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1   # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73   # v6.1.0
+        with:
+          global-json-file: AlleSysteme/global.json
+      - run: dotnet workload install android --version $HANDYWERKZEUGE
+      - run: JAVA_HOME=$JAVA_HOME_17_X64 dotnet build Handy.Android -c Release --artifacts-path ausgabe
+      - run: mv ausgabe/bin/Handy.Android/release/*-Signed.apk Folienheld-Android.apk
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9   # v7.0.2
+        with:
+          path: AlleSysteme/Folienheld-Android.apk
+          archive: false
+          retention-days: 5
