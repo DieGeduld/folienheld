@@ -107,9 +107,15 @@ der neueste Punkt.
 
 ## Die App am Rechner
 
-Ein Symbol neben der Uhr, am Mac in der Menüleiste, dazu zwei Fenster. Beim ersten Start steht gleich der QR-Code da. Schließt man das
-Fenster, läuft die App weiter; ein zweiter Start holt es wieder hervor. Adminrechte braucht sie nicht, auch keine Freigabe in der Firewall,
-denn sie nimmt keine Verbindungen an.
+Ein Symbol neben der Uhr, am Mac in der Menüleiste. Ein Klick darauf klappt alles auf (`MainWindow`), wie ein Menü und ohne Titelleiste: unter
+Windows über der Uhr, am Mac unter dem Symbol. Nur der Sitzplan hat ein eigenes Fenster, er braucht den Platz. Beim ersten Start steht gleich der
+QR-Code da, ein zweiter Start klappt sie auch auf. Adminrechte braucht sie nicht, auch keine Freigabe in der Firewall, denn sie nimmt keine
+Verbindungen an.
+
+Zu geht es mit einem Klick daneben, noch einem aufs Symbol oder mit Esc, die App läuft weiter. Beim Koppeln bleibt es offen, bis man abbricht: Sonst
+wäre der QR-Code weg, sobald sich ein Dialog des Systems davorschiebt. Am Mac zeichnet `MacDesktop` das Symbol selbst, denn das von Avalonia meldet
+dort keine Klicks und verrät nicht, wo es steht. Ist dort kein Fenster mehr offen, gibt `Program` die Tastatur ans vorige Programm zurück, sonst
+reagierte PowerPoint erst nach einem Klick wieder auf Tasten.
 
 Ist kein Handy verbunden, sucht der Rechner dauernd, und das Fenster sagt, was zu tun ist: Folienheld am Handy öffnen, oder dort wechseln, wenn
 es gerade an einem anderen Rechner ist (`Elsewhere`). Einen Knopf zum Verbinden gibt es absichtlich nicht: Ist die App am Handy zu, bewirkte er
@@ -117,7 +123,8 @@ nichts, und sonst könnte jemand an einem anderen Rechner das Handy mitten in de
 
 Unter Windows steht sie nur dort, kein Fenster hat einen Knopf in der Taskleiste. Verkleinern gibt es deshalb nicht, davon bliebe nur ein Rest
 unten links am Bildschirm. Neue Symbole versteckt Windows hinter dem kleinen Pfeil, und nur der Benutzer kann das ändern. Beim allerersten
-Schließen sagt deshalb ein kleines Fenster über der Uhr, wo die App zu finden ist (`TrayHint`), außer es läuft gerade eine Show.
+Zuklappen sagt deshalb ein kleines Fenster über der Uhr, wo die App zu finden ist (`TrayHint`), außer es läuft gerade eine Show. Rechtsklick aufs
+Symbol zeigt ein kleines Menü.
 
 - **Ordner:** unter Windows `%LOCALAPPDATA%\Folienheld` mit `klassen.json` (derselbe Aufbau wie bei der jetzigen Mac-App), `einstellungen.json`,
   `kopplungen` (von Windows für das Benutzerkonto verschlüsselt) und `protokoll.txt` seit dem letzten Start.
@@ -210,8 +217,8 @@ Notizen, Wechsel ins WLAN und nach 0,4 s zurück, wenn es ausfällt, Bluetooth a
 Bluetooth unter Android 10 und 11, eine echte Kamera, Vibration, Akku und TalkBack. Die Knöpfe sind für Vorleseprogramme benannt, denn so findet sie
 auch die Prüfung.
 
-**Die App für Windows** läuft bei GitHub auf Windows Server mit Intel/AMD und Windows 11 mit ARM: startet, zeigt ihr Fenster, versteckt es
-beim Schließen, beim ersten Mal mit dem Hinweis über der Uhr, hat keinen Knopf in der Taskleiste, braucht im Hintergrund keine messbare
+**Die App für Windows** läuft bei GitHub auf Windows Server mit Intel/AMD und Windows 11 mit ARM: startet, klappt über der Uhr auf und bei einem
+echten Mausklick daneben zu, beim ersten Mal mit dem Hinweis, bleibt beim Koppeln offen, hat keinen Knopf in der Taskleiste, braucht im Hintergrund keine messbare
 Rechenzeit. PowerPoint spielt dort ein zweites Programm, das sich wie das echte bei Windows anmeldet und die Eigenheiten nachmacht, die am
 echten gemessen sind. Geprüft sind auch Laserpunkt (Ort, Farbe, Klicks gehen durch, nach 1 s weg; nur auf dem Server, sonst liegt dort ein
 Fenster von Windows davor), verschlüsselte Kopplungen und der Start beim Anmelden. Auf 15 absichtlich eingebaute Fehler schlugen die Prüfungen

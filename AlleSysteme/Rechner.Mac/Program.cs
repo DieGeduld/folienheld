@@ -16,8 +16,16 @@ static class Program
         App app = null!;
         // Eine App ohne Fenster bremst macOS sonst aus, und das Handy verlöre die Verbindung. Schlafen darf der Mac trotzdem.
         var running = NSProcessInfo.ProcessInfo.BeginActivity(NSActivityOptions.UserInitiated & ~NSActivityOptions.IdleSystemSleepDisabled, "Verbindung zum Handy");
-        // Ob sie beim Anmelden von selbst startet, verrät macOS erst jetzt.
-        using var started = NSApplication.Notifications.ObserveDidFinishLaunching((_, _) => { if (!AtLogin) app.Open(); });
+        // Ob sie beim Anmelden von selbst startet, verrät macOS erst jetzt, und wo das Symbol steht, noch 0,2 s später.
+        using var started = NSApplication.Notifications.ObserveDidFinishLaunching((_, _) => { if (!AtLogin) NSTimer.CreateScheduledTimer(0.5, _ => app.Open()); });
+        // Ist kein Fenster mehr offen, bekommt das vorige Programm die Tastatur zurück. Sonst reagierte PowerPoint erst nach einem Klick wieder auf Tasten.
+        using var closed = NSWindow.Notifications.ObserveDidResignKey((_, _) => NSApplication.SharedApplication.BeginInvokeOnMainThread(() =>
+        {
+            var me = NSApplication.SharedApplication;
+            if (!me.Active || me.KeyWindow is not null) return;
+            me.Hide(me);
+            me.UnhideWithoutActivation();
+        }));
 
         AppBuilder.Configure(() => app = new(new Station(desktop, log.Write), quiet: true))
             .UseAvaloniaNative().UseSkia().UseHarfBuzz().WithInterFont()

@@ -1,7 +1,9 @@
+using System.Diagnostics;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Controls.Shapes;
+using Avalonia.Input;
 using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Threading;
@@ -9,7 +11,8 @@ using static Folienheld.Look;
 
 namespace Folienheld;
 
-/// Das Fenster neben der Uhr: Handy, PowerPoint und Laserpointer. Beim Koppeln steht dort nur der QR-Code und danach die Frage nach der Zahl.
+/// Klappt am Symbol der App auf wie ein Menü: Handy, PowerPoint und Laserpointer. Beim Koppeln steht dort nur der QR-Code und danach die Frage nach
+/// der Zahl. Zu geht es mit einem Klick daneben, noch einem aufs Symbol oder mit Esc.
 sealed class MainWindow : Window
 {
     readonly Station station;
@@ -38,6 +41,7 @@ sealed class MainWindow : Window
 
     /// Damit die App nach dem Schließen des Fensters weiterläuft
     public bool Quitting { get; set; }
+    long left;
     /// Solange er zu sehen ist
     public TrayHint? TrayHint { get; private set; }
 
@@ -48,9 +52,10 @@ sealed class MainWindow : Window
         Icon = icon;
         Width = 380;
         SizeToContent = SizeToContent.Height;
-        CanResize = CanMaximize = false;
-        if (station.InTray) ShowInTaskbar = CanMinimize = false;   // Verkleinert läge es ohne Knopf in der Taskleiste als Rest unten links.
-        WindowStartupLocation = WindowStartupLocation.CenterScreen;
+        CanResize = CanMaximize = CanMinimize = ShowInTaskbar = false;
+        WindowDecorations = WindowDecorations.BorderOnly;
+        Win32Properties.SetWindowCornerPreference(this, Win32Properties.WindowCornerPreference.Round);
+        Topmost = true;
         this.Tint(BackgroundProperty, "Page");
 
         pair = Look.Button("Handy koppeln", station.Computer.Pair);
@@ -73,7 +78,7 @@ sealed class MainWindow : Window
         number.LetterSpacing = 8;
         question.Children.AddRange([asked, number, who, new UniformGrid { Columns = 2, ColumnSpacing = 10, Children = { Wide(Look.Button("Nein", () => Answer(false))), Wide(Look.Button("Ja, stimmt", () => Answer(true), main: true)) } }]);
 
-        Content = new StackPanel { Margin = new(16), Spacing = 12, Children = { trouble, home, code, question } };
+        Content = new ScrollViewer { Content = new StackPanel { Margin = new(16), Spacing = 12, Children = { trouble, home, code, question } } };   // rollt nur auf sehr kleinen Bildschirmen
         Closing += (_, e) =>
         {
             if (Quitting || e.CloseReason is WindowCloseReason.OSShutdown or WindowCloseReason.ApplicationShutdown) return;
@@ -83,7 +88,34 @@ sealed class MainWindow : Window
             Hide();
         };
         Opened += (_, _) => TrayHint?.Close();
+        SizeChanged += (_, _) => station.Place(this);
+        Deactivated += (_, _) => Dispatcher.UIThread.Post(Leave);   // Nicht sofort: Auch `Hide` löst es aus, und zwar mittendrin.
+        KeyDown += (_, e) => { if (e.Key == Key.Escape) Close(); };
         Refresh();
+    }
+
+    /// Klappt es auf, auch wenn die App ein zweites Mal gestartet wird.
+    public void Open()
+    {
+        Welcome();
+        station.Place(this);
+        Show();
+        Activate();
+    }
+
+    /// Ein Klick aufs Symbol. War es gerade offen, hat es derselbe Klick schon zugeklappt, denn er ging daneben: Dann bleibt es zu.
+    public void Toggle()
+    {
+        if (IsVisible) Close();
+        else if (!Quitting && Stopwatch.GetElapsedTime(left).TotalSeconds > 0.5) Open();
+    }
+
+    /// Jemand klickt woandershin. Beim Koppeln bleibt es offen: Sonst wäre der QR-Code weg, sobald sich ein Dialog des Systems davorschiebt.
+    public void Leave()
+    {
+        if (!IsVisible || !home.IsVisible) return;
+        left = Stopwatch.GetTimestamp();
+        Close();
     }
 
     bool Showing => station.Show.State.Phase == Phase.Showing;
@@ -95,7 +127,7 @@ sealed class MainWindow : Window
     }
 
     /// Beim ersten Mal gleich den Code zeigen: Ohne Handy gibt es hier nichts zu tun.
-    public void Welcome()
+    void Welcome()
     {
         if (station.Computer.Known.Count == 0 && station.Computer.Step is PairingStep.None) station.Computer.Pair();
     }
@@ -105,9 +137,9 @@ sealed class MainWindow : Window
     {
         if (!station.InTray || station.Settings.KnowsTray || Showing) return;
         station.Settings = station.Settings with { KnowsTray = true };
-        TrayHint = new(Icon!);
+        TrayHint = new(Icon!, station.Place);
         TrayHint.Closed += (_, _) => TrayHint = null;
-        TrayHint.Show();   // vor `Hide`, sonst käme es hinter dem Programm, das gerade offen ist
+        TrayHint.Show();
     }
 
     void Answer(bool same)
@@ -150,13 +182,13 @@ sealed class MainWindow : Window
 
     Control Footer(Action quit)
     {
-        var start = new CheckBox { Content = "Beim Anmelden automatisch starten", IsChecked = station.StartsAtLogin };
+        var start = new CheckBox { Content = "Beim Anmelden starten", IsChecked = station.StartsAtLogin };
         start.IsCheckedChanged += (_, _) =>
         {
             station.StartsAtLogin = start.IsChecked == true;
             start.IsChecked = station.StartsAtLogin;
         };
-        return new StackPanel { Spacing = 8, Children = { start, Row(version, update), Row(Text($"Schließt du das Fenster, läuft Folienheld {(station.InTray ? "neben der Uhr" : "in der Menüleiste")} weiter.", 12, color: "Quiet"), Look.Button("Beenden", quit)) } };
+        return new StackPanel { Spacing = 8, Children = { Row(start, Look.Button("Beenden", quit)), Row(version, update) } };
     }
 
     /// Zeigt den neuesten Stand. Nur auf dem Thread der Oberfläche aufrufen.

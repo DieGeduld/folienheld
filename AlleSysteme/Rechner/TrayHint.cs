@@ -10,13 +10,14 @@ namespace Folienheld;
 /// sie stumm, und ein zweites Mal käme sie nicht.
 sealed class TrayHint : Window
 {
-    public TrayHint(WindowIcon icon)
+    public TrayHint(WindowIcon icon, Action<Window> place)
     {
         Title = "Folienheld läuft weiter";
         Icon = icon;
         Width = 380;
         SizeToContent = SizeToContent.Height;
-        CanResize = CanMaximize = CanMinimize = ShowInTaskbar = false;
+        CanResize = CanMaximize = CanMinimize = ShowInTaskbar = ShowActivated = false;
+        Topmost = true;   // Es kommt, wenn man woanders hinklickt, und läge sonst hinter dem Programm dort.
         this.Tint(BackgroundProperty, "Page");
 
         using var stream = typeof(TrayHint).Assembly.GetManifestResourceStream("Folienheld.ico")!;
@@ -25,7 +26,7 @@ sealed class TrayHint : Window
         {
             Spacing = 8, Children =
             {
-                Text("Folienheld läuft jetzt unten rechts neben der Uhr weiter. Klick dort auf das Symbol, und das Fenster ist wieder da."),
+                Text("Folienheld läuft unten rechts neben der Uhr weiter. Klick dort auf das Symbol, und alles klappt wieder auf."),
                 Text("Kein Symbol zu sehen? Dann steckt es hinter dem kleinen Pfeil. Zieh es von dort neben die Uhr, und du siehst es immer.", 13, color: "Quiet")
             }
         };
@@ -34,12 +35,6 @@ sealed class TrayHint : Window
         (done.IsDefault, done.IsCancel, done.HorizontalAlignment) = (true, true, HorizontalAlignment.Right);
         Content = new StackPanel { Margin = new(16), Spacing = 14, Children = { new Grid { ColumnDefinitions = new("Auto,*"), ColumnSpacing = 14, Children = { picture, text } }, done } };
 
-        // Gleich über die Uhr. Die Größe steht erst jetzt fest, und die Leiste kann auch oben oder an der Seite liegen.
-        Opened += (_, _) =>
-        {
-            if (Screens.Primary is not { } screen) return;
-            var size = PixelSize.FromSize(FrameSize ?? ClientSize, screen.Scaling);
-            Position = screen.WorkingArea.BottomRight - new PixelPoint(size.Width, size.Height) - PixelPoint.FromPoint(new(12, 12), screen.Scaling);
-        };
+        Opened += (_, _) => place(this);   // Die Größe steht erst jetzt fest.
     }
 }

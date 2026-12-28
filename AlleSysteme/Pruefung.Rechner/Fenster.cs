@@ -41,11 +41,12 @@ static partial class Checks
         var quit = false;
         var main = new MainWindow(room.Station, icon, () => classes = new(room.Station.Book, icon), () => quit = true);
         room.Station.Changed += () => Dispatcher.UIThread.Post(() => { main.Refresh(); classes?.Refresh(); });
-        main.Welcome();
-        main.Show();
+        main.Open();
 
         Check("Fenster: erster Start zeigt gleich den QR-Code", await Shown(() => main.GetVisualDescendants().OfType<QrCode>().Any(q => q.IsEffectivelyVisible && q.Text is not null)));
         Picture(main, "1 Willkommen");
+        main.Leave();
+        Check("Fenster: beim Koppeln bleibt es offen, auch wenn sich etwas davorschiebt", main.IsVisible);
         room.Phone.Scan(room.Station.Computer.Code!);
         Check("Fenster: fragt nach der Zahl", await Shown(() => room.Phone.Asking is { } a && Says(main, $"Zeigt dein Handy {a.Number}?")));
         Picture(main, "2 Zahl");
@@ -68,13 +69,14 @@ static partial class Checks
         Check("Fenster: während der Show kein Update", Says(main, "Aktualisieren geht nach der Präsentation.") && !Named<Button>(main, "Jetzt aktualisieren").IsEffectivelyEnabled);
         Click(main, Named<RadioButton>(main, "Blau"));
         Check("Fenster: Farbe gewählt und gespeichert", room.Station.Settings.LaserColor == "Blau" && File.ReadAllText(Path.Combine(room.Desk.Folder, "einstellungen.json")).Contains("Blau"));
-        Click(main, Named<CheckBox>(main, "Beim Anmelden automatisch starten"));
+        Click(main, Named<CheckBox>(main, "Beim Anmelden starten"));
         Check("Fenster: Start beim Anmelden", room.Desk.StartsAtLogin);
         Picture(main, "4 Show");
         Application.Current!.RequestedThemeVariant = ThemeVariant.Dark;
         Picture(main, "5 Show dunkel");
         main.Close();
         Check("Fenster: Schließen versteckt es nur, während der Show ohne Hinweis", !main.IsVisible && !quit && room.Station.Computer.Peer is not null && main.TrayHint is null);
+        Dispatcher.UIThread.RunJobs();   // Das nachgebaute Fenster meldet erst jetzt, dass es nicht mehr vorn ist. Es ginge sonst gleich wieder zu.
         main.Show();
         Click(main, Named<Button>(main, "Beenden"));
         Check("Fenster: Beenden", quit);
@@ -165,9 +167,9 @@ static partial class Checks
         File.WriteAllText(settings, """{"laserColor":"Blau","laserSize":1.5}""");   // von einer älteren Fassung
         var main = Start(desk);
         Check("Tray: kein Knopf in der Taskleiste, kein Verkleinern", main is { ShowInTaskbar: false, CanMinimize: false });
-        main.Close();
+        main.Leave();   // jemand klickt daneben
         var hint = main.TrayHint;
-        Check("Tray: beim ersten Schließen kommt der Hinweis", !main.IsVisible && hint is { IsVisible: true, ShowInTaskbar: false } && Says(hint, "unten rechts neben der Uhr"));
+        Check("Tray: ein Klick daneben klappt es zu, beim ersten Mal kommt der Hinweis", !main.IsVisible && hint is { IsVisible: true, ShowInTaskbar: false } && Says(hint, "unten rechts neben der Uhr"));
         picture(hint!, "9 Hinweis");
         Application.Current.RequestedThemeVariant = ThemeVariant.Dark;
         picture(hint!, "9 Hinweis dunkel");
@@ -193,11 +195,26 @@ static partial class Checks
         main.Close();
         Check("Tray: Beenden ohne Hinweis", main.TrayHint is null);
         main = Start(new() { Mac = true });
-        main.Close();
-        Check("Tray: am Mac bleibt alles, wie es war", main is { ShowInTaskbar: true, CanMinimize: true, IsVisible: false, TrayHint: null });
-        main.Show();
         Check("Fenster: am Mac nur die Version, kein Update", Says(main, $"Version {Updater.Mine.ToString(3)}") && !Says(main, "Nach Updates suchen"));
         main.Close();
+        Check("Tray: am Mac ohne Hinweis", main is { IsVisible: false, TrayHint: null });
+
+        // Der Klick aufs Symbol geht am offenen Fenster vorbei. Das klappt also zuerst zu, und dabei soll es bleiben.
+        main.Show();
+        main.Leave();
+        main.Toggle();
+        var closed = !main.IsVisible;
+        Thread.Sleep(600);
+        main.Toggle();
+        var open = main.IsVisible;
+        main.Toggle();
+        Check("Tray: das Symbol klappt es abwechselnd auf und zu", closed && open && !main.IsVisible);
+        Dispatcher.UIThread.RunJobs();
+        main.Show();
+        Dispatcher.UIThread.RunJobs();
+        open = main.IsVisible;
+        main.KeyPress(Key.Escape, RawInputModifiers.None, PhysicalKey.Escape, null);
+        Check("Tray: Esc klappt es zu", open && !main.IsVisible);
     }
 
     static bool Says(Window w, string text) => w.GetVisualDescendants().OfType<TextBlock>().Any(t => t.IsEffectivelyVisible && t.Text?.Contains(text) == true);

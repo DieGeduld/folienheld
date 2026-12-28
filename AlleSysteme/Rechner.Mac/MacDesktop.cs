@@ -1,7 +1,9 @@
 using System.Runtime.InteropServices;
 using System.Security.Cryptography;
 using AppKit;
+using Avalonia.Controls;
 using CoreFoundation;
+using CoreGraphics;
 using Foundation;
 using Security;
 using ServiceManagement;
@@ -68,6 +70,51 @@ sealed class MacDesktop : IDesktop
     }
 
     public bool InTray => false;
+
+    NSStatusItem? icon;
+    NSObject? clicks;
+
+    public bool ShowIcon(Action click, Action away)
+    {
+        icon = NSStatusBar.SystemStatusBar.CreateStatusItem(NSStatusItemLength.Square);
+        var button = icon.Button!;
+        (button.Image, button.ToolTip) = (Outline(), "Folienheld");
+        button.Activated += (_, _) => click();
+        // Klicks in andere Programme. Ein anderes Symbol in der Menüleiste nimmt diesem Fenster nicht einmal die Tastatur weg.
+        clicks = NSEvent.AddGlobalMonitorForEventsMatchingMask(NSEventMask.LeftMouseDown | NSEventMask.RightMouseDown, _ => away());
+        return true;
+    }
+
+    /// Das Bild der App als Umriss: eine Folie mit dem Laserpunkt. Der Mac färbt es passend zur Menüleiste ein.
+    static NSImage Outline()
+    {
+        var picture = NSImage.ImageWithSize(new(17, 17), flipped: true, _ =>
+        {
+            var slide = NSBezierPath.FromRoundedRect(new(1, 3.1, 15, 10.7), 2.2f, 2.2f);
+            slide.LineWidth = 1.25f;
+            slide.Stroke();
+            NSBezierPath.FromOvalInRect(new(9.6, 7.7, 4.1, 4.1)).Fill();
+            return true;
+        });
+        picture.Template = true;
+        return picture;
+    }
+
+    /// Linksbündig unter das Symbol, wie ein Menü. Ist die Menüleiste im Vollbild eingefahren, liegt es über dem Rand. Gleich nach dem Start hat es
+    /// noch keinen Platz, dann oben rechts. macOS zählt von unten nach oben.
+    public void Place(Window window)
+    {
+        if (window.TryGetPlatformHandle() is not { } handle || ObjCRuntime.Runtime.GetNSObject<NSWindow>(handle.Handle) is not { } panel) return;
+        // Auch über einer Show im Vollbild. Sonst spränge der Mac von ihr weg auf den Schreibtisch.
+        panel.CollectionBehavior = NSWindowCollectionBehavior.MoveToActiveSpace | NSWindowCollectionBehavior.FullScreenAuxiliary;
+        var at = icon?.Button?.Window?.Frame ?? CGRect.Empty;
+        var under = NSScreen.Screens.Where(s => at.GetMidX() > s.Frame.GetMinX() && at.GetMidX() < s.Frame.GetMaxX() && at.GetMidY() > s.Frame.GetMidY())
+            .MinBy(s => Math.Abs(s.Frame.GetMaxY() - at.GetMidY()));
+        var free = (under ?? NSScreen.Screens[0]).VisibleFrame;
+        window.MaxHeight = free.Height - 16;
+        var right = free.GetMaxX() - panel.Frame.Width - 8;
+        panel.SetFrameTopLeftPoint(new(under is null ? right : Math.Clamp(at.GetMinX(), free.GetMinX() + 8, right), Math.Min(under is null ? free.GetMaxY() : at.GetMinY(), free.GetMaxY()) - 5));
+    }
 
     public (string Text, Action Allow)? Wish => Office.MayType ? null :
         ("Mit den Bedienungshilfen springt PowerPoint direkt zu einer Folie, statt sichtbar durch alle dazwischen zu blättern.", Office.AskToType);

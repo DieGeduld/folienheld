@@ -1,5 +1,7 @@
 using System.Net;
 using System.Text.Json;
+using Avalonia;
+using Avalonia.Controls;
 
 namespace Folienheld;
 
@@ -23,6 +25,17 @@ public interface IDesktop
     bool StartsAtLogin { get; set; }
     /// Steht die App nur neben der Uhr, ohne Knopf in der Taskleiste? Am Mac steht sie in der Menüleiste.
     bool InTray => true;
+    /// Zeigt das Symbol der App. Nur der Mac braucht ein eigenes: Das von Avalonia meldet dort keine Klicks und verrät nicht, wo es steht.
+    /// `away`: Jemand klickt woandershin.
+    bool ShowIcon(Action click, Action away) => false;
+    /// Rückt ein Fenster an das Symbol: gleich über die Uhr, am Mac darunter. Die Leiste von Windows kann auch oben oder an der Seite liegen.
+    void Place(Window window)
+    {
+        if (window.Screens.Primary is not { } screen) return;
+        window.MaxHeight = screen.WorkingArea.Height / screen.Scaling - 24;
+        var size = PixelSize.FromSize(window.FrameSize ?? window.ClientSize, screen.Scaling);
+        window.Position = screen.WorkingArea.BottomRight - new PixelPoint(size.Width, size.Height) - PixelPoint.FromPoint(new(12, 12), screen.Scaling);
+    }
     /// Was mit einer Erlaubnis des Benutzers besser ginge, und der Weg dorthin. null: nichts, oder er hat es schon erlaubt.
     (string Text, Action Allow)? Wish => null;
     /// null: Hier kann sich die App nicht selbst aktualisieren.
@@ -100,6 +113,8 @@ public sealed class Station
     public bool InTray => desktop.InTray;
     public (string Text, Action Allow)? Wish => desktop.Wish;
     public Updater? Updates => desktop.Updates;
+    public bool ShowIcon(Action click, Action away) => desktop.ShowIcon(click, away);
+    public void Place(Window window) => desktop.Place(window);
 
     public void Start() => work = Task.WhenAll(Computer.Run(running.Token), Show.Run(running.Token));
 

@@ -13,6 +13,7 @@ Add-Type -Namespace Win -Name U -MemberDefinition @'
 [DllImport("user32")] public static extern int GetWindowLong(IntPtr window, int index);
 [DllImport("user32")] public static extern IntPtr GetWindow(IntPtr window, uint which);
 [DllImport("user32")] public static extern bool GetWindowRect(IntPtr window, out Rect rect);
+[DllImport("user32")] public static extern void mouse_event(uint what, int x, int y, uint data, IntPtr more);
 public struct Rect { public int Left, Top, Right, Bottom; }
 '@
 $bilder = (New-Item -ItemType Directory -Force bilder).FullName
@@ -33,6 +34,13 @@ function Klick($titel, $name) {
 # Ohne WS_EX_APPWINDOW und mit einem Besitzer bekommt ein Fenster keinen Knopf in der Taskleiste.
 function Taskleiste($titel) { $f = Fenster $titel; ([Win.U]::GetWindowLong($f, -20) -band 0x40000) -or [Win.U]::GetWindow($f, 4) -eq 0 }
 function Verkleinern($titel) { [bool]([Win.U]::GetWindowLong((Fenster $titel), -16) -band 0x20000) }
+# Steht es gleich über der Uhr, also unten rechts?
+function Ecke($titel) {
+    $o = New-Object Win.U+Rect; [void][Win.U]::GetWindowRect((Fenster $titel), [ref]$o); $frei = [Windows.Forms.Screen]::PrimaryScreen.WorkingArea
+    $rechts = $frei.Right - $o.Right; $unten = $frei.Bottom - $o.Bottom; $script:abstand = "$rechts und $unten Punkte vom Rand"
+    $rechts -ge 0 -and $rechts -lt 40 -and $unten -ge 0 -and $unten -lt 40 -and $o.Top -ge $frei.Top
+}
+function Daneben { [Windows.Forms.Cursor]::Position = '60,300'; [Win.U]::mouse_event(2, 0, 0, 0, 0); [Win.U]::mouse_event(4, 0, 0, 0, 0); Start-Sleep 1 }   # ein echter Mausklick links am Bildschirm
 function Sagt($text) {
     $f = Fenster; if (-not $f) { return $false }
     [bool][Windows.Automation.AutomationElement]::FromHandle($f).FindFirst('Descendants', (New-Object Windows.Automation.PropertyCondition ([Windows.Automation.AutomationElement]::NameProperty), $text))
@@ -42,28 +50,30 @@ function Warte($bis, $s = 15) { $t = [Diagnostics.Stopwatch]::StartNew(); while 
 
 $app = Start-Process app/Folienheld.exe -PassThru
 $s = Warte { Fenster }
-Pruefe 'App startet und zeigt ihr Fenster' (Fenster) "$s s"
+Pruefe 'App startet und klappt auf' (Fenster) "$s s"
 Pruefe 'Kein Knopf in der Taskleiste, kein Verkleinern' (-not (Taskleiste 'Folienheld') -and -not (Verkleinern 'Folienheld'))
 Start-Sleep 2; Bild 'App 1 Start'
+Pruefe 'Es steht unten rechts über der Uhr' (Ecke 'Folienheld') $abstand
+Daneben
+Pruefe 'Beim Koppeln bleibt es offen, auch wenn man daneben klickt' (Fenster)
 $zweite = Start-Process app/Folienheld.exe -PassThru
 Pruefe 'Ein zweiter Start endet von selbst' $zweite.WaitForExit(10000)
-Schliesse; [void](Warte { -not (Fenster) -and (Fenster $hinweis) } 5)
-Pruefe 'Erstes Schließen: Fenster weg, Hinweis da, App läuft' (-not (Fenster) -and (Fenster $hinweis) -and -not $app.HasExited)
-$ort = New-Object Win.U+Rect; [void][Win.U]::GetWindowRect((Fenster $hinweis), [ref]$ort); $frei = [Windows.Forms.Screen]::PrimaryScreen.WorkingArea
-$rechts = $frei.Right - $ort.Right; $unten = $frei.Bottom - $ort.Bottom
-Pruefe 'Der Hinweis steht unten rechts über der Uhr' ($rechts -ge 0 -and $rechts -lt 40 -and $unten -ge 0 -and $unten -lt 40) "$rechts und $unten Punkte vom Rand"
+Start-Sleep 1; Klick 'Folienheld' 'Abbrechen'; Start-Sleep 1; Bild 'App 1 Übersicht'
+Pruefe 'Auch die kleinere Übersicht steht über der Uhr' (Ecke 'Folienheld') $abstand
+Daneben; [void](Warte { -not (Fenster) -and (Fenster $hinweis) } 5)
+Pruefe 'Ein Klick daneben klappt es zu, beim ersten Mal kommt der Hinweis, die App läuft' (-not (Fenster) -and (Fenster $hinweis) -and -not $app.HasExited)
+Pruefe 'Der Hinweis steht unten rechts über der Uhr' (Ecke $hinweis) $abstand
 Start-Sleep 1; Bild 'App 2 Hinweis'
 Schliesse $hinweis; [void](Warte { -not (Fenster $hinweis) } 5)
 Start-Sleep 3; $app.Refresh(); $vorher = $app.TotalProcessorTime.TotalSeconds; Start-Sleep 10; $app.Refresh()
 Pruefe 'Im Hintergrund fast keine Rechenzeit' (($app.TotalProcessorTime.TotalSeconds - $vorher) -lt 0.5) ('{0:0.00} s in 10 s, {1:0} MB' -f ($app.TotalProcessorTime.TotalSeconds - $vorher), ($app.PrivateMemorySize64 / 1MB))
 Start-Process app/Folienheld.exe; [void](Warte { Fenster } 10)
-Pruefe 'Noch einmal gestartet: Fenster wieder da' (Fenster)
+Pruefe 'Noch einmal gestartet: wieder da' (Fenster)
 Klick 'Folienheld' 'Abbrechen'; Start-Sleep 1; Klick 'Folienheld' 'Klassen und Mitarbeit …'; [void](Warte { Fenster $klassen } 10)
 Pruefe 'Auch die Klassen: kein Knopf in der Taskleiste, kein Verkleinern' ((Fenster $klassen) -and -not (Taskleiste $klassen) -and -not (Verkleinern $klassen))
 Start-Sleep 1; Bild 'App 3 Klassen'
-Schliesse $klassen; [void](Warte { -not (Fenster $klassen) } 5); Bild 'App 4 wieder da'
-Schliesse; [void](Warte { -not (Fenster) } 5); Start-Sleep 1
-Pruefe 'Zweites Schließen: kein Hinweis' (-not (Fenster) -and -not (Fenster $hinweis))
+Pruefe 'Der Sitzplan ist offen, der Rest zugeklappt, kein zweiter Hinweis' (-not (Fenster) -and -not (Fenster $hinweis))
+Schliesse $klassen; [void](Warte { -not (Fenster $klassen) } 5)
 $ordner = "$env:LOCALAPPDATA/Folienheld"
 $text = Get-Content "$ordner/protokoll.txt" -Raw
 Pruefe 'Kein Absturz im Protokoll' ($text -notmatch 'Abgestürzt|Fehler (in der App|im Fenster)')
@@ -79,8 +89,9 @@ Start-Process app/Folienheld.exe; [void](Warte { Fenster } 10)
 Pruefe 'Von Hand gestartet: Fenster da' (Fenster)
 Schliesse; [void](Warte { -not (Fenster) } 5); Start-Sleep 1
 Pruefe 'Auch nach einem Neustart kein Hinweis mehr' (-not (Fenster) -and -not (Fenster $hinweis))
+Start-Process app/Folienheld.exe; [void](Warte { Fenster } 10); Klick 'Folienheld' 'Abbrechen'; Start-Sleep 1; Klick 'Folienheld' 'Beenden'
+Pruefe '„Beenden“ beendet sie' ($app.WaitForExit(5000) -and $app.ExitCode -eq 0) $app.ExitCode
 Pruefe 'Auch dabei kein Fehler im Protokoll' ((Get-Content "$ordner/protokoll.txt" -Raw) -notmatch 'Abgestürzt|Fehler (in der App|im Fenster)')
-$app.Kill(); [void]$app.WaitForExit(5000)
 
 # Ein echtes Update, wie es ein Benutzer macht. Der Ordner heißt absichtlich umständlich, und es liegt etwas Fremdes darin.
 $hier = "$PWD/Meine Apps ä/Folienheld"; $exe = "$hier/Folienheld.exe"
