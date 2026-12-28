@@ -73,10 +73,11 @@ Pruefe 'Ein zweiter Start endet von selbst' $zweite.WaitForExit(10000)
 Start-Sleep 1; Klick 'Folienheld' 'Abbrechen'; Start-Sleep 1
 Pruefe 'Auch die kleinere Übersicht steht über der Uhr' (Ecke 'Folienheld') $abstand
 Bild 'App 1 Übersicht'
-# Auf der Maschine mit ARM liegt die Ersteinrichtung von Windows über allem. Dort kommt kein Mausklick an.
-if ($art -eq 'win-arm64') { Schliesse } else { Daneben }
-$s = Warte { -not (Fenster) -and (Fenster $hinweis) } 5
-Pruefe 'Daneben geklickt: zugeklappt, beim ersten Mal kommt der Hinweis, die App läuft' (-not (Fenster) -and (Fenster $hinweis) -and -not $app.HasExited) "$s s"
+# Auf der Maschine mit ARM liegt die Ersteinrichtung von Windows über allem. Dort kommt weder ein Mausklick an noch die App nach vorn, wie nach einem
+# Update, während man woanders arbeitet. Dann muss es von selbst zuklappen.
+$vorn = Vorn; if ($art -ne 'win-arm64') { Daneben }
+$s = Warte { -not (Fenster) -and (Fenster $hinweis) }
+Pruefe 'Daneben geklickt oder nie vorn: zugeklappt, beim ersten Mal kommt der Hinweis, die App läuft' (-not (Fenster) -and (Fenster $hinweis) -and -not $app.HasExited) "$s s, vorn: $vorn"
 Pruefe 'Der Hinweis steht unten rechts über der Uhr' (Ecke $hinweis) $abstand
 Start-Sleep 1; Bild 'App 2 Hinweis'
 Schliesse $hinweis; [void](Warte { -not (Fenster $hinweis) } 5)
@@ -111,12 +112,6 @@ if ($art -ne 'win-arm64') {
     Symbol; Pruefe 'Und der nächste wieder auf' (Fenster)
     if (Fenster) { Klick 'Folienheld' 'Abbrechen' }; Start-Sleep 1; $da = Fenster; Daneben
     Pruefe 'Ein Klick daneben klappt es gleich zu' ($da -and -not (Fenster))
-    # Nach einem Update klappt es auf, während man vielleicht woanders arbeitet, und darf wegen der Sperre nicht nach vorn. Ein zweiter Start der App
-    # wäre die erlaubte Ausnahme, daher hier nur das Zeichen, das auch er gibt.
-    [void][Threading.EventWaitHandle]::OpenExisting('Local\Folienheld').Set(); [void](Warte { Sagt 'Abbrechen' })
-    if (Fenster) { Klick 'Folienheld' 'Abbrechen' }; Start-Sleep 1; $da = Fenster; $vorn = Vorn
-    Daneben; $s = Warte { -not (Fenster) }
-    Pruefe 'Darf es nicht nach vorn, klappt es von selbst wieder zu' ($da -and -not $vorn -and -not (Fenster)) "$s s nach einem Klick daneben, vorn: $vorn"
 }
 Start-Process app/Folienheld.exe; [void](Warte { Fenster } 10)
 Pruefe 'Von Hand gestartet: Fenster da' (Fenster)

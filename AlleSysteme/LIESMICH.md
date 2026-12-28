@@ -220,10 +220,10 @@ auch die Prüfung.
 
 **Die App für Windows** läuft bei GitHub auf Windows Server mit Intel/AMD und Windows 11 mit ARM: startet, klappt über der Uhr auf, zeigt beim ersten
 Zuklappen den Hinweis, bleibt beim Koppeln offen, hat keinen Knopf in der Taskleiste, braucht im Hintergrund keine messbare Rechenzeit. Auf dem Server
-klickt die Prüfung dafür mit der Maus, aufs Symbol und daneben, und lässt es auch einmal hinter einem anderen Programm aufklappen. Auf der Maschine
-mit ARM liegt die Ersteinrichtung von Windows über allem, dort kommt kein Klick an. PowerPoint spielt dort ein zweites Programm, das sich wie das
-echte bei Windows anmeldet und die Eigenheiten nachmacht, die am echten gemessen sind. Geprüft sind auch Laserpunkt (Ort, Farbe, Klicks gehen durch,
-nach 1 s weg; auch das nur auf dem Server), verschlüsselte Kopplungen und der Start beim Anmelden. Auf 15 absichtlich eingebaute Fehler schlugen die
+klickt die Prüfung dafür mit der Maus, aufs Symbol und daneben. Auf der Maschine mit ARM liegt die Ersteinrichtung von Windows über allem: Dort kommt
+kein Klick an und das Fenster nie nach vorn, es muss also von selbst zuklappen. PowerPoint spielt dort ein zweites Programm, das sich wie das echte
+bei Windows anmeldet und die Eigenheiten nachmacht, die am echten gemessen sind. Geprüft sind auch Laserpunkt (Ort, Farbe, Klicks gehen durch, nach 1
+s weg; auch das nur auf dem Server), verschlüsselte Kopplungen und der Start beim Anmelden. Auf 15 absichtlich eingebaute Fehler schlugen die
 Prüfungen an. Auch ein Update macht sie dort wie ein Benutzer, nur von einem nachgebauten GitHub: am selben Ort, Einstellungen und fremde Dateien im
 Ordner unberührt, trotz Doppelklick mittendrin. Startet die neue Version nicht, läuft die alte weiter. Hält ein anderes Programm eine Datei fest,
 kommen alle schon getauschten zurück, und die alte startet wieder. Auf 11 absichtlich eingebaute Fehler im Update schlugen die Prüfungen an.
