@@ -7,6 +7,7 @@ using Avalonia.Media;
 using Avalonia.Styling;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
+using System.Net;
 
 namespace Folienheld.Pruefung;
 
@@ -99,6 +100,24 @@ static partial class Checks
         Check("Klassen: Löschen fragt nach", book.Plans.Count == 1 && delete.Content as string == "Wirklich löschen?");
         Click(classes, delete);
         Check("Klassen: gelöscht", book.Plans.Count == 0);
+        classes.Hide();
+
+        // Ist das Handy nicht da, sagt das Fenster, woran es liegt und was man tun kann.
+        using var end = new CancellationTokenSource();
+        var other = new Computer("Zuhause", null, _ => { }, 47707) { Typed = IPAddress.Loopback };
+        _ = other.Run(end.Token);
+        other.Pair();
+        await Shown(() => other.Code is not null);
+        room.Phone.Scan(other.Code!);
+        await Shown(() => other.Asking is not null);
+        other.Answer(other.Asking!, true);
+        Check("Fenster: Das Handy ist an einem anderen Rechner", await Shown(() => Says(main, "An einem anderen Rechner") && Says(main, "„Klassen-PC“ wählen")));
+        Picture(main, "3 Woanders");
+        await end.CancelAsync();
+        Check("Fenster: wieder da", await Shown(() => Says(main, "Verbunden über WLAN") && !Says(main, "wählen")));
+        await room.Phone.Stop();
+        Check("Fenster: Die App am Handy ist zu", await Shown(() => Says(main, "Wird gesucht …") && Says(main, "Öffne Folienheld am Handy")));
+        Picture(main, "3 Suche");
         main.Quitting = true;
         classes.Close();
         main.Close();

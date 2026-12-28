@@ -16,7 +16,7 @@ sealed class MainWindow : Window
     readonly TextBlock trouble = Text(size: 13, color: "Warn");
 
     readonly StackPanel phones = new() { Spacing = 12 };
-    readonly TextBlock hint = Text(size: 13, color: "Quiet"), outdated = Text(size: 13, color: "Warn");
+    readonly TextBlock hint = Text(size: 13), outdated = Text(size: 13, color: "Warn");
     readonly Button pair;
     string listed = "";
 
@@ -172,14 +172,16 @@ sealed class MainWindow : Window
         }
 
         var (known, peer, route) = (computer.Known, computer.Peer, computer.PeerRoute);
-        var rows = $"{peer?.Id} {route} {string.Join(' ', known.Select(k => $"{k.Id} {k.Name}"))}";
+        var rows = $"{peer?.Id} {route} {string.Join(' ', known.Select(k => $"{k.Id} {k.Name} {computer.Elsewhere(k.Id)}"))}";
         if (rows != listed)   // sonst ginge ein Klick ins Leere, wenn sich dabei gerade die Folie ändert
         {
             listed = rows;
             phones.Children.Clear();
             phones.Children.AddRange(known.Select(k => Phone(k, peer, route)));
         }
-        Set(hint, known.Count == 0 ? "Noch kein Handy gekoppelt." : peer is null ? "Öffne Folienheld am Handy, dann verbindet es sich von selbst." : null);
+        Set(hint, known.Count == 0 ? "Noch kein Handy gekoppelt." : peer is not null ? null
+            : known.Any(k => computer.Elsewhere(k.Id)) ? $"Zum Wechseln am Handy auf den Namen des anderen Rechners tippen und „{computer.Name}“ wählen."
+            : "Öffne Folienheld am Handy, dann verbindet es sich von selbst. Beide brauchen dasselbe WLAN oder Bluetooth.");
         pair.Content = known.Count == 0 ? "Handy koppeln" : "Weiteres Handy koppeln";
         Set(outdated, computer.Outdated switch
         {
@@ -213,7 +215,10 @@ sealed class MainWindow : Window
     {
         var here = phone.Id == peer?.Id;
         var dot = new Ellipse { Width = 10, Height = 10, VerticalAlignment = VerticalAlignment.Center }.Tint(Shape.FillProperty, here ? "Good" : "Line");
-        var text = new StackPanel { Children = { Text(phone.Name, weight: FontWeight.SemiBold), Text(!here ? "Nicht verbunden" : route == Route.Bluetooth ? "Verbunden über Bluetooth" : "Verbunden über WLAN", 13, color: "Quiet") } };
+        var state = here ? route == Route.Bluetooth ? "Verbunden über Bluetooth" : "Verbunden über WLAN"
+            : station.Computer.Elsewhere(phone.Id) ? "An einem anderen Rechner"
+            : peer is null ? "Wird gesucht …" : "Nicht verbunden";
+        var text = new StackPanel { Children = { Text(phone.Name, weight: FontWeight.SemiBold), Text(state, 13, color: "Quiet") } };
         var buttons = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6 };
         if (peer is not null && !here) buttons.Children.Add(Small("Wechseln", $"Zu {phone.Name} wechseln", () => station.Computer.Choose(phone.Id)));
         buttons.Children.Add(Small("Vergessen", $"{phone.Name} vergessen", () => station.Computer.Forget(phone.Id)));

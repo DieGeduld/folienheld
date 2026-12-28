@@ -479,6 +479,7 @@ static partial class Checks
         _ = home.Run(endB.Token);
         await Task.Delay(5000);   // fragt dabei mehrmals
         Check("Ein zweiter Rechner drängelt sich nicht vor", home.Peer is null && school.Peer is not null && losses == 0);
+        Check("Er weiß, dass das Handy woanders ist", home.Elsewhere(me));
         Check("Was ihn aufhält, steht je einmal im Protokoll", diary.Count(l => l.Contains("anderen Rechner")) == 1 && diary.Count(l => l.Contains("Funk aus")) == 1, string.Join(" | ", diary));
         phone.Choose(b);
         var chosen = await Until(() => home.Peer is not null && phone.Peer?.Name == "Zuhause" && school.Peer is null, 5);

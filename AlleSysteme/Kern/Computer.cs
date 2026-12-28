@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using System.Diagnostics;
 using System.Net;
 using System.Net.Sockets;
@@ -16,6 +17,7 @@ public sealed class Computer(string name, byte[]? saved, Action<byte[]> save, in
     CancellationTokenSource? pairing;
     bool radioAtOnce;
     long wlanAgain;   // vorher lohnt der Wechsel von Bluetooth ins WLAN nicht
+    readonly ConcurrentDictionary<Guid, long> elsewhere = new();   // bis wann gilt, was `Elsewhere` sagt
 
     /// Von Hand eingetippte Adresse des Handys, falls das Netz die Suche unterdrückt.
     public IPAddress? Typed { get; set { field = value; Rethink(); } }
@@ -24,6 +26,9 @@ public sealed class Computer(string name, byte[]? saved, Action<byte[]> save, in
     internal Func<List<(IPAddress Address, IPAddress? Gateway)>> Networks { get; init; } = Finder.Networks;
     /// Inhalt des QR-Codes, solange einer gilt
     public string? Code { get; private set; }
+
+    /// Bedient dieses Handy gerade einen anderen Rechner? Weiß man nur, solange wir selbst keines haben. `Changed` kommt auch, wenn es sich ändert.
+    public bool Elsewhere(Guid phone) => elsewhere.TryGetValue(phone, out var until) && Environment.TickCount64 < until;
 
     /// Hält die Verbindung, bis `ct` endet. Einmal aufrufen und laufen lassen.
     public Task Run(CancellationToken ct) => Task.Run(() => Loop(ct), CancellationToken.None);
@@ -85,7 +90,8 @@ public sealed class Computer(string name, byte[]? saved, Action<byte[]> save, in
             using var patience = new CancellationTokenSource(TimeSpan.FromSeconds(3));   // ohne `ct`: Kurz vor dem Ziel hält uns nichts mehr auf
             await phone.Link.Say(Me());
             if (await phone.Link.Hear(patience.Token) is not Ready) throw new InvalidDataException("kein Ready");
-            return (phone.Link, phone.Peer! with { Name = Clean(phone.Hello.Name), Address = Address(phone) ?? phone.Peer.Address });
+            elsewhere.TryRemove(phone.Peer!.Id, out _);
+            return (phone.Link, phone.Peer with { Name = Clean(phone.Hello.Name), Address = Address(phone) ?? phone.Peer.Address });
         }
         catch (Exception e)
         {
@@ -138,6 +144,7 @@ public sealed class Computer(string name, byte[]? saved, Action<byte[]> save, in
                 {
                     rest = 2;
                     Tell($"{phone.Hello.Name} bleibt bei einem anderen Rechner");
+                    if (phone.Peer is { } who) Taken(who.Id);
                 }
                 else if (!Fits(phone.Hello))
                 {
@@ -203,6 +210,15 @@ public sealed class Computer(string name, byte[]? saved, Action<byte[]> save, in
         await Task.Delay(Timeout.Infinite, done.Token).ContinueWith(_ => { }, TaskScheduler.Default);
         await Task.WhenAny(Task.WhenAll(ways), Task.Delay(2000, CancellationToken.None));   // Hängt der Bluetooth-Dienst von Windows, kommt ein Aufruf dort nie zurück
         return Interlocked.CompareExchange(ref won, Nobody, null);   // wer jetzt noch antwortet, kommt zu spät
+    }
+
+    /// Wir fragen alle 2 s nach. Bleibt die Antwort 8 s lang aus, ist es dort fertig oder die App am Handy zu.
+    void Taken(Guid phone)
+    {
+        const int valid = 8000;
+        elsewhere[phone] = Environment.TickCount64 + valid;
+        base.Notify();   // ohne `Rethink`: Die Suche soll weiterlaufen.
+        _ = Task.Delay(valid + 100).ContinueWith(_ => base.Notify(), TaskScheduler.Default);
     }
 
     static readonly Contact Nobody = new(null!, null!, null, []);
