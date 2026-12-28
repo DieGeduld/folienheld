@@ -2,12 +2,12 @@
 
 Die zweite, gemeinsame App, unabhängig von der jetzigen in `iOS/`, `Mac/` und `Shared/`. Handys (iPhone, iPad, Android) sind die
 Fernbedienung, Rechner (Mac, Windows) empfangen und steuern PowerPoint. Fertig sind die Verbindung und die ersten Fassungen der Apps für
-Windows, Mac, iPhone und iPad. Android fehlt noch. Mit den jetzigen Apps verstehen sie sich nicht.
+Windows, Mac, iPhone, iPad und Android. Mit den jetzigen Apps verstehen sie sich nicht.
 Der Wegwerf-Prototyp dazu mit allen Messungen an echten Geräten liegt in `Prototype/AlleSysteme`.
 
 - `Kern`: Nachrichten, Kopplung, Verschlüsselung, Finden und Wiederverbinden. .NET 10 ohne fremde Pakete, ohne Oberfläche.
-- `Funk`: Bluetooth für iPhone und iPad (`PhoneRadio`) und für den Mac (`ComputerRadio`). Für Windows steht es in `Rechner.Windows`, für
-  Android fehlt es noch.
+- `Funk`: Bluetooth für iPhone und iPad (`PhoneRadio`) und für den Mac (`ComputerRadio`), dazu die Anmeldung bei Bonjour für Android
+  (`Announcement`). Bluetooth für Windows steht in `Rechner.Windows`, für Android in `Handy.Android`.
 - `Rechner`: die App am Rechner, soweit sie auf jedem System gleich ist, mit Fenstern in Avalonia. `Station` ist alles ohne Oberfläche.
 - `Rechner.Windows`: was Windows anders macht. `./windows-bauen.sh` baut die App auf dem Mac nach `ausgabe/windows/Folienheld`.
 - `Rechner.Mac`: was der Mac anders macht. `./mac-bauen.sh` baut und signiert die App (rund 30 s, PowerPoint muss dafür installiert sein). Sie
@@ -18,9 +18,15 @@ Der Wegwerf-Prototyp dazu mit allen Messungen an echten Geräten liegt in `Proto
   iPhone-Simulator gegen die App am Rechner (gut 1 Minute, Bilder in `ausgabe/bilder-simulator`), `./handy.sh "iPad (A16)"` am iPad.
   `./geraet.sh "iPhone 13" app` baut und signiert sie fürs echte iPhone (rund 3 Minuten), `installieren-app` bringt sie dorthin. Sie heißt
   vorerst auch „Folienheld-Test“ und ersetzt die Testapp.
+- `Handy.Android`: was Android anders macht: Schlüsselspeicher, Kamera samt Lesen des QR-Codes, Bluetooth, Vibration. `./android.sh` baut die App
+  so wie zum Ausliefern und prüft sie im Emulator gegen die App am Rechner (gut 1 Minute, Bilder in `ausgabe/bilder-android`), `./android.sh funk`
+  dasselbe über simuliertes Bluetooth. Mit `GERAET=folienheld-alt` davor läuft beides auf dem ältesten Android, das sie annimmt; das hat im
+  Emulator kein Bluetooth. Die fertige App liegt danach unter `ausgabe/android/bin/Handy.Android/release` (`…-Signed.apk`, 17 MB).
 - `Pruefung`: alle Prüfungen, ohne Geräte. `./pruefen.sh` (rund 30 s), `./pruefen.sh Routes` für einen Teil.
 - `Pruefung.iOS`: dieselben Prüfungen im iPhone-Simulator, nur ohne die echte Bonjour-Suche. `./simulator.sh` (rund 40 s).
   Nicht gleichzeitig mit `pruefen.sh`, denn beide benutzen dieselben Anschlüsse.
+- `Pruefung.Android`: dieselben Prüfungen im Android-Emulator, mit der echten Bonjour-Suche. `./android.sh kern` (gut 1 Minute). Dort liegt auch
+  `funk.py`, der Bluetooth-Teil eines Rechners für den simulierten Funk des Emulators.
 - `Pruefung.Mac`: Gegenstelle für ein echtes iPhone. `./geraet.sh "iPhone 13" bauen installieren WlanTraffic` und so weiter, die Schritte
   stehen oben im Skript. Die Testapp heißt auf beiden Geräten „Folienheld-Test“.
 - `Pruefung.Rechner`: Prüfungen beider Apps, ohne Geräte und ohne PowerPoint. `./pruefen-rechner.sh` (rund 15 s),
@@ -28,6 +34,8 @@ Der Wegwerf-Prototyp dazu mit allen Messungen an echten Geräten liegt in `Proto
   `ausgabe/bin/Pruefung.Rechner/release/bilder`. Geht auch gleichzeitig mit `pruefen.sh`.
 - Unter Windows laufen beide bei GitHub, nach jedem Hochladen des Zweigs `alle-systeme` (`.github/workflows/windows.yml`). Dort kommt dazu,
   was es nur unter Windows gibt, und `start.ps1` startet und bedient die fertige App. Bilder davon hängen 5 Tage lang am Durchlauf.
+- `global.json` legt die Fassung von .NET fest, damit GitHub und der Mac dasselbe bauen. Die Werkzeuge für Handys stehen absichtlich nicht darin:
+  Mit ihnen ließe sich nirgends mehr bauen, wo sie fehlen. Die passende Fassung ist 10.0.405.2.
 
 ## So benutzen ihn die Apps
 
@@ -98,6 +106,10 @@ Ein Symbol neben der Uhr, am Mac in der Menüleiste, dazu zwei Fenster. Beim ers
 Fenster, läuft die App weiter; ein zweiter Start holt es wieder hervor. Adminrechte braucht sie nicht, auch keine Freigabe in der Firewall,
 denn sie nimmt keine Verbindungen an.
 
+Ist kein Handy verbunden, sucht der Rechner dauernd, und das Fenster sagt, was zu tun ist: Folienheld am Handy öffnen, oder dort wechseln, wenn
+es gerade an einem anderen Rechner ist (`Elsewhere`). Einen Knopf zum Verbinden gibt es absichtlich nicht: Ist die App am Handy zu, bewirkte er
+nichts, und sonst könnte jemand an einem anderen Rechner das Handy mitten in der Stunde wegholen.
+
 Unter Windows steht sie nur dort, kein Fenster hat einen Knopf in der Taskleiste. Verkleinern gibt es deshalb nicht, davon bliebe nur ein Rest
 unten links am Bildschirm. Neue Symbole versteckt Windows hinter dem kleinen Pfeil, und nur der Benutzer kann das ändern. Beim allerersten
 Schließen sagt deshalb ein kleines Fenster über der Uhr, wo die App zu finden ist (`TrayHint`), außer es läuft gerade eine Show.
@@ -132,7 +144,10 @@ Sie sieht aus wie die jetzige iPhone-App und bedient sich auch so. Anders sind d
   nächsten fünf, bei offener Übersicht alle. Sie liegen im Zwischenspeicher, den das System leeren darf, immer nur die der letzten Präsentation.
 - **Erlaubnisse:** Nach der Kamera fragt das System bei „Rechner koppeln“, nach WLAN und Bluetooth erst, wenn der Code gelesen ist. Bis dahin
   bleibt beides aus. Ob eine Erlaubnis fehlt, verrät iOS nicht. Kommt 8 s lang kein Rechner, nennt die App deshalb alles, was fehlen kann:
-  dasselbe WLAN, Bluetooth oder eine Erlaubnis.
+  dasselbe WLAN, Bluetooth oder eine Erlaubnis. Android braucht fürs WLAN keine, für Bluetooth ab Version 12 die für „Geräte in der Nähe“. Danach
+  fragt die App je Start höchstens einmal, ohne sie geht alles nur im WLAN.
+- **Zurück-Geste (Android):** schließt die Übersicht oder die Liste, sonst verlässt sie die App. Nur während einer Show tut sie nichts, denn zu
+  leicht streift man den Rand.
 - **Demo:** „Ohne Rechner ausprobieren“ spielt den Rechner nach, auch für die Prüfer der App Stores.
 - **Mitarbeit:** Ein Tippen zählt erst nach 0,3 s, denn doppelt tippen nimmt eine Meldung zurück. Die Zahl wechselt und das Handy vibriert,
   sobald der Rechner sie bestätigt.
@@ -140,8 +155,8 @@ Sie sieht aus wie die jetzige iPhone-App und bedient sich auch so. Anders sind d
 Eigenheiten von Avalonia, die Zeit gekostet haben: Eine Rundung über der halben Höhe ergibt eine Ellipse (`Parts.Round`). Gedrückte und
 gesperrte Knöpfe färbt das Thema um, darum haben sie eine eigene Vorlage (`Parts.Flat`). Eine Farbe aus `Tint` kommt beim Wechsel zwischen hell
 und dunkel wieder und überschreibt, was man direkt gesetzt hat. Bei der Systemschrift nimmt es für jede Stärke und Größe die Abstände der
-normalen in 28 Punkt, Überschriften stehen dann viel zu eng; `Handy.iOS/SystemFont.cs` gleicht das an Apples Ausgabe an. Android hat ebenfalls
-eine variable Systemschrift, dort zuerst dasselbe prüfen.
+normalen in 28 Punkt, Überschriften stehen dann viel zu eng; `Handy.iOS/SystemFont.cs` gleicht das an Apples Ausgabe an. Mit Googles Roboto
+stimmen die Abstände. Samsung und andere bringen eigene Schriften mit, das zeigt erst ein echtes Gerät.
 
 ## Was geprüft ist und was nicht
 
@@ -152,6 +167,14 @@ Ruhe 0,1 s Rechenzeit in 8 s. Das Fenster der Kamera geht dort auf und wieder zu
 absichtlich eingebaute Fehler schlugen die Prüfungen an. Auf einem echten iPhone 13 klappen seit dem 26.12.2026 QR-Code, Koppeln, WLAN und
 Bluetooth mit einem Windows-PC und einem Mac, auch der Laserpointer sitzt richtig. Offen sind dort Vibration, Drehen und Akku. Die
 Schriftgröße aus den Einstellungen übernimmt sie nicht, und wie gut VoiceOver damit klappt, ist ungeprüft; beides kann die jetzige App besser.
+
+**Die App für Android** lief bisher nur im Emulator, als Auslieferungsfassung unter Android 16 und Android 10, noch nie auf einem echten Handy. Geprüft
+sind dort: mit der Kamera den QR-Code vom Bild lesen, einen fremden ablehnen, koppeln, blättern, Zurück-Geste, verlassen, nach der Rückkehr in 0,2 bis
+0,4 s wieder verbunden, Neustart ohne neues Koppeln, in Ruhe 0,1 bis 0,2 s Rechenzeit in 8 s; dazu hell und dunkel, hoch und quer, Handy- und
+Tabletgröße. Bluetooth nur unter Android 16 im simulierten Funk, mit Googles Bumble als Rechner: beide Fragen nach der Erlaubnis, koppeln, Folien und
+Notizen, Wechsel ins WLAN und nach 0,4 s zurück, wenn es ausfällt, Bluetooth aus und wieder an. Offen sind echter Funk (Tempo, Reichweite, Stabilität),
+Bluetooth unter Android 10 und 11, eine echte Kamera, Vibration, Akku und TalkBack. Die Knöpfe sind für Vorleseprogramme benannt, denn so findet sie
+auch die Prüfung.
 
 **Die App für Windows** läuft bei GitHub auf Windows Server mit Intel/AMD und Windows 11 mit ARM: startet, zeigt ihr Fenster, versteckt es
 beim Schließen, beim ersten Mal mit dem Hinweis über der Uhr, hat keinen Knopf in der Taskleiste, braucht im Hintergrund keine messbare
@@ -165,7 +188,7 @@ spielt: koppeln, Notizen, Bilder aus dem PDF, blättern, Laserpunkt (auch nach 1
 neues Koppeln, Start wie bei der Anmeldung, beenden. Der Bildschirm bleibt während der Show an. Was das Handy sieht, prüft `pruefen-rechner.sh` mit
 denselben Abläufen wie für Windows. Auf 5 absichtlich eingebaute Fehler schlugen die Prüfungen an.
 
-Den Kern geprüft auf dem Mac, im iPhone-Simulator und unter Windows (bei GitHub, Windows Server mit Intel/AMD und Windows 11 mit ARM):
+Den Kern geprüft auf dem Mac, im iPhone-Simulator, im Android-Emulator und unter Windows (bei GitHub, Windows Server mit Intel/AMD und Windows 11 mit ARM):
 offizielle Noise-Testdaten für beide Muster; dieselben Muster mit P-256 gegen eine zweite, unabhängige Umsetzung mit Apples CryptoKit
 (`Pruefung/gegenprobe.swift`); jedes veränderte, wiederholte, verschluckte oder vertauschte Paket fällt auf; Angriffe mit abfotografiertem
 Code; Störer; Funkloch; 20-mal zurück in die App; Wechsel der Wege; zwei Handys; zwei Rechner, auch nur über Bluetooth; alte und neue Version;
@@ -203,7 +226,8 @@ Noch offen, weil dafür Geräte oder die fertigen Apps nötig sind:
   sobald der Windows-Laptop wieder da ist.
 - **Bluetooth unter Windows:** Koppeln, Verlassen der App und Zurückkommen klappen am echten PC. Verzögerung, Folienbilder und Dauerlast sind
   mit der App noch nicht gemessen. Bei GitHub zeigt sich nur, dass sie ohne Bluetooth nicht stolpert.
-- **Android:** noch nichts gelaufen.
+- **Android auf einem echten Handy:** siehe oben. Die App läuft nur auf Geräten mit 64 Bit. Sehr billige haben manchmal ein Android mit 32 Bit, dafür
+  müsste sie `android-arm` mitbringen.
 - **Andere Netze:** Gemessen ist nur das WLAN, das dieser Mac selbst freigibt. Schul-WLAN, Router und Hotspot des Handys fehlen.
 - **Akku:** Was der Takt des Rechners das Handy kostet, ist nicht gemessen.
 - Eine Prüfung durch Fachleute hat die Verschlüsselung nicht hinter sich.
@@ -218,6 +242,8 @@ Bluetooth:
 - Ob sich das Handy bemerkbar machen soll, sagt `Phone.Findable`, bei jedem `Changed` neu.
 - Apple: Alles auf einer Warteschlange aufrufen, auch das Senden. Von anderen Threads aus meldete macOS unter Last nach 20 bis 40 s nicht
   mehr, dass der Funk wieder etwas annimmt. Und der Mac findet auch iPhones, deren App schläft. Die muss er übergehen, siehe `ComputerRadio`.
+- Android: Es darf immer nur eine Nachricht unterwegs sein, die nächste erst nach `OnNotificationSent`, sonst geht sie verloren. Und länger als 512 Byte
+  darf keine sein, auch wenn die Verbindung mehr fasst; das begrenzt `Packets` für alle.
 - Windows: Bluetooth auf einem Hintergrund-Thread (MTA) anlegen und benutzen, auf dem Oberflächen-Thread kommen Nachrichten oft nicht an.
   Das Geräte-Objekt offen halten, sonst dauert die Rückkehr 3–4 s statt 1 s. Beides gemessen, siehe Prototyp.
 - Windows: Nach jeder Leitung die Ereignisse (`ValueChanged`, `ConnectionStatusChanged`) abmelden und alles freigeben, sonst halten sich
@@ -227,9 +253,15 @@ Bluetooth:
 
 Handy:
 - `Stop()` erst im Hintergrund aufrufen, nicht schon, wenn ein Systemdialog die App verdeckt. Es bricht sonst eine laufende Kopplung ab.
-- Android: Bonjour über den NsdManager anmelden, das kann `Phone` nur auf Apple-Geräten selbst.
+- Android: Die Bonjour-Anmeldung übergibt die App in `Phone.Announce`, bevor `Phone` startet. Selbst kann es das nur auf Apple-Geräten.
+- Android: Die neue Brücke von Java zu C# (`AndroidEnableMarshalMethods`) ist abgeschaltet. Mit ihr stürzte die Auslieferungsfassung unter Android 10
+  beim Start ab, die zum Testen aber nicht. Deshalb immer die Auslieferungsfassung prüfen.
+- Android: Zielt die App einmal auf Android 17 (API 37), braucht sie für das WLAN die Erlaubnis
+  [`ACCESS_LOCAL_NETWORK`](https://developer.android.com/privacy-and-security/local-network-permission). Bis dahin ist sie stillschweigend erteilt.
+- Android: Jeder Rechner signiert die App bisher mit einem eigenen Schlüssel zum Testen, und ein Update lässt sich nur mit demselben installieren. Vor
+  der Weitergabe braucht sie einen festen, der gut gesichert ist: Geht er verloren, gibt es keine Updates mehr.
 - App Store: eine eigene Kennung statt `at.folienheld.pruefung`, ein Datenschutz-Manifest (`PrivacyInfo.xcprivacy`), Links zu Webseite und
-  Datenschutzerklärung und die Lizenztexte der benutzten Pakete. All das fehlt noch.
+  Datenschutzerklärung und die Lizenztexte der benutzten Pakete, unter Android auch von ZXing und AndroidX. All das fehlt noch.
 
 Mac:
 - Zum Weitergeben fehlen eine eigene Kennung, die Signatur für fremde Macs samt Beglaubigung durch Apple und dafür das Recht

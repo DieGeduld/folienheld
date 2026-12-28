@@ -34,6 +34,7 @@ sealed class Cipher(byte[] key)
 
     public byte[] Seal(ReadOnlySpan<byte> plain, ReadOnlySpan<byte> context = default)
     {
+        if (plain.IsEmpty) plain = Array.Empty<byte>();   // Zeigt „leer“ nirgendwohin, beendet Android die ganze App.
         var locked = new byte[plain.Length + Overhead];
         aes.Encrypt(Nonce(), plain, locked.AsSpan(0, plain.Length), locked.AsSpan(plain.Length), context);
         return locked;

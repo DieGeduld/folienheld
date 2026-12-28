@@ -48,11 +48,19 @@ sealed class ShowPage : UserControl
         remote.Overview = open;
     }
 
+    /// Die Zurück-Geste von Android. false: Hier geht es nicht weiter zurück. Während einer Präsentation verlässt sie die App nicht: Zu leicht streift man den Rand.
+    public bool GoBack()
+    {
+        if (slides.IsVisible) Overview(false);
+        else return remote.State?.Phase == Phase.Showing;
+        return true;
+    }
+
     public void Refresh()
     {
         if (remote.State is not { } state) return;
         offline.IsVisible = !remote.Online;
-        lost.Text = remote.TooOld ?? "Verbindung unterbrochen, verbinde neu …";
+        lost.Text = remote.TooOld ?? "Verbindung unterbrochen, verbinde neu\u00A0…";
         demo.IsVisible = remote.InDemo;
         trouble.IsVisible = remote.Problem != "";
         problem.Text = remote.Problem;

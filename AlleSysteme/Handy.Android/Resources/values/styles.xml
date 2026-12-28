@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <style name="Folienheld" parent="@style/Theme.AppCompat.DayNight.NoActionBar">
+    <item name="android:windowBackground">@color/blatt</item>   <!-- sonst blitzt es beim Öffnen grau auf -->
+  </style>
+  <color name="blatt">#FFFFFF</color>
+</resources>

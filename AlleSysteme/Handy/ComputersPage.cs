@@ -10,11 +10,12 @@ namespace Folienheld;
 /// Rechner koppeln, wechseln und entfernen. Steht auch da, solange keiner verbunden ist.
 sealed class ComputersPage : UserControl
 {
-    /// Erst dann liegt es wohl an einer Erlaubnis. iOS verrät nicht, ob sie fehlt.
+    /// Erst dann liegt es wohl an einer Erlaubnis. Ein iPhone verrät nicht, ob sie fehlt.
     static readonly TimeSpan Long = TimeSpan.FromSeconds(8);
 
     readonly Remote remote;
     readonly Action close;
+    readonly IHandset handset;
     readonly string me;
     readonly TextBlock title = Text(size: 30, weight: FontWeight.Bold), number = Text(size: 72, weight: FontWeight.Bold), text = Text(size: 17), hint = Text(size: 15, color: "Quiet"), trouble = Text(size: 15, color: "Warn");
     readonly StackPanel list = new() { Spacing = 10 };
@@ -26,7 +27,7 @@ sealed class ComputersPage : UserControl
 
     public ComputersPage(Remote remote, IHandset handset, Action close)
     {
-        (this.remote, this.close, me) = (remote, close, handset.Name);
+        (this.remote, this.close, this.handset, me) = (remote, close, handset, handset.Name);
         number.LetterSpacing = 10;
         number.HorizontalAlignment = HorizontalAlignment.Center;
         back = Parts.Plain(new StackPanel { Orientation = Orientation.Horizontal, Spacing = 4, Children = { Parts.Icon(Parts.Back, 20, 2.6, "Link"), Text("Zurück", 17, color: "Link") } }, Back).Named("Zurück");
@@ -61,6 +62,15 @@ sealed class ComputersPage : UserControl
     /// Aufrufen, sobald die Seite wieder erscheint: Nichts soll vom letzten Mal übrig sein.
     public void Open() => (removing, tried, failed, problem) = (false, null, null, null);
 
+    /// Die Zurück-Geste von Android. false: Hier geht es nicht weiter zurück.
+    public bool GoBack()
+    {
+        if (cancel.IsVisible) remote.Phone.Cancel();
+        else if (back.IsVisible) Back();
+        else return false;
+        return true;
+    }
+
     void Remove(bool on)
     {
         removing = on;
@@ -93,13 +103,13 @@ sealed class ComputersPage : UserControl
         var (waiting, comparing, none) = (phone.Step == PairingStep.Waiting, phone.Step == PairingStep.Comparing && phone.Asking is not null, known.Count == 0);
         var searching = !waiting && !comparing && !none && !remote.Online;
         var blocked = (searching || waiting) && remote.Lost > Long;
-        const string ways = "Beide Geräte brauchen dasselbe WLAN oder eingeschaltetes Bluetooth.", permission = "Vielleicht fehlt die Erlaubnis für das lokale Netzwerk oder für Bluetooth.";
+        const string ways = "Beide Geräte brauchen dasselbe WLAN oder eingeschaltetes Bluetooth.";
         (string Title, string? Text, string? Hint) say = comparing ? ("Vergleiche die Zahl", $"Steht sie auch auf „{phone.Asking!.Name}“? Dann klicke dort auf „Ja, stimmt“.", null)
-            : waiting ? ("Verbinde …", $"Fragt dein {me} jetzt nach dem lokalen Netzwerk und nach Bluetooth? Erlaube beides, sonst findet dich der Rechner nicht.", blocked ? $"Das dauert. {ways} {permission}" : null)
+            : waiting ? ("Verbinde …", handset.Asks, blocked ? $"Das dauert. {ways} {handset.Missing}" : null)
             : none ? ("Folienheld", $"Dein {me} steuert PowerPoint am Rechner: Folien, Notizen, Laserpointer und Mitarbeit.", "Öffne Folienheld am Rechner. Dort erscheint ein QR-Code. Tippe dann hier auf „Rechner koppeln“ und halte die Kamera darauf.")
             : removing ? ("Rechner entfernen", "Danach kannst du ihn erst wieder steuern, wenn du ihn neu koppelst.", null)
             : searching ? ($"Suche {(known.FirstOrDefault(k => k.Id == tried) ?? known[0]).Name} …", $"Läuft Folienheld am Rechner? {ways}",
-                blocked ? $"Nichts gefunden? {permission}" : null)
+                blocked ? $"Nichts gefunden? {handset.Missing}" : null)
             : ("Rechner", known.Count > 1 ? $"Dein {me} steuert immer nur einen. Tippe auf einen anderen, um zu wechseln." : null, null);
         title.Say(say.Title);
         text.Say(say.Text);

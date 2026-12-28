@@ -1,6 +1,7 @@
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
+using Avalonia.Interactivity;
 using Avalonia.Threading;
 
 namespace Folienheld;
@@ -18,7 +19,8 @@ public class PhoneApp(IHandset handset) : Application
 
     public override void OnFrameworkInitializationCompleted()
     {
-        if (ApplicationLifetime is ISingleViewApplicationLifetime screen) screen.MainView = new PhoneView(Remote, handset);
+        if (ApplicationLifetime is IActivityApplicationLifetime android) android.MainViewFactory = () => new PhoneView(Remote, handset);   // für jedes Fenster eine neue
+        else if (ApplicationLifetime is ISingleViewApplicationLifetime screen) screen.MainView = new PhoneView(Remote, handset);
         base.OnFrameworkInitializationCompleted();
         Remote.Wake();
     }
@@ -31,6 +33,7 @@ public sealed class PhoneView : UserControl
     readonly IHandset handset;
     readonly ComputersPage computers;
     readonly ShowPage show;
+    TopLevel? window;
     readonly DispatcherTimer clock = new() { Interval = TimeSpan.FromSeconds(1) };
     int pending;
     bool listing;   // Die Liste der Rechner ist offen, obwohl einer verbunden ist.
@@ -45,10 +48,31 @@ public sealed class PhoneView : UserControl
         show = new(remote, handset, () => List(true));
         this.Tint(BackgroundProperty, "Sheet");
         ToolTip.SetServiceEnabled(this, false);   // Die Namen sind für Vorleseprogramme, am Finger störten sie.
-        remote.Changed += () => { if (Interlocked.Exchange(ref pending, 1) == 0) Dispatcher.UIThread.Post(Refresh); };
         clock.Tick += (_, _) => Refresh();
         Refresh();
     }
+
+    protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        base.OnAttachedToVisualTree(e);
+        remote.Changed += Soon;
+        window = TopLevel.GetTopLevel(this);
+        if (window is not null) window.BackRequested += GoBack;
+        Refresh();
+    }
+
+    /// Android baut das Fenster manchmal neu. Dann gibt es auch diese Ansicht neu, und die alte darf nichts mehr tun.
+    protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        remote.Changed -= Soon;
+        if (window is not null) window.BackRequested -= GoBack;
+        clock.Stop();
+        base.OnDetachedFromVisualTree(e);
+    }
+
+    void GoBack(object? _, RoutedEventArgs e) => e.Handled = Content == show ? show.GoBack() : computers.GoBack();
+
+    void Soon() { if (Interlocked.Exchange(ref pending, 1) == 0) Dispatcher.UIThread.Post(Refresh); }
 
     void Refresh()
     {

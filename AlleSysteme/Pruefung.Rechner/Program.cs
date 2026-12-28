@@ -16,9 +16,9 @@ namespace Folienheld.Pruefung
 
         public static async Task<int> Run(string[] only)
         {
-            if (only is ["--simulator", var device])
+            if (only is ["--simulator" or "--android" or "--funk", var with, ..])
             {
-                await Simulator(device);
+                await (only[0] == "--funk" ? ByRadio(new(with), int.Parse(only[2])) : OnDevice(only[0] == "--simulator" ? new IPhone(with) : new Android(with)));
                 Console.WriteLine(failed == 0 ? "Alles in Ordnung." : $"{failed} Prüfungen fehlgeschlagen.");
                 return failed;
             }

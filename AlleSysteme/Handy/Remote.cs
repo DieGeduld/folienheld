@@ -6,11 +6,15 @@ using System.Text.Json.Serialization;
 
 namespace Folienheld;
 
-/// Was jedes System anders macht. Für iPhone und iPad steht es in Handy.iOS, die Prüfungen bilden es nach.
+/// Was jedes System anders macht. Für iPhone und iPad steht es in Handy.iOS, für Android in Handy.Android, die Prüfungen bilden es nach.
 public interface IHandset
 {
-    /// „iPhone“ oder „iPad“, so heißt es hier und am Rechner. Nicht der Name des Geräts, denn der verrät meist den Besitzer.
+    /// „iPhone“, „iPad“, „Handy“ oder „Tablet“, so heißt es hier und am Rechner. Nicht der Name des Geräts, denn der verrät meist den Besitzer.
     string Name { get; }
+    /// Was man dem System erlauben soll, während es zum ersten Mal verbindet
+    string Asks { get; }
+    /// Woran es liegen könnte, wenn das lange nicht klappt
+    string Missing { get; }
     /// Ordner nur für diese App
     string Folder { get; }
     /// Ordner für Folienbilder, den das System leeren darf

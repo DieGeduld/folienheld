@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Dieselbe Zeichnung wie am iPhone, 1024 Punkte groß. Vom Zeichen zeigt Android nur die mittleren zwei Drittel, daher der Rand. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="1536" android:viewportHeight="1536">
+  <group android:translateX="256" android:translateY="256">
+    <path android:fillColor="#FFFFFF" android:pathData="M200,341 h624 a28,28 0 0 1 28,28 v327 a28,28 0 0 1 -28,28 h-624 a28,28 0 0 1 -28,-28 v-327 a28,28 0 0 1 28,-28 z" />
+    <path android:fillColor="#4273EE" android:pathData="M255,400 h314 a23,23 0 0 1 23,23 v0 a23,23 0 0 1 -23,23 h-314 a23,23 0 0 1 -23,-23 v-0 a23,23 0 0 1 23,-23 z" />
+    <path android:fillColor="#DADADA" android:pathData="M247,496 h450 a15,15 0 0 1 15,15 v0 a15,15 0 0 1 -15,15 h-450 a15,15 0 0 1 -15,-15 v-0 a15,15 0 0 1 15,-15 z" />
+    <path android:fillColor="#DADADA" android:pathData="M247,558 h370 a15,15 0 0 1 15,15 v0 a15,15 0 0 1 -15,15 h-370 a15,15 0 0 1 -15,-15 v-0 a15,15 0 0 1 15,-15 z" />
+    <path android:fillColor="#DADADA" android:pathData="M247,620 h270 a15,15 0 0 1 15,15 v0 a15,15 0 0 1 -15,15 h-270 a15,15 0 0 1 -15,-15 v-0 a15,15 0 0 1 15,-15 z" />
+    <path android:fillColor="#FFE7E6" android:pathData="M637,614 a95,95 0 1 1 190,0 a95,95 0 1 1 -190,0 z" />
+    <path android:fillColor="#FFBBBB" android:pathData="M670,614 a62,62 0 1 1 124,0 a62,62 0 1 1 -124,0 z" />
+    <path android:fillColor="#FF4841" android:pathData="M694,614 a38,38 0 1 1 76,0 a38,38 0 1 1 -76,0 z" />
+    <path android:fillColor="#FFE7E6" android:pathData="M719,614 a13,13 0 1 1 26,0 a13,13 0 1 1 -26,0 z" />
+  </group>
+</vector>

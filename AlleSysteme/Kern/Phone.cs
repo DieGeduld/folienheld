@@ -20,6 +20,9 @@ public sealed class Phone(string name, byte[]? saved, Action<byte[]> save, int p
     /// Sonst spränge das Handy Minuten später mitten in der Stunde zu einem Rechner, der gerade erst auftaucht.
     internal TimeSpan Patience { get; set; } = TimeSpan.FromSeconds(20);
 
+    /// Macht den Anschluss im WLAN auffindbar, bis man das Ergebnis freigibt. Android gibt es vor, auf Apple-Geräten macht es der Kern selbst.
+    public static Func<int, IDisposable>? Announce { get; set; }
+
     CancellationTokenSource? awake, scan, wish;
     bool used;       // Seit dem Start der App war schon ein Rechner verbunden.
     long reserved;   // bis dahin gehört das Handy dem zuletzt benutzten
@@ -98,6 +101,7 @@ public sealed class Phone(string name, byte[]? saved, Action<byte[]> save, int p
             try
             {
                 listener.Start();
+                using var found = Announce?.Invoke(port);
                 if (Bonjour.Advertise(port) is var error and not 0) Log?.Invoke($"Bonjour-Anmeldung: Fehler {error}");
                 while (true) _ = Serve(await listener.AcceptSocketAsync(awake));
             }
@@ -224,8 +228,7 @@ public sealed class Phone(string name, byte[]? saved, Action<byte[]> save, int p
     }
 }
 
-/// Macht das Handy im WLAN auffindbar. Über den Systemdienst, denn eigene Multicast-Pakete verlangen auf iOS eine Sondergenehmigung.
-/// Auf Android übernimmt das später der NsdManager.
+/// Macht iPhone und iPad im WLAN auffindbar. Über den Systemdienst, denn eigene Multicast-Pakete verlangen auf iOS eine Sondergenehmigung.
 static class Bonjour
 {
     static readonly Lock gate = new();

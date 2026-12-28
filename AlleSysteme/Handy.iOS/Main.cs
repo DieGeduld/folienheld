@@ -43,6 +43,8 @@ sealed class Handset : IHandset
     PhoneRadio? radio;   // hält die Anmeldung am Leben
 
     public string Name { get; } = UIDevice.CurrentDevice.UserInterfaceIdiom == UIUserInterfaceIdiom.Pad ? "iPad" : "iPhone";
+    public string Asks => $"Fragt dein {Name} jetzt nach dem lokalen Netzwerk und nach Bluetooth? Erlaube beides, sonst findet dich der Rechner nicht.";
+    public string Missing => "Vielleicht fehlt die Erlaubnis für das lokale Netzwerk oder für Bluetooth.";
     public string Folder { get; } = Directory.CreateDirectory(Path(NSSearchPathDirectory.ApplicationSupportDirectory)).FullName;
     public string Cache { get; } = Path(NSSearchPathDirectory.CachesDirectory);
 

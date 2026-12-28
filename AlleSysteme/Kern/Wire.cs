@@ -36,6 +36,9 @@ public sealed class Packets
     /// bestellt es), und das, in das der Rechner schreibt (ohne Antwort).
     public const string Service = "AB759FB1-C844-40C3-813E-8D784E02478E", FromPhone = "AB759FB2-C844-40C3-813E-8D784E02478E", ToPhone = "AB759FB3-C844-40C3-813E-8D784E02478E";
 
+    /// Mehr darf ein Paket nach der Norm nicht enthalten, auch wenn die Verbindung mehr fasst. Android verwirft längere.
+    const int Largest = 512;
+
     readonly Pipe incoming = new(new PipeOptions(pauseWriterThreshold: 0));
     readonly Pipe outgoing = new(new PipeOptions(pauseWriterThreshold: Wire.BluetoothPiece, resumeWriterThreshold: Wire.BluetoothPiece / 2));
     readonly SemaphoreSlim ready = new(0);
@@ -66,7 +69,7 @@ public sealed class Packets
     {
         while (await outgoing.Reader.ReadAsync() is var read && !(read.IsCompleted && read.Buffer.IsEmpty))
         {
-            var piece = read.Buffer.Slice(0, Math.Min(read.Buffer.Length, limit()));
+            var piece = read.Buffer.Slice(0, Math.Min(read.Buffer.Length, Math.Min(limit(), Largest)));
             var packet = System.Buffers.BuffersExtensions.ToArray(piece);
             var since = Stopwatch.GetTimestamp();
             while (!closed && !send(packet))

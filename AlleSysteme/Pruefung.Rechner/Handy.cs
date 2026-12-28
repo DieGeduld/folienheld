@@ -20,6 +20,8 @@ static partial class Checks
     sealed class Hand : IHandset
     {
         public string Name => "iPhone";
+        public string Asks => "Fragt dein iPhone?";
+        public string Missing => "Fehlt die Erlaubnis?";
         public string Folder { get; init; } = Checks.Folder();
         public string Cache { get; init; } = Checks.Folder();
         public byte[]? Pairings { get; set; }

@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Die App für Android: nur, was Google anders macht als Apple. Alles andere steht in Handy. Bauen und prüfen mit android.sh.
+       Bis zur Veröffentlichung heißt sie wie die Testapp am iPhone. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0-android</TargetFramework>
+    <SupportedOSPlatformVersion>29</SupportedOSPlatformVersion>   <!-- Android 10 von 2019. Ab da verschlüsselt jedes Gerät seinen Speicher. -->
+    <AssemblyName>FolienheldHandy</AssemblyName>
+    <RootNamespace>Folienheld</RootNamespace>
+    <ApplicationId>at.folienheld.pruefung</ApplicationId>
+    <ApplicationTitle>Folienheld-Test</ApplicationTitle>
+    <ApplicationDisplayVersion>0.1</ApplicationDisplayVersion>
+    <ApplicationVersion>1</ApplicationVersion>
+    <AndroidManifest>AndroidManifest.xml</AndroidManifest>
+    <RuntimeIdentifiers>android-arm64</RuntimeIdentifiers>
+    <EmbedAssembliesIntoApk>true</EmbedAssembliesIntoApk>   <!-- sonst fehlte beim Installieren die Hälfte -->
+    <AndroidEnableMarshalMethods>false</AndroidEnableMarshalMethods>   <!-- Die neue Brücke von Java zu C# findet Android 10 nicht, die App stürzt dort beim Start ab. -->
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Avalonia.Android" Version="$(AvaloniaVersion)" />
+    <PackageReference Include="ZXing.Net" Version="0.16.11" />
+    <Compile Include="../Funk/Announcement.cs" />
+    <ProjectReference Include="../Handy/Handy.csproj" />
+  </ItemGroup>
+</Project>

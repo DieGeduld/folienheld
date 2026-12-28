@@ -27,7 +27,7 @@ static partial class Checks
         await Task.WhenAll(parts.Select(Try));
         await Try(Lanes);   // allein, denn hier zählen einzelne Millisekunden
         // Allein, denn die Anmeldung bei Bonjour gibt es je App nur einmal, und die Handys der anderen Teile überschreiben sie.
-        if (OperatingSystem.IsMacOS() || OperatingSystem.IsWindows()) await Try(RealBonjour);
+        if (!OperatingSystem.IsIOS()) await Try(RealBonjour);
         print(failed == 0 ? "Alles in Ordnung." : $"{failed} Prüfungen fehlgeschlagen.");
         return failed;
     }

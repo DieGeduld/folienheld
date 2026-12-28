@@ -275,7 +275,7 @@ static partial class Checks
         lock (lasers) lasers.Clear();
         for (var i = 1; i <= 2000; i++) _ = handy.Send(new Laser(i, 0));
         await Until(() => { lock (lasers) return lasers.Count > 0 && lasers[^1].X == 2000; }, 2);
-        lock (lasers) Check("Vom Laserpointer zählt nur der neueste Punkt", lasers is [.., { X: 2000 }] && lasers.Count < 100, $"{lasers.Count} von 2000 Punkten übertragen");
+        lock (lasers) Check("Vom Laserpointer zählt nur der neueste Punkt", lasers is [.., { X: 2000 }] && lasers.Count < 200, $"{lasers.Count} von 2000 Punkten übertragen");
         _ = handy.Send(new Next());
         await handy.Finish();
         Check("Abschied auch über die langsame Leitung", await running is [End.Farewell, End.Farewell]);

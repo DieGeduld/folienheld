@@ -14,8 +14,10 @@ wait $handy || { grep -E 'error|warning' ausgabe/handy-simulator.txt | sort -u; 
 app=ausgabe/simulator/bin/Handy.iOS/debug_iossimulator-arm64/FolienheldHandy.app
 for f in $app/*.dylib $app; do codesign --force --deep --timestamp=none -s - $f 2>/dev/null; codesign --verify $f || exit 1; done
 wait
+xcrun simctl status_bar "$geraet" override --time 09:41 --batteryState charged --batteryLevel 100
 xcrun simctl uninstall "$geraet" at.folienheld.pruefung; xcrun simctl install "$geraet" $app || exit 1
 pruefung=ausgabe/bin/Pruefung.Rechner/release
 $DOTNET_ROOT/dotnet $pruefung/PruefungRechner.dll --simulator "$geraet"; ergebnis=$?
+xcrun simctl status_bar "$geraet" clear
 rm -rf ausgabe/bilder-simulator; mkdir -p ausgabe/bilder-simulator; mv $pruefung/bilder/s*.png ausgabe/bilder-simulator/
 exit $ergebnis
