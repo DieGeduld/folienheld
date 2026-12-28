@@ -97,6 +97,7 @@ sealed class MacDesktop : IDesktop
             return true;
         });
         picture.Template = true;
+        picture.AccessibilityDescription = "Folienheld";   // für VoiceOver
         return picture;
     }
 
