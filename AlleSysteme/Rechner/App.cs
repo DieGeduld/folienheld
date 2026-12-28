@@ -14,6 +14,7 @@ public sealed class App(Station station, bool quiet = false) : Application
     MainWindow main = null!;
     ClassesWindow? classes;
     WindowIcon icon = null!;
+    Action<string>? tip;
     int pending;
 
     public override void Initialize()
@@ -29,8 +30,10 @@ public sealed class App(Station station, bool quiet = false) : Application
         station.Changed += () => { if (Interlocked.Exchange(ref pending, 1) == 0) Dispatcher.UIThread.Post(Refresh); };
 
         if (this.TryGetFeature<IActivatableLifetime>() is { } life) life.Activated += (_, e) => { if (e.Kind == ActivationKind.Reopen) Open(); };   // am Mac noch einmal gestartet
-        if (!station.ShowIcon(main.Toggle, main.Leave))
+        tip = station.ShowIcon(main.Toggle, main.Leave);
+        if (tip is null)
         {
+            tip = text => tray.ToolTipText = text;
             tray.Icon = icon;
             tray.Clicked += (_, _) => main.Toggle();
             tray.Menu = [Item("Folienheld öffnen", Open), Item("Klassen und Mitarbeit …", ShowClasses), new NativeMenuItemSeparator(), Item("Beenden", () => _ = Quit())];
@@ -56,7 +59,7 @@ public sealed class App(Station station, bool quiet = false) : Application
         pending = 0;
         main.Refresh();
         classes?.Refresh();
-        tray.ToolTipText = station.Computer.Peer is { } peer ? $"Folienheld, verbunden mit {peer.Name}" : "Folienheld, kein Handy verbunden";
+        tip!(station.Computer.Peer is { } peer ? $"Folienheld, verbunden mit {peer.Name}" : "Folienheld, kein Handy verbunden");
     }
 
     public void Open() => main.Open();

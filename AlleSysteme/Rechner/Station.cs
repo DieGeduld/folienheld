@@ -26,8 +26,8 @@ public interface IDesktop
     /// Steht die App nur neben der Uhr, ohne Knopf in der Taskleiste? Am Mac steht sie in der Menüleiste.
     bool InTray => true;
     /// Zeigt das Symbol der App. Nur der Mac braucht ein eigenes: Das von Avalonia meldet dort keine Klicks und verrät nicht, wo es steht.
-    /// `away`: Jemand klickt woandershin.
-    bool ShowIcon(Action click, Action away) => false;
+    /// `away`: Jemand klickt woandershin. Zurück kommt, womit sich der Hinweistext am Symbol ändern lässt.
+    Action<string>? ShowIcon(Action click, Action away) => null;
     /// Rückt ein Fenster an das Symbol: gleich über die Uhr, am Mac darunter. Die Leiste von Windows kann auch oben oder an der Seite liegen.
     void Place(Window window)
     {
@@ -113,7 +113,7 @@ public sealed class Station
     public bool InTray => desktop.InTray;
     public (string Text, Action Allow)? Wish => desktop.Wish;
     public Updater? Updates => desktop.Updates;
-    public bool ShowIcon(Action click, Action away) => desktop.ShowIcon(click, away);
+    public Action<string>? ShowIcon(Action click, Action away) => desktop.ShowIcon(click, away);
     public void Place(Window window) => desktop.Place(window);
 
     public void Start() => work = Task.WhenAll(Computer.Run(running.Token), Show.Run(running.Token));

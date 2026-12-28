@@ -13,6 +13,7 @@ Add-Type -Namespace Win -Name U -MemberDefinition @'
 [DllImport("user32")] public static extern int GetWindowLong(IntPtr window, int index);
 [DllImport("user32")] public static extern IntPtr GetWindow(IntPtr window, uint which);
 [DllImport("user32")] public static extern bool GetWindowRect(IntPtr window, out Rect rect);
+[DllImport("user32")] public static extern IntPtr GetForegroundWindow();
 [DllImport("user32")] public static extern void mouse_event(uint what, int x, int y, uint data, IntPtr more);
 public struct Rect { public int Left, Top, Right, Bottom; }
 '@
@@ -41,7 +42,15 @@ function Ecke($titel) {
     $rechts = $frei.Right - $o.Right; $unten = $frei.Bottom - $o.Bottom; $script:abstand = "$rechts und $unten Punkte vom Rand"
     $rechts -ge 0 -and $rechts -lt 40 -and $unten -ge 0 -and $unten -lt 40 -and $o.Top -ge $frei.Top
 }
-function Daneben { [Windows.Forms.Cursor]::Position = '60,300'; [Win.U]::mouse_event(2, 0, 0, 0, 0); [Win.U]::mouse_event(4, 0, 0, 0, 0); Start-Sleep 1 }   # ein echter Mausklick links am Bildschirm
+# Echte Mausklicks: irgendwo links am Bildschirm und aufs Symbol neben der Uhr
+function Maus($x, $y) { [Windows.Forms.Cursor]::Position = "$x,$y"; [Win.U]::mouse_event(2, 0, 0, 0, 0); Start-Sleep -Milliseconds 80; [Win.U]::mouse_event(4, 0, 0, 0, 0); Start-Sleep 1 }
+function Daneben { Maus 60 300 }
+function Symbol {
+    $leiste = [Windows.Automation.AutomationElement]::FromHandle([Win.U]::FindWindow('Shell_TrayWnd', [NullString]::Value))
+    $alle = $leiste.FindAll('Descendants', [Windows.Automation.Condition]::TrueCondition); $wir = $alle | Where-Object { $_.Current.Name -like 'Folienheld*' } | Select-Object -First 1
+    if (-not $wir) { "Symbol nicht gefunden, dort stehen: $(($alle | ForEach-Object { $_.Current.Name } | Where-Object { $_ }) -join ', ')"; return }
+    $o = $wir.Current.BoundingRectangle; Maus ([int]($o.X + $o.Width / 2)) ([int]($o.Y + $o.Height / 2))
+}
 function Sagt($text) {
     $f = Fenster; if (-not $f) { return $false }
     [bool][Windows.Automation.AutomationElement]::FromHandle($f).FindFirst('Descendants', (New-Object Windows.Automation.PropertyCondition ([Windows.Automation.AutomationElement]::NameProperty), $text))
@@ -51,7 +60,7 @@ function Warte($bis, $s = 15) { $t = [Diagnostics.Stopwatch]::StartNew(); while 
 
 $app = Start-Process app/Folienheld.exe -PassThru
 $s = Warte { Fenster }
-Pruefe 'App startet und klappt auf' (Fenster) "$s s"
+Pruefe 'App startet und klappt auf' (Fenster) "$s s, vorn: $([Win.U]::GetForegroundWindow() -eq (Fenster))"
 Pruefe 'Kein Knopf in der Taskleiste, kein Verkleinern' (-not (Taskleiste 'Folienheld') -and -not (Verkleinern 'Folienheld'))
 Start-Sleep 2; Bild 'App 1 Start'
 Pruefe 'Es steht unten rechts über der Uhr' (Ecke 'Folienheld') $abstand
@@ -62,10 +71,10 @@ Pruefe 'Ein zweiter Start endet von selbst' $zweite.WaitForExit(10000)
 Start-Sleep 1; Klick 'Folienheld' 'Abbrechen'; Start-Sleep 1
 Pruefe 'Auch die kleinere Übersicht steht über der Uhr' (Ecke 'Folienheld') $abstand
 Bild 'App 1 Übersicht'
-# Auf der Maschine mit ARM liegt die Ersteinrichtung von Windows über allem. Dort kommt die App nie nach vorn, und kein Klick geht daneben.
-Daneben; $s = Warte { -not (Fenster) -and (Fenster $hinweis) } 15
-$wie = if ($art -eq 'win-arm64') { 'Kommt es nicht nach vorn, klappt es von selbst zu' } else { 'Ein Klick daneben klappt es zu' }
-Pruefe "$wie, beim ersten Mal kommt der Hinweis, die App läuft" (-not (Fenster) -and (Fenster $hinweis) -and -not $app.HasExited) "$s s"
+# Auf der Maschine mit ARM liegt die Ersteinrichtung von Windows über allem. Dort kommt kein Mausklick an.
+if ($art -eq 'win-arm64') { Schliesse } else { Daneben }
+$s = Warte { -not (Fenster) -and (Fenster $hinweis) } 5
+Pruefe 'Daneben geklickt: zugeklappt, beim ersten Mal kommt der Hinweis, die App läuft' (-not (Fenster) -and (Fenster $hinweis) -and -not $app.HasExited) "$s s"
 Pruefe 'Der Hinweis steht unten rechts über der Uhr' (Ecke $hinweis) $abstand
 Start-Sleep 1; Bild 'App 2 Hinweis'
 Schliesse $hinweis; [void](Warte { -not (Fenster $hinweis) } 5)
@@ -89,6 +98,19 @@ Pruefe 'Lief bis zum Schluss' ($app.WaitForExit(5000) -and $app.ExitCode -eq -1)
 $app = Start-Process app/Folienheld.exe --leise -PassThru   # so startet Windows sie beim Anmelden
 Start-Sleep 4
 Pruefe 'Beim Anmelden gestartet: läuft, aber ohne Fenster' (-not $app.HasExited -and -not (Fenster))
+if ($art -ne 'win-arm64') {
+    # Neue Symbole versteckt Windows hinter dem kleinen Pfeil. Hier holt es die Prüfung hervor, sonst zieht es der Benutzer heraus.
+    Get-ChildItem 'HKCU:\Control Panel\NotifyIconSettings' | Where-Object { $_.GetValue('ExecutablePath') -like '*Folienheld.exe' } | Set-ItemProperty -Name IsPromoted -Value 1
+    Start-Sleep 2; Symbol; Pruefe 'Ein Klick aufs Symbol klappt es auf' (Fenster)
+    if (Fenster) { Klick 'Folienheld' 'Abbrechen' }; Start-Sleep 1; Bild 'App 4 am Symbol'
+    Symbol; Pruefe 'Noch ein Klick aufs Symbol klappt es zu, und es bleibt zu' (-not (Fenster))
+    Symbol; Pruefe 'Und der nächste wieder auf' (Fenster)
+    if (Fenster) { Klick 'Folienheld' 'Abbrechen' }; Start-Sleep 1; Daneben   # Jetzt ist ein anderes Programm vorn.
+    # Wie nach einem Update: Es klappt auf, darf aber nicht nach vorn. Bei einem zweiten Start erlaubt es dieser.
+    [void][Threading.EventWaitHandle]::OpenExisting('Local\Folienheld').Set(); [void](Warte { Sagt 'Abbrechen' }); $vorn = [Win.U]::GetForegroundWindow() -eq (Fenster)
+    if (Fenster) { Klick 'Folienheld' 'Abbrechen' }; Start-Sleep 1; $da = Fenster; $s = Warte { -not (Fenster) }
+    Pruefe 'Kommt es nicht nach vorn, klappt es von selbst zu' ($da -and -not $vorn -and -not (Fenster)) "$s s, vorn: $vorn"
+}
 Start-Process app/Folienheld.exe; [void](Warte { Fenster } 10)
 Pruefe 'Von Hand gestartet: Fenster da' (Fenster)
 Schliesse; [void](Warte { -not (Fenster) } 5); Start-Sleep 1

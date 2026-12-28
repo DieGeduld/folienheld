@@ -74,15 +74,15 @@ sealed class MacDesktop : IDesktop
     NSStatusItem? icon;
     NSObject? clicks;
 
-    public bool ShowIcon(Action click, Action away)
+    public Action<string>? ShowIcon(Action click, Action away)
     {
         icon = NSStatusBar.SystemStatusBar.CreateStatusItem(NSStatusItemLength.Square);
         var button = icon.Button!;
-        (button.Image, button.ToolTip) = (Outline(), "Folienheld");
+        button.Image = Outline();
         button.Activated += (_, _) => click();
         // Klicks in andere Programme. Ein anderes Symbol in der Menüleiste nimmt diesem Fenster nicht einmal die Tastatur weg.
         clicks = NSEvent.AddGlobalMonitorForEventsMatchingMask(NSEventMask.LeftMouseDown | NSEventMask.RightMouseDown, _ => away());
-        return true;
+        return text => button.ToolTip = text;
     }
 
     /// Das Bild der App als Umriss: eine Folie mit dem Laserpunkt. Der Mac färbt es passend zur Menüleiste ein.
