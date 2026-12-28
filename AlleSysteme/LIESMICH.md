@@ -218,19 +218,22 @@ Notizen, Wechsel ins WLAN und nach 0,4 s zurück, wenn es ausfällt, Bluetooth a
 Bluetooth unter Android 10 und 11, eine echte Kamera, Vibration, Akku und TalkBack. Die Knöpfe sind für Vorleseprogramme benannt, denn so findet sie
 auch die Prüfung.
 
-**Die App für Windows** läuft bei GitHub auf Windows Server mit Intel/AMD und Windows 11 mit ARM: startet, klappt über der Uhr auf und bei einem
-echten Mausklick daneben zu, beim ersten Mal mit dem Hinweis, bleibt beim Koppeln offen, hat keinen Knopf in der Taskleiste, braucht im Hintergrund keine messbare
-Rechenzeit. PowerPoint spielt dort ein zweites Programm, das sich wie das echte bei Windows anmeldet und die Eigenheiten nachmacht, die am
-echten gemessen sind. Geprüft sind auch Laserpunkt (Ort, Farbe, Klicks gehen durch, nach 1 s weg; nur auf dem Server, sonst liegt dort ein
-Fenster von Windows davor), verschlüsselte Kopplungen und der Start beim Anmelden. Auf 15 absichtlich eingebaute Fehler schlugen die Prüfungen
-an. Auch ein Update macht sie dort wie ein Benutzer, nur von einem nachgebauten GitHub: am selben Ort, Einstellungen und fremde Dateien im Ordner
-unberührt, trotz Doppelklick mittendrin. Startet die neue Version nicht, läuft die alte weiter. Hält ein anderes Programm eine Datei fest, kommen
-alle schon getauschten zurück, und die alte startet wieder. Auf 11 absichtlich eingebaute Fehler im Update schlugen die Prüfungen an.
+**Die App für Windows** läuft bei GitHub auf Windows Server mit Intel/AMD und Windows 11 mit ARM: startet, klappt über der Uhr auf, zeigt beim ersten
+Zuklappen den Hinweis, bleibt beim Koppeln offen, hat keinen Knopf in der Taskleiste, braucht im Hintergrund keine messbare Rechenzeit. Auf dem Server
+klickt die Prüfung dafür mit der Maus, aufs Symbol und daneben, und lässt es auch einmal hinter einem anderen Programm aufklappen. Auf der Maschine
+mit ARM liegt die Ersteinrichtung von Windows über allem, dort kommt kein Klick an. PowerPoint spielt dort ein zweites Programm, das sich wie das
+echte bei Windows anmeldet und die Eigenheiten nachmacht, die am echten gemessen sind. Geprüft sind auch Laserpunkt (Ort, Farbe, Klicks gehen durch,
+nach 1 s weg; auch das nur auf dem Server), verschlüsselte Kopplungen und der Start beim Anmelden. Auf 15 absichtlich eingebaute Fehler schlugen die
+Prüfungen an. Auch ein Update macht sie dort wie ein Benutzer, nur von einem nachgebauten GitHub: am selben Ort, Einstellungen und fremde Dateien im
+Ordner unberührt, trotz Doppelklick mittendrin. Startet die neue Version nicht, läuft die alte weiter. Hält ein anderes Programm eine Datei fest,
+kommen alle schon getauschten zurück, und die alte startet wieder. Auf 11 absichtlich eingebaute Fehler im Update schlugen die Prüfungen an.
 
 **Die App für den Mac** ist dort als fertige, signierte App gelaufen, mit einem nachgebildeten Handy im WLAN und einem Skript, das PowerPoint nur
 spielt: koppeln, Notizen, Bilder aus dem PDF, blättern, Laserpunkt (auch nach 1 s ohne Nachricht weg), schließen und wieder öffnen, Neustart ohne
-neues Koppeln, Start wie bei der Anmeldung, beenden. Der Bildschirm bleibt während der Show an. Was das Handy sieht, prüft `pruefen-rechner.sh` mit
-denselben Abläufen wie für Windows. Auf 5 absichtlich eingebaute Fehler schlugen die Prüfungen an.
+neues Koppeln, Start wie bei der Anmeldung, beenden. Mit echten Mausklicks geprüft ist auch das Aufklappen: unter dem Symbol, am zweiten Bildschirm,
+über einem Vollbild; zu mit einem Klick daneben, auf ein anderes Symbol, noch einmal aufs eigene und mit Esc, und danach hat das vorige Programm die
+Tastatur wieder. Der Bildschirm bleibt während der Show an. Was das Handy sieht, prüft `pruefen-rechner.sh` mit denselben Abläufen wie für Windows.
+Auf 5 absichtlich eingebaute Fehler schlugen die Prüfungen an.
 
 Den Kern geprüft auf dem Mac, im iPhone-Simulator, im Android-Emulator und unter Windows (bei GitHub, Windows Server mit Intel/AMD und Windows 11 mit ARM):
 offizielle Noise-Testdaten für beide Muster; dieselben Muster mit P-256 gegen eine zweite, unabhängige Umsetzung mit Apples CryptoKit

@@ -103,7 +103,7 @@ sealed class MainWindow : Window
         Show();
         Activate();
         // Nach einem Update klappt es auf, während man vielleicht längst woanders arbeitet. Windows holt es dann nicht nach vorn, und kein Klick daneben schließt es.
-        DispatcherTimer.RunOnce(() => { if (!IsActive) Leave(); }, TimeSpan.FromSeconds(10));
+        DispatcherTimer.RunOnce(() => { if (!station.InFront(this)) Leave(); }, TimeSpan.FromSeconds(10));
     }
 
     /// Ein Klick aufs Symbol. War es gerade offen, hat es derselbe Klick schon zugeklappt, denn er ging daneben: Dann bleibt es zu.

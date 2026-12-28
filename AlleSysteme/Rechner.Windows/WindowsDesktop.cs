@@ -2,6 +2,7 @@ using System.Diagnostics;
 using System.Runtime.InteropServices;
 using System.Security;
 using System.Security.Cryptography;
+using Avalonia.Controls;
 using Microsoft.Win32;
 
 namespace Folienheld;
@@ -48,6 +49,8 @@ sealed class WindowsDesktop : IDesktop
     public void Laser(double x, double y, double aspect, string color, double size) => laser.Value.Point(x, y, aspect, color, size);
     public void LaserOff() { if (laser.IsValueCreated) laser.Value.Off(); }
 
+    public bool InFront(Window window) => window.TryGetPlatformHandle()?.Handle == GetForegroundWindow();
+
     public byte[] Protect(byte[] data) => ProtectedData.Protect(data, null, DataProtectionScope.CurrentUser);
     public byte[] Unprotect(byte[] data) => ProtectedData.Unprotect(data, null, DataProtectionScope.CurrentUser);
 
@@ -80,6 +83,7 @@ sealed class WindowsDesktop : IDesktop
     [DllImport("ole32", CharSet = CharSet.Unicode)] static extern int CLSIDFromProgID(string name, out Guid id);
     [DllImport("oleaut32")] static extern int GetActiveObject(in Guid id, nint reserved, [MarshalAs(UnmanagedType.IUnknown)] out object app);
     [DllImport("user32", CharSet = CharSet.Unicode)] static extern nint FindWindow(string windowClass, string? title);
+    [DllImport("user32")] static extern nint GetForegroundWindow();
     [DllImport("user32")] static extern bool SetForegroundWindow(nint window);
     [DllImport("user32")] static extern void mouse_event(uint kind, int x, int y, uint data, nint more);
 }

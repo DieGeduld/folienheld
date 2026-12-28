@@ -36,6 +36,8 @@ public interface IDesktop
         var size = PixelSize.FromSize(window.FrameSize ?? window.ClientSize, screen.Scaling);
         window.Position = screen.WorkingArea.BottomRight - new PixelPoint(size.Width, size.Height) - PixelPoint.FromPoint(new(12, 12), screen.Scaling);
     }
+    /// Hat dieses Fenster die Tastatur? Windows sagt einem Fenster auch dann, es sei aktiv, wenn es gar nicht nach vorn durfte.
+    bool InFront(Window window) => window.IsActive;
     /// Was mit einer Erlaubnis des Benutzers besser ginge, und der Weg dorthin. null: nichts, oder er hat es schon erlaubt.
     (string Text, Action Allow)? Wish => null;
     /// null: Hier kann sich die App nicht selbst aktualisieren.
@@ -115,6 +117,7 @@ public sealed class Station
     public Updater? Updates => desktop.Updates;
     public Action<string>? ShowIcon(Action click, Action away) => desktop.ShowIcon(click, away);
     public void Place(Window window) => desktop.Place(window);
+    public bool InFront(Window window) => desktop.InFront(window);
 
     public void Start() => work = Task.WhenAll(Computer.Run(running.Token), Show.Run(running.Token));
 
