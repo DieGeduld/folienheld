@@ -85,7 +85,7 @@ sealed class Radio
         BluetoothLEDevice? device;
         GattDeviceService? service;
         GattCharacteristic? fromPhone, toPhone;
-        BluetoothLEPreferredConnectionParametersRequest? speed;
+        IDisposable? speed;
         bool subscribed;
         int busy;
 
@@ -116,8 +116,9 @@ sealed class Radio
         {
             if (!OperatingSystem.IsWindowsVersionAtLeast(10, 0, 22000)) return true;
             speed?.Dispose();
-            speed = device.RequestPreferredConnectionParameters(BluetoothLEPreferredConnectionParameters.ThroughputOptimized);
-            return speed.Status == BluetoothLEPreferredConnectionParametersRequestStatus.Success;
+            var wish = device.RequestPreferredConnectionParameters(BluetoothLEPreferredConnectionParameters.ThroughputOptimized);
+            speed = wish;
+            return wish.Status == BluetoothLEPreferredConnectionParametersRequestStatus.Success;
         }
 
         public int Limit() => service!.Session.MaxPduSize - 3;

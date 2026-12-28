@@ -509,10 +509,11 @@ static partial class Checks
         using CancellationTokenSource end = new(), stuck = new();
         var (p, c) = Friends();
         var phone = NewPhone(p, port);
+        var turn = new SemaphoreSlim(1);
         async IAsyncEnumerable<Nearby> Scan([EnumeratorCancellation] CancellationToken ct)
         {
+            await turn.WaitAsync(ct);   // immer nur eine Suche, wie in `Radio`
             stuck.Token.WaitHandle.WaitOne();
-            await Task.CompletedTask;
             yield break;
         }
         var computer = new Computer("Rechner", c.Data, d => c.Data = d, port) { Typed = IPAddress.Loopback, Bluetooth = Scan };
