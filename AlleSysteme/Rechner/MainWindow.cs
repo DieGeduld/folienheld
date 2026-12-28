@@ -4,6 +4,7 @@ using Avalonia.Controls.Primitives;
 using Avalonia.Controls.Shapes;
 using Avalonia.Layout;
 using Avalonia.Media;
+using Avalonia.Threading;
 using static Folienheld.Look;
 
 namespace Folienheld;
@@ -24,6 +25,9 @@ sealed class MainWindow : Window
     readonly ProgressBar progress = new() { Height = 4, MinHeight = 4 };
     readonly TextBlock wish = Text(size: 13, color: "Quiet");
     readonly Button allow;
+
+    readonly TextBlock version = Text(size: 12, color: "Quiet");
+    readonly Button update;
 
     readonly TextBlock codeTitle = Text(size: 20, weight: FontWeight.SemiBold);
     readonly QrCode qr = new() { Width = 288, Height = 288 };
@@ -51,6 +55,7 @@ sealed class MainWindow : Window
 
         pair = Look.Button("Handy koppeln", station.Computer.Pair);
         allow = Look.Button("Erlauben …", () => station.Wish?.Allow());
+        update = Look.Button("", () => _ = station.Updates!.Newer is null ? station.Updates.Search() : station.Updates.Install(() => Showing, () => Dispatcher.UIThread.Post(quit)));
         Activated += (_, _) => Refresh();   // zurück aus den Einstellungen des Systems
         home.Children.AddRange([
             Card(new ScrollViewer { MaxHeight = 190, Content = phones }, hint, outdated, pair),   // an einem Rechner im Klassenzimmer koppeln sich viele
@@ -81,6 +86,8 @@ sealed class MainWindow : Window
         Refresh();
     }
 
+    bool Showing => station.Show.State.Phase == Phase.Showing;
+
     static T Wide<T>(T control) where T : Control
     {
         control.HorizontalAlignment = HorizontalAlignment.Stretch;
@@ -96,7 +103,7 @@ sealed class MainWindow : Window
     /// Nach dem ersten Schließen am PC. Sonst sähe es aus, als wäre die App beendet. Nicht während der Show, sonst stünde es am Beamer.
     void Explain()
     {
-        if (!station.InTray || station.Settings.KnowsTray || station.Show.State.Phase == Phase.Showing) return;
+        if (!station.InTray || station.Settings.KnowsTray || Showing) return;
         station.Settings = station.Settings with { KnowsTray = true };
         TrayHint = new(Icon!);
         TrayHint.Closed += (_, _) => TrayHint = null;
@@ -149,7 +156,7 @@ sealed class MainWindow : Window
             station.StartsAtLogin = start.IsChecked == true;
             start.IsChecked = station.StartsAtLogin;
         };
-        return new StackPanel { Spacing = 4, Children = { start, Row(Text($"Schließt du das Fenster, läuft Folienheld {(station.InTray ? "neben der Uhr" : "in der Menüleiste")} weiter.", 12, color: "Quiet"), Look.Button("Beenden", quit)) } };
+        return new StackPanel { Spacing = 8, Children = { start, Row(version, update), Row(Text($"Schließt du das Fenster, läuft Folienheld {(station.InTray ? "neben der Uhr" : "in der Menüleiste")} weiter.", 12, color: "Quiet"), Look.Button("Beenden", quit)) } };
     }
 
     /// Zeigt den neuesten Stand. Nur auf dem Thread der Oberfläche aufrufen.
@@ -185,7 +192,7 @@ sealed class MainWindow : Window
         pair.Content = known.Count == 0 ? "Handy koppeln" : "Weiteres Handy koppeln";
         Set(outdated, computer.Outdated switch
         {
-            Outdated.Here => "Diese App ist zu alt für die App am Handy. Bitte lade die neue Version.",
+            Outdated.Here => $"Diese App ist zu alt für die App am Handy. {(station.Updates is null ? "Bitte lade die neue Version." : "Such unten nach Updates.")}",
             Outdated.There => "Die App am Handy ist zu alt. Bitte aktualisiere sie.",
             _ => null
         });
@@ -207,6 +214,13 @@ sealed class MainWindow : Window
         Set(problem, station.Show.Problem);
         Set(wish, station.Wish?.Text);
         allow.IsVisible = wish.IsVisible;
+
+        var ready = station.Updates?.Newer is not null;
+        version.Text = station.Updates is not { } updates ? $"Version {Updater.Mine.ToString(3)}" : ready && !updates.Busy && Showing ? $"{updates.Text} Aktualisieren geht nach der Präsentation." : updates.Text;
+        update.IsVisible = station.Updates is not null;
+        update.Content = ready ? "Jetzt aktualisieren" : "Nach Updates suchen";
+        update.IsEnabled = station.Updates?.Busy == false && !(ready && Showing);
+        update.Classes.Set("accent", ready);
 
         static void Set(TextBlock block, string? text) => (block.Text, block.IsVisible) = (text, text is not null);
     }

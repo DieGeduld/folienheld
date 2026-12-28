@@ -34,8 +34,8 @@ Der Wegwerf-Prototyp dazu mit allen Messungen an echten Geräten liegt in `Proto
   `./pruefen-rechner.sh Remote Busy` für einzelne Teile. Bilder aller Fenster und aller Ansichten am Handy liegen danach in
   `ausgabe/bin/Pruefung.Rechner/release/bilder`. Geht auch gleichzeitig mit `pruefen.sh`.
 - **Bei GitHub** läuft nach jedem Hochladen `.github/workflows/alle-systeme.yml`, auf jedem Zweig. Unter Windows laufen dort beide Prüfungen, dazu
-  kommt, was es nur unter Windows gibt, und `start.ps1` startet und bedient die fertige App. Der Mac baut seine App und sieht nach, ob sie startet;
-  für iPhone und Android wird nur gebaut. Geprüft werden sie hier mit `handy.sh` und `android.sh`.
+  kommt, was es nur unter Windows gibt, und `start.ps1` startet, bedient und aktualisiert die fertige App. Der Mac baut seine App und sieht nach,
+  ob sie startet; für iPhone und Android wird nur gebaut. Geprüft werden sie hier mit `handy.sh` und `android.sh`.
   Die fertigen Apps für Windows, Mac und Android hängen 5 Tage lang am Durchlauf, laden kann sie jeder mit einem Konto bei GitHub. Sie sind nur zum
   Ausprobieren: ohne Zertifikat, deshalb warnen Windows und macOS davor, und unter Android muss man die vorige zuerst löschen, denn jeder Bau hat dort
   einen eigenen Schlüssel. Die Mac-App von dort nicht auf dem Mac öffnen, auf dem schon die eigene läuft: Beide teilen sich Ordner und Schlüsselbund.
@@ -137,6 +137,34 @@ Schließen sagt deshalb ein kleines Fenster über der Uhr, wo die App zu finden 
 - **Klassen:** Kleiner machen lässt sich ein Sitzplan nur, solange kein Name verloren geht. Eine beschädigte Datei wird beiseitegelegt, nie
   überschrieben.
 
+## Aktualisieren und veröffentlichen
+
+**Unter Windows** holt sich die App neue Versionen selbst (`Rechner/Updater.cs`): Unten im Fenster steht die Version, daneben „Nach Updates suchen“
+und, wenn es eine neuere gibt, „Jetzt aktualisieren“. Nur auf Knopfdruck, von selbst redet sie mit niemandem im Internet. Während einer Show geht
+es nicht.
+
+1. Sie liest bei den Veröffentlichungen auf GitHub `version.txt` (Nummer und Prüfsumme) und lädt dann `Folienheld-Windows.zip` nach
+   `%LOCALAPPDATA%\Folienheld\update`.
+2. Sie startet die neue Version von dort. Die probiert zuerst, ob Windows jede ihrer Dateien zulässt, und meldet sich dann. Kommt binnen 60 s nichts,
+   bleibt alles, wie es war.
+3. Erst dann beendet sich die alte. Die neue legt ihre Dateien an deren Stelle und startet dort (`Rechner.Windows/Handover.cs`). Klappt es bei einer
+   Datei nicht, kommen alle alten zurück. Angefasst werden nur Dateien, die zur App gehören, nie der Ordner als Ganzes: Manche packen sie mitten in
+   ihre Downloads aus. Klassen, Einstellungen und Kopplungen liegen anderswo und bleiben.
+
+**Am Mac** steht nur die Version da. Ohne Developer ID vergisst macOS nach jedem Tausch die Erlaubnisse, siehe `mac-bauen.sh`. **Am Handy** darf
+sich eine App nicht selbst aktualisieren: Apple erlaubt es nur über den App Store, Google für Apps aus dem Play Store nur über diesen.
+
+**Eine neue Version veröffentlichen:** `Version` in `Directory.Build.props` erhöhen, sie gilt für alle Apps. Hochladen, und wenn alles grün ist,
+einen Tag mit derselben Nummer: `git tag v0.3.0 && git push origin v0.3.0`. GitHub prüft noch einmal und legt einen Entwurf mit der geprüften
+Windows-App an. Öffentlich wird er erst mit „Publish release“ auf der Seite der Veröffentlichungen, und erst dann findet ihn die App.
+
+- **Vor der ersten Veröffentlichung:** Auf die Datenschutzseite gehört ein Satz, dass die App auf Knopfdruck bei GitHub nachsieht und GitHub dabei
+  die Internetadresse erfährt.
+- **„Latest“ gilt für das ganze Repository.** Wird hier auch die jetzige App für Mac und iPhone veröffentlicht, dann als „Pre-release“, sonst findet
+  die Windows-App ihre Dateien nicht mehr und hält sich für die neueste.
+- **Vertrauen:** Die Prüfsumme erkennt nur beschädigte Dateien. Wer dieses Repository verwalten darf, kann allen eine neue Version geben. Das ist so
+  sicher wie das Laden von Hand; mehr brächte erst eine Signatur mit einem Schlüssel, der nicht bei GitHub liegt.
+
 ## Die App am Handy
 
 Sie sieht aus wie die jetzige iPhone-App und bedient sich auch so. Anders sind das Koppeln (QR-Code statt Zahl) und der Weg über Bluetooth.
@@ -186,7 +214,8 @@ beim Schließen, beim ersten Mal mit dem Hinweis über der Uhr, hat keinen Knopf
 Rechenzeit. PowerPoint spielt dort ein zweites Programm, das sich wie das echte bei Windows anmeldet und die Eigenheiten nachmacht, die am
 echten gemessen sind. Geprüft sind auch Laserpunkt (Ort, Farbe, Klicks gehen durch, nach 1 s weg; nur auf dem Server, sonst liegt dort ein
 Fenster von Windows davor), verschlüsselte Kopplungen und der Start beim Anmelden. Auf 15 absichtlich eingebaute Fehler schlugen die Prüfungen
-an.
+an. Auch ein Update macht sie dort wie ein Benutzer, nur von einem nachgebauten GitHub: am selben Ort, Einstellungen und fremde Dateien im Ordner
+unberührt, trotz Doppelklick mittendrin; startet die neue Version nicht, läuft die alte weiter.
 
 **Die App für den Mac** ist dort als fertige, signierte App gelaufen, mit einem nachgebildeten Handy im WLAN und einem Skript, das PowerPoint nur
 spielt: koppeln, Notizen, Bilder aus dem PDF, blättern, Laserpunkt (auch nach 1 s ohne Nachricht weg), schließen und wieder öffnen, Neustart ohne

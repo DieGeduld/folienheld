@@ -22,7 +22,7 @@ namespace Folienheld.Pruefung
                 Console.WriteLine(failed == 0 ? "Alles in Ordnung." : $"{failed} Prüfungen fehlgeschlagen.");
                 return failed;
             }
-            Func<Task>[] parts = [Seats, Marks, Damaged, Control, Pairing, Remote, Pictures, Editing, Busy, Return, Slides, Windows, Mac, RemoteMac, PicturesMac, EditingMac];
+            Func<Task>[] parts = [Seats, Marks, Damaged, Control, Pairing, Remote, Pictures, Editing, Busy, Return, Slides, Updates, Replaced, Windows, Mac, RemoteMac, PicturesMac, EditingMac];
 #if WINDOWS
             if (only is ["--powerpoint"]) return PlayPowerPoint();
             parts = [.. parts, Office, Point, Account, NoRadio];

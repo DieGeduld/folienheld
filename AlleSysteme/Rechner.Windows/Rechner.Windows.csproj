@@ -7,7 +7,6 @@
     <EnableWindowsTargeting>true</EnableWindowsTargeting>
     <AssemblyName>Folienheld</AssemblyName>
     <RootNamespace>Folienheld</RootNamespace>
-    <Version>1.0.0</Version>
     <AssemblyTitle>Folienheld</AssemblyTitle>
     <Product>Folienheld</Product>
     <ApplicationIcon>../Rechner/Folienheld.ico</ApplicationIcon>

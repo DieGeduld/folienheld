@@ -30,7 +30,9 @@ static partial class Checks
     static async Task UseWindows()
     {
         var pictures = Directory.CreateDirectory(Path.Combine(AppContext.BaseDirectory, "bilder")).FullName;
-        await using var room = new Room(47707);
+        using var github = new FakeGitHub(47731);
+        github.Publish("99.0.0");
+        await using var room = new Room(47707, updates: new(Folder(), _ => Task.FromResult(false), github.Address));
         var deck = room.Desk.Office!.Open("Planeten.pptx", @"C:\Schule\", Five());
         room.Desk.Office.Close(deck);
         room.Open();
@@ -51,6 +53,10 @@ static partial class Checks
         Check("Fenster: verbunden", await Shown(() => Says(main, "iPhone") && Says(main, "Verbunden über WLAN") && !Says(main, "Zeigt dein Handy")));
         Check("Fenster: keine Präsentation", await Shown(() => Says(main, "Keine Präsentation offen")));
         Picture(main, "3 Verbunden");
+        Check("Fenster: nennt die Version", Says(main, $"Version {Updater.Mine.ToString(3)}"));
+        Click(main, Named<Button>(main, "Nach Updates suchen"));
+        Check("Fenster: Update gefunden", await Shown(() => Says(main, "Version 99.0.0 ist da.") && Named<Button>(main, "Jetzt aktualisieren").IsEffectivelyEnabled));
+        Picture(main, "3 Update");
 
         room.Desk.Office.Decks.Add(deck);
         room.Desk.Office.Active = deck;
@@ -59,6 +65,7 @@ static partial class Checks
         await room.Phone.Send(new Next());
         await room.Phone.Send(new Next());
         Check("Fenster: zeigt die Folie", await Shown(() => Says(main, "Folie 2 von 4, Klick 1 von 2")));
+        Check("Fenster: während der Show kein Update", Says(main, "Aktualisieren geht nach der Präsentation.") && !Named<Button>(main, "Jetzt aktualisieren").IsEffectivelyEnabled);
         Click(main, Named<RadioButton>(main, "Blau"));
         Check("Fenster: Farbe gewählt und gespeichert", room.Station.Settings.LaserColor == "Blau" && File.ReadAllText(Path.Combine(room.Desk.Folder, "einstellungen.json")).Contains("Blau"));
         Click(main, Named<CheckBox>(main, "Beim Anmelden automatisch starten"));
@@ -188,6 +195,9 @@ static partial class Checks
         main = Start(new() { Mac = true });
         main.Close();
         Check("Tray: am Mac bleibt alles, wie es war", main is { ShowInTaskbar: true, CanMinimize: true, IsVisible: false, TrayHint: null });
+        main.Show();
+        Check("Fenster: am Mac nur die Version, kein Update", Says(main, $"Version {Updater.Mine.ToString(3)}") && !Says(main, "Nach Updates suchen"));
+        main.Close();
     }
 
     static bool Says(Window w, string text) => w.GetVisualDescendants().OfType<TextBlock>().Any(t => t.IsEffectivelyVisible && t.Text?.Contains(text) == true);

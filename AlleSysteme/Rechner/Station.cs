@@ -25,6 +25,8 @@ public interface IDesktop
     bool InTray => true;
     /// Was mit einer Erlaubnis des Benutzers besser ginge, und der Weg dorthin. null: nichts, oder er hat es schon erlaubt.
     (string Text, Action Allow)? Wish => null;
+    /// null: Hier kann sich die App nicht selbst aktualisieren.
+    Updater? Updates => null;
     /// Siehe `Computer.Bluetooth`. null: Hier gibt es keins.
     Func<CancellationToken, IAsyncEnumerable<Nearby>>? Bluetooth { get; }
 }
@@ -65,6 +67,11 @@ public sealed class Station
         Computer.Changed += () => Changed?.Invoke();
         Show.Changed += () => Changed?.Invoke();
         Book.Changed += () => Changed?.Invoke();
+        if (desktop.Updates is { } updates)
+        {
+            updates.Log = log;
+            updates.Changed += () => Changed?.Invoke();
+        }
 
         T? Load<T>(string file, Func<byte[], T?> read) where T : class
         {
@@ -92,6 +99,7 @@ public sealed class Station
     public bool StartsAtLogin { get => desktop.StartsAtLogin; set => desktop.StartsAtLogin = value; }
     public bool InTray => desktop.InTray;
     public (string Text, Action Allow)? Wish => desktop.Wish;
+    public Updater? Updates => desktop.Updates;
 
     public void Start() => work = Task.WhenAll(Computer.Run(running.Token), Show.Run(running.Token));
 

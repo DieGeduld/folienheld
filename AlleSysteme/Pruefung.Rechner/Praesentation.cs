@@ -24,6 +24,7 @@ static partial class Checks
         public byte[] Unprotect(byte[] data) => Protect(data);
         public bool StartsAtLogin { get; set; }
         public bool InTray => !Mac;
+        public Updater? Updates { get; init; }
         public Func<CancellationToken, IAsyncEnumerable<Nearby>>? Bluetooth { get; init; }
     }
 
@@ -31,9 +32,9 @@ static partial class Checks
     static FakeSlide[] Five() => [new("Eins:\rBegrüßen\vund Heft"), new("Zwei", clicks: 2), new("Versteckt", hidden: true), new(), new("Fünf")];
 
     /// Rechner und Handy, schon gekoppelt und verbunden. Dazwischen läuft die echte, verschlüsselte Verbindung.
-    sealed class Room(int port, bool mac = false) : IAsyncDisposable
+    sealed class Room(int port, bool mac = false, Updater? updates = null) : IAsyncDisposable
     {
-        public readonly Desk Desk = new() { Mac = mac };
+        public readonly Desk Desk = new() { Mac = mac, Updates = updates };
         public readonly ConcurrentQueue<Message> Heard = new();
         public Station Station = null!;
         public Phone Phone = null!;

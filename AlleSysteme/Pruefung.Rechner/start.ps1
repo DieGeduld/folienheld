@@ -33,6 +33,10 @@ function Klick($titel, $name) {
 # Ohne WS_EX_APPWINDOW und mit einem Besitzer bekommt ein Fenster keinen Knopf in der Taskleiste.
 function Taskleiste($titel) { $f = Fenster $titel; ([Win.U]::GetWindowLong($f, -20) -band 0x40000) -or [Win.U]::GetWindow($f, 4) -eq 0 }
 function Verkleinern($titel) { [bool]([Win.U]::GetWindowLong((Fenster $titel), -16) -band 0x20000) }
+function Sagt($text) {
+    $f = Fenster; if (-not $f) { return $false }
+    [bool][Windows.Automation.AutomationElement]::FromHandle($f).FindFirst('Descendants', (New-Object Windows.Automation.PropertyCondition ([Windows.Automation.AutomationElement]::NameProperty), $text))
+}
 $hinweis = 'Folienheld läuft weiter'; $klassen = 'Klassen und Mitarbeit – Folienheld'
 function Warte($bis, $s = 15) { $t = [Diagnostics.Stopwatch]::StartNew(); while (-not (& $bis) -and $t.Elapsed.TotalSeconds -lt $s) { Start-Sleep -Milliseconds 50 }; [math]::Round($t.Elapsed.TotalSeconds, 1) }
 
@@ -76,5 +80,52 @@ Pruefe 'Von Hand gestartet: Fenster da' (Fenster)
 Schliesse; [void](Warte { -not (Fenster) } 5); Start-Sleep 1
 Pruefe 'Auch nach einem Neustart kein Hinweis mehr' (-not (Fenster) -and -not (Fenster $hinweis))
 Pruefe 'Auch dabei kein Fehler im Protokoll' ((Get-Content "$ordner/protokoll.txt" -Raw) -notmatch 'Abgestürzt|Fehler (in der App|im Fenster)')
-$app.Kill()
+$app.Kill(); [void]$app.WaitForExit(5000)
+
+# Ein echtes Update, wie es ein Benutzer macht. Der Ordner heißt absichtlich umständlich, und es liegt etwas Fremdes darin.
+$hier = "$PWD/Meine Apps ä/Folienheld"; $exe = "$hier/Folienheld.exe"
+[void](New-Item -ItemType Directory -Force "$PWD/Meine Apps ä", web/latest/download)
+Copy-Item app $hier -Recurse; 'bleibt' | Set-Content "$hier/Hausübung.txt"
+dotnet publish "$PSScriptRoot/../Rechner.Windows" -c Release -v q -r $art --self-contained -p:Version=99.0.0 -o neu/Folienheld
+if ($LASTEXITCODE) { exit 1 }
+function Veroeffentliche($nummer) {
+    $ziel = "$PWD/web/download/v$nummer"; [void](New-Item -ItemType Directory -Force $ziel)
+    [IO.Compression.ZipFile]::CreateFromDirectory("$PWD/neu", "$ziel/Folienheld-Windows.zip")
+    "$nummer`n$((Get-FileHash "$ziel/Folienheld-Windows.zip").Hash)" | Set-Content web/latest/download/version.txt
+}
+function Suche($nummer) {
+    [void](Warte { Sagt 'Abbrechen' }); Klick 'Folienheld' 'Abbrechen'; [void](Warte { Sagt 'Nach Updates suchen' })   # Ohne Handy steht beim Öffnen immer der QR-Code da.
+    Klick 'Folienheld' 'Nach Updates suchen'; [void](Warte { Sagt "Version $nummer ist da." })
+    Pruefe "Update auf $nummer gefunden" (Sagt "Version $nummer ist da.")
+}
+function Neue { -not (Get-ChildItem neu/Folienheld -Recurse -File | Where-Object { (Get-FileHash $_).Hash -ne (Get-FileHash "$hier/$([IO.Path]::GetRelativePath("$PWD/neu/Folienheld", $_))").Hash }) }
+$web = Start-Process python -ArgumentList '-m http.server 47890 --bind 127.0.0.1 --directory web' -PassThru -WindowStyle Hidden
+$env:FOLIENHELD_UPDATES = 'http://127.0.0.1:47890/'
+Veroeffentliche '99.0.0'
+$app = Start-Process $exe -PassThru
+Suche '99.0.0'; Bild 'App 5 Update'
+$vorher = (Get-FileHash "$ordner/einstellungen.json").Hash
+Klick 'Folienheld' 'Jetzt aktualisieren'
+$s = Warte { $app.HasExited } 60
+try { Start-Process $exe } catch { }   # ein ungeduldiger Doppelklick mitten im Tausch
+Pruefe 'Die alte Version beendet sich, wenn die neue läuft' $app.HasExited "$s s"
+$s = Warte { Fenster } 60; Start-Sleep 1; Bild 'App 6 Nach dem Update'
+$app = Get-Process Folienheld
+Pruefe 'Danach läuft nur die neue, am selben Ort' (@($app).Count -eq 1 -and $app.Path -eq (Get-Item $exe).FullName -and $app.FileVersion -eq '99.0.0.0') "$($app.FileVersion) nach $s s"
+Pruefe 'Jede Datei der App ist die neue' (Neue)
+Pruefe 'Der Zwischenordner ist wieder weg' (-not (Test-Path "$ordner/update"))
+Pruefe 'Fremdes im Ordner und die Einstellungen sind unberührt' ((Get-Content "$hier/Hausübung.txt") -eq 'bleibt' -and (Get-FileHash "$ordner/einstellungen.json").Hash -eq $vorher)
+
+# Windows kann eine neue Version sperren, oder es fehlt ihr etwas. Dann muss die alte weiterlaufen.
+$heil = (Get-FileHash "$hier/QRCoder.dll").Hash; 'kaputt' | Set-Content neu/Folienheld/QRCoder.dll
+Veroeffentliche '100.0.0'
+Suche '100.0.0'
+Klick 'Folienheld' 'Jetzt aktualisieren'
+$s = Warte { Sagt 'Die neue Version startet auf diesem Rechner nicht. Es bleibt bei 99.0.0.' } 90; Bild 'App 7 Kaputtes Update'
+Pruefe 'Kaputtes Update: Die alte läuft weiter und sagt es' ((Sagt 'Die neue Version startet auf diesem Rechner nicht. Es bleibt bei 99.0.0.') -and -not $app.HasExited -and @(Get-Process Folienheld).Count -eq 1) "$s s"
+Pruefe 'Kaputtes Update: keine Datei verändert' ((Get-FileHash "$hier/QRCoder.dll").Hash -eq $heil)
+$text = Get-Content "$ordner/protokoll.txt" -Raw; $text
+Pruefe 'Auch dabei kein Absturz im Protokoll' ($text -notmatch 'Abgestürzt|Fehler (in der App|im Fenster)')
+Get-ChildItem $ordner | Select-Object Name, Length | Format-Table | Out-String
+$app.Kill(); $web.Kill()
 exit $fehler

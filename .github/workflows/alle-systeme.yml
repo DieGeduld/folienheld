@@ -3,6 +3,8 @@
 name: Alle Systeme
 on:
   push:
+    branches: ["**"]
+    tags: ["v*"]   # eine Veröffentlichung, siehe unten
     paths: [AlleSysteme/**, "!AlleSysteme/**.md", Mac/Assets.xcassets/**, iOS/Assets.xcassets/**, .github/workflows/alle-systeme.yml]
   workflow_dispatch:
 permissions:
@@ -113,3 +115,25 @@ jobs:
           path: AlleSysteme/Folienheld-Android.apk
           archive: false
           retention-days: 5
+  veroeffentlichung:   # Nur nach einem Tag wie v0.3.0. Es entsteht ein Entwurf, öffentlich macht ihn erst ein Klick auf der Seite von GitHub.
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [kern, windows]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      actions: read
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1   # v7.0.1
+        with:
+          persist-credentials: false
+      - run: |
+          nummer=${GITHUB_REF_NAME#v}
+          grep -F "<Version>$nummer</Version>" Directory.Build.props   # Sonst hielte sich die App nach dem Update noch immer für die alte.
+          gh run download $GITHUB_RUN_ID -n Folienheld-Windows -D Folienheld
+          zip -qr Folienheld-Windows.zip Folienheld
+          printf '%s\n' "$nummer" "$(sha256sum Folienheld-Windows.zip | cut -d' ' -f1)" > version.txt
+          gh release create "$GITHUB_REF_NAME" --draft --verify-tag --title "Folienheld $nummer" --notes "Für Windows: Folienheld-Windows.zip laden, auspacken und Folienheld.exe starten." Folienheld-Windows.zip version.txt

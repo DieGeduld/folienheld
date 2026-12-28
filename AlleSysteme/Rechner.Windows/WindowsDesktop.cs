@@ -72,6 +72,9 @@ sealed class WindowsDesktop : IDesktop
 
     static string Command => $"\"{Environment.ProcessPath}\" {Quiet}";
 
+    /// Eine andere Quelle nur bei der Prüfung in start.ps1
+    public Updater Updates => field ??= new(Folder, Handover.Launch, Environment.GetEnvironmentVariable("FOLIENHELD_UPDATES"));
+
     public Func<CancellationToken, IAsyncEnumerable<Nearby>>? Bluetooth => radio.Scan;
 
     [DllImport("ole32", CharSet = CharSet.Unicode)] static extern int CLSIDFromProgID(string name, out Guid id);

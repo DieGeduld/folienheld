@@ -9,7 +9,6 @@
     <RootNamespace>Folienheld</RootNamespace>
     <ApplicationId>at.folienheld.pruefung</ApplicationId>
     <ApplicationTitle>Folienheld-Test</ApplicationTitle>
-    <ApplicationDisplayVersion>0.1</ApplicationDisplayVersion>
     <ApplicationVersion>1</ApplicationVersion>
     <AndroidManifest>AndroidManifest.xml</AndroidManifest>
     <RuntimeIdentifiers>android-arm64</RuntimeIdentifiers>

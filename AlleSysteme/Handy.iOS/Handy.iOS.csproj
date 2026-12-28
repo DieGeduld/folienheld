@@ -10,7 +10,6 @@
     <RootNamespace>Folienheld</RootNamespace>
     <ApplicationId>at.folienheld.pruefung</ApplicationId>
     <ApplicationTitle>Folienheld-Test</ApplicationTitle>
-    <ApplicationDisplayVersion>0.1</ApplicationDisplayVersion>
     <ApplicationVersion>1</ApplicationVersion>
     <AppIcon>AppIcon</AppIcon>
     <!-- Ohne das verweigert der Simulator den Schlüsselbund. Auf dem Gerät kommen die Rechte aus dem Profil. -->
