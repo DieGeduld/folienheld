@@ -11,6 +11,7 @@ Webseite: https://DieGeduld.github.io/folienheld
 
 | Ordner | Inhalt |
 |---|---|
+| `AlleSysteme/` | Zweite App, in Arbeit: eine gemeinsame für iPhone, iPad, Android, Mac und Windows. Alles dazu in der `LIESMICH.md` dort. |
 | `Mac/` | Menüleisten-App (macOS 14+). Steuert PowerPoint per AppleScript (`Mac/Sources/ppt.applescript`), exportiert Folienbilder, Laserpointer-Overlay, Klassen und Mitarbeit. |
 | `iOS/` | Fernbedienung für iPhone und iPad (iOS 17+). |
 | `Shared/` | Swift-Paket `RemoteKit`: Protokoll, Kopplung, Verbindung, Sitzplan – mit Tests. |
