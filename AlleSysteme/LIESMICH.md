@@ -167,10 +167,10 @@ Windows-App in den Microsoft Store, dort `Updates` weglassen: Der Store aktualis
 einen Tag mit derselben Nummer: `git tag v0.3.0 && git push origin v0.3.0`. GitHub prüft noch einmal und legt einen Entwurf mit der geprüften
 Windows-App an. Öffentlich wird er erst mit „Publish release“ auf der Seite der Veröffentlichungen, und erst dann findet ihn die App.
 
-- **Vor der ersten Veröffentlichung:** Auf die Datenschutzseite gehört ein Satz, dass die App auf Knopfdruck bei GitHub nachsieht und GitHub dabei
-  die Internetadresse erfährt.
+- **Datenschutz:** Auf die Datenschutzseite gehört noch ein Satz, dass die App auf Knopfdruck bei GitHub nachsieht und GitHub dabei die
+  Internetadresse erfährt. Bis dahin steht er nur in den Hinweisen, die der Workflow jeder Veröffentlichung mitgibt.
 - **„Latest“ gilt für das ganze Repository.** Wird hier auch die jetzige App für Mac und iPhone veröffentlicht, dann als „Pre-release“, sonst findet
-  die Windows-App ihre Dateien nicht mehr und hält sich für die neueste.
+  die Windows-App ihre Dateien nicht mehr und hält sich für die neueste. Auch „Mac-App laden“ auf der Webseite führt zu „Latest“.
 - **Vertrauen:** Die Prüfsumme erkennt nur beschädigte Dateien. Wer dieses Repository verwalten darf, kann allen eine neue Version geben. Das ist so
   sicher wie das Laden von Hand; mehr brächte erst eine Signatur mit einem Schlüssel, der nicht bei GitHub liegt.
 
@@ -180,8 +180,9 @@ Sie sieht aus wie die jetzige iPhone-App und bedient sich auch so. Anders sind d
 
 - **Seiten:** `PhoneView` leitet aus `Remote` ab, was zu sehen ist: ohne Rechner die Liste, sonst Start, Show oder Mitarbeit. Reißt die
   Verbindung ab, bleibt der letzte Stand stehen. Notizen lesen geht weiter, nur Befehle sind gesperrt.
-- **Mehrere Rechner:** In der Liste genügt es, einen anzutippen. Ist er dran, geht sie von selbst zu. „Zurück“ bleibt beim jetzigen und sagt
-  einen angefangenen Wechsel ab, sonst spränge das Handy womöglich mitten in der Show noch weg.
+- **Mehrere Rechner:** Zur Liste führt auf der Startseite der Knopf „Rechner wechseln oder koppeln“. Nur den Namen des Rechners antippbar zu
+  machen, war zu versteckt. In der Liste genügt es, einen anzutippen. Ist er dran, geht sie von selbst zu. „Zurück“ bleibt beim jetzigen und
+  sagt einen angefangenen Wechsel ab, sonst spränge das Handy womöglich mitten in der Show noch weg.
 - **Folienbilder:** im WLAN alle in 1280 Pixeln Breite, die aktuelle Folie zuerst. Über Bluetooth 640 Pixel und nur die aktuelle und die
   nächsten fünf, bei offener Übersicht alle. Sie liegen im Zwischenspeicher, den das System leeren darf, immer nur die der letzten Präsentation.
 - **Erlaubnisse:** Nach der Kamera fragt das System bei „Rechner koppeln“, nach WLAN und Bluetooth erst, wenn der Code gelesen ist. Bis dahin
@@ -207,7 +208,8 @@ GitHub unter Windows: jede Ansicht mit nachgestellten Berührungen, dazu Laden u
 auch so verschlankt wie fürs echte Gerät: koppeln, verlassen, nach der Rückkehr in 0,3 s wieder verbunden, Neustart ohne neues Koppeln, in
 Ruhe 0,1 s Rechenzeit in 8 s. Das Fenster der Kamera geht dort auf und wieder zu, aber ohne Bild, denn der Simulator hat keine Kamera. Auf 9
 absichtlich eingebaute Fehler schlugen die Prüfungen an. Auf einem echten iPhone 13 klappen seit dem 26.12.2026 QR-Code, Koppeln, WLAN und
-Bluetooth mit einem Windows-PC und einem Mac, auch der Laserpointer sitzt richtig. Offen sind dort Vibration, Drehen und Akku. Die
+Bluetooth mit einem Windows-PC und einem Mac, auch der Laserpointer sitzt richtig. Seit dem 28.12.2026 klappt dort auch der Wechsel zwischen
+beiden ohne WLAN, in unter 1 s. Geht das WLAN aus, steht Bluetooth 1 bis 1,4 s, nachdem der Rechner es bemerkt hat. Offen sind Vibration, Drehen und Akku. Die
 Schriftgröße aus den Einstellungen übernimmt sie nicht, und wie gut VoiceOver damit klappt, ist ungeprüft; beides kann die jetzige App besser.
 
 **Die App für Android** lief bisher nur im Emulator, als Auslieferungsfassung unter Android 16 und Android 10, noch nie auf einem echten Handy. Geprüft
@@ -259,8 +261,6 @@ Noch offen, weil dafür Geräte oder die fertigen Apps nötig sind:
   simuliert): starten, blättern, Klicks, Schwarz, springen, über das Ende hinaus, Notizen, Bilder. Bis der neue Stand am Handy ist, vergehen
   0,15 bis 0,2 s, beim Starten der Show 0,6 bis 0,9 s. Mit einem iPhone 13 klappte sie am selben Tag über WLAN und eine Minute lang über
   Bluetooth. Offen sind lange Präsentationen, eine ganze Stunde über Bluetooth, getippte Sprünge, Referentenansicht und Beamer.
-- **Zwischen zwei Rechnern wechseln, wenn das iPhone in keinem WLAN ist:** Bis zum 26.12.2026 ging das nicht, denn über Bluetooth verbunden war
-  das Handy für den zweiten unauffindbar. Behoben ist es nur mit nachgebildetem Funk geprüft, noch nicht mit einem echten iPhone.
 - **Frage nach den Daten anderer Apps am Mac:** Die Folienbilder liegen kurz im geschützten Ordner von PowerPoint. macOS fragt deshalb nach jedem
   Start der App einmal um Erlaubnis. Gibt PowerPoint sie stattdessen gleich in unseren Zwischenspeicher aus, fragt es selbst danach, aber nur beim
   ersten Mal und für den ganzen Ordner. Zu prüfen ist noch, ob es sich das über einen eigenen Neustart hinweg merkt.

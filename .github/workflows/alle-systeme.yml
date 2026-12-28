@@ -136,4 +136,6 @@ jobs:
           gh run download $GITHUB_RUN_ID -n Folienheld-Windows -D Folienheld
           zip -qr Folienheld-Windows.zip Folienheld
           printf '%s\n' "$nummer" "$(sha256sum Folienheld-Windows.zip | cut -d' ' -f1)" > version.txt
-          gh release create "$GITHUB_REF_NAME" --draft --verify-tag --title "Folienheld $nummer" --notes "Für Windows: Folienheld-Windows.zip laden, auspacken und Folienheld.exe starten." Folienheld-Windows.zip version.txt
+          gh release create "$GITHUB_REF_NAME" --draft --verify-tag --title "Folienheld $nummer" Folienheld-Windows.zip version.txt --notes "**Testversion, nur für Windows.** Folienheld-Windows.zip laden, auspacken und Folienheld.exe starten. Dazu gehört eine App am Handy, die es noch nicht zum Herunterladen gibt. Auch die Mac-App gibt es hier noch nicht.
+
+          **Updates:** Wer eine ältere Version hat, klickt in Folienheld auf „Nach Updates suchen“. Nur dann fragt die App bei GitHub nach, und GitHub erfährt dabei die Internetadresse des Rechners."

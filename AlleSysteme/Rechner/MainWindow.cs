@@ -241,7 +241,7 @@ sealed class MainWindow : Window
         Set(slide, state.Phase switch
         {
             Phase.Showing => $"Folie {state.Slide} von {state.Count}{(state.Steps > 0 ? $", Klick {state.Step} von {state.Steps}" : "")}{(state.Black ? ", schwarz" : "")}",
-            Phase.Editing => $"{state.Count} Folien, die Show läuft noch nicht",
+            Phase.Editing => $"{Slides(state.Count)}, die Show läuft noch nicht",
             _ => null
         });
         progress.IsVisible = Showing;

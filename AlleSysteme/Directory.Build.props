@@ -7,7 +7,7 @@
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
     <AvaloniaVersion>12.2.2</AvaloniaVersion>
     <!-- Eine Nummer für alle Apps, immer drei Zahlen. Wer etwas veröffentlicht, erhöht sie vorher: Daran erkennt die App am Rechner ein Update. -->
-    <Version>0.2.0</Version>
+    <Version>0.3.0</Version>
     <ApplicationDisplayVersion>$(Version)</ApplicationDisplayVersion>
     <SatelliteResourceLanguages>de</SatelliteResourceLanguages>
     <!-- Auf iPhone und Android gibt es keine Reflexion zur Laufzeit. So fällt ein Verstoß schon auf dem Mac auf. -->

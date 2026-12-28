@@ -85,7 +85,7 @@ sealed class StartPage : UserControl
     readonly TextBlock computer = Text(size: 15, color: "Quiet"), title = Text(size: 22, weight: FontWeight.SemiBold), status = Text(size: 15, color: "Quiet");
     readonly ComboBox open = new() { MinHeight = 48, FontSize = 19, HorizontalAlignment = HorizontalAlignment.Center };
     readonly ProgressBar loading = new() { Width = 240, HorizontalAlignment = HorizontalAlignment.Center };
-    readonly Button list, go;
+    readonly Button other, go;
     string[]? offered;
     bool filling;
 
@@ -93,24 +93,26 @@ sealed class StartPage : UserControl
     {
         this.remote = remote;
         title.TextAlignment = status.TextAlignment = TextAlignment.Center;
-        list = Parts.Plain(new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, Children = { Parts.Icon(Parts.Laptop, 20, 1.8, "Quiet"), computer } }, choose).Named("Rechner wechseln");
-        list.HorizontalAlignment = HorizontalAlignment.Center;
+        var name = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, HorizontalAlignment = HorizontalAlignment.Center, Children = { Parts.Icon(Parts.Laptop, 20, 1.8, "Quiet"), computer } };
         go = Parts.Round("Präsentation starten", () => remote.Send(new StartShow()), main: true);
-        go.HorizontalAlignment = HorizontalAlignment.Center;
+        other = Parts.Round("Rechner wechseln oder koppeln", choose);
+        go.HorizontalAlignment = other.HorizontalAlignment = HorizontalAlignment.Center;
+        other.FontSize = 17;   // sonst zu breit für Handys mit 360 Punkten
         open.Named("Präsentation");
         open.SelectionChanged += (_, _) => { if (!filling && open.SelectedItem is ComboBoxItem { Tag: string name }) remote.Send(new Choose(name)); };
-        Content = new StackPanel { Spacing = 16, MaxWidth = 480, VerticalAlignment = VerticalAlignment.Center, Children = { list, title, open, status, loading, go } };
+        // Quer am kleinen Handy passt mit Hinweis und Umschalter nicht alles übereinander, dort wird gescrollt.
+        Content = new ScrollViewer { Content = new StackPanel { Spacing = 16, MaxWidth = 480, VerticalAlignment = VerticalAlignment.Center, Children = { name, title, open, status, loading, go, other } } };
     }
 
     public void Refresh(State state)
     {
         var editing = state.Phase == Phase.Editing;
         computer.Text = remote.Computer;
-        list.IsEnabled = !remote.InDemo;
+        other.IsVisible = !remote.InDemo;   // Dort führt „Beenden“ zurück.
         open.IsVisible = editing && state.Open?.Length > 1;
         title.Say(state.Phase switch { Phase.NoPowerPoint => "PowerPoint läuft nicht", Phase.NoPresentation => "Keine Präsentation geöffnet", _ => open.IsVisible ? null : state.Title });
         var (done, total) = remote.Loading;
-        status.Say(!editing ? null : state.Preparing ? "Der Rechner liest die Folien …" : remote.Deck is not { } deck ? null : done < total ? "Folien laden …" : $"{deck.Count} Folien bereit");
+        status.Say(!editing ? null : state.Preparing ? "Der Rechner liest die Folien …" : remote.Deck is not { } deck ? null : done < total ? "Folien laden …" : $"{Slides(deck.Count)} bereit");
         loading.IsVisible = editing && done < total;
         (loading.Maximum, loading.Value) = (Math.Max(1, total), done);
         go.IsVisible = editing;

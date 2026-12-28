@@ -40,6 +40,8 @@ static class Look
         return control;
     }
 
+    public static string Slides(int count) => count == 1 ? "1 Folie" : $"{count} Folien";
+
     public static TextBlock Text(string text = "", double size = 14, FontWeight weight = FontWeight.Normal, string? color = null)
     {
         var t = new TextBlock { Text = text, FontSize = size, FontWeight = weight, TextWrapping = TextWrapping.Wrap, VerticalAlignment = VerticalAlignment.Center };

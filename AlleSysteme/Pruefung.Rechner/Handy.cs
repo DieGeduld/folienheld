@@ -190,15 +190,16 @@ static partial class Checks
         Picture("h02 Zahl");
         station.Computer.Answer(station.Computer.Asking!, true);
         Check("Handy: verbunden, PowerPoint ohne Datei", await Shown(() => Says(w, "Keine Präsentation geöffnet") && Says(w, "Klassen-PC")));
+        Check("Handy: der Weg zu den anderen Rechnern steht da", Says(w, "Rechner wechseln oder koppeln"));
 
         // Start
-        var other = desk.Office!.Open("Der Mond.pptx", @"C:\Schule\", Planets());
+        var other = desk.Office!.Open("Der Mond.pptx", @"C:\Schule\", Planets()[..1]);
         desk.Office.Open("Das Sonnensystem.pptx", @"C:\Schule\", Planets());
         Check("Handy: Folien bereit", await Shown(() => Says(w, "Das Sonnensystem.pptx") && Says(w, "6 Folien bereit")));
         Picture("h03 Start");
         var choice = Named<ComboBox>(w, "Präsentation");
         choice.SelectedIndex = 0;
-        Check("Handy: andere Präsentation gewählt", await Shown(() => station.Show.State.Title == "Der Mond.pptx" && Says(w, "Der Mond.pptx")));
+        Check("Handy: andere Präsentation gewählt", await Shown(() => station.Show.State.Title == "Der Mond.pptx" && Says(w, "Der Mond.pptx") && Says(w, "1 Folie bereit")));
         desk.Office.Close(other);
         await Shown(() => Says(w, "Das Sonnensystem.pptx") && Says(w, "6 Folien bereit") && !choice.IsVisible);
         Check("Handy: ohne Show darf der Bildschirm ausgehen", !hand.Awake);
@@ -356,7 +357,7 @@ static partial class Checks
         Tap("Mehr");
         Tap("Präsentation beenden");
         await Shown(() => Says(w, "6 Folien bereit"));
-        Tap("Rechner wechseln");
+        Tap("Rechner wechseln oder koppeln");
         Check("Handy: Liste, während einer verbunden ist", await Shown(() => Says(w, "Verbunden über WLAN") && Says(w, "Zurück")) && !Says(w, "immer nur einen"));
         Tap("Zurück");
         Check("Handy: und wieder zurück", await Shown(() => Says(w, "6 Folien bereit")));
@@ -366,7 +367,7 @@ static partial class Checks
         home.Computer.Pair();
         await Shown(() => home.Computer.Code is not null);
         hand.Code = home.Computer.Code;
-        Tap("Rechner wechseln");
+        Tap("Rechner wechseln oder koppeln");
         await Shown(() => Says(w, "Weiteren Rechner koppeln"));
         Tap("Weiteren Rechner koppeln");
         await Shown(() => home.Computer.Asking is not null);
@@ -375,14 +376,14 @@ static partial class Checks
         home.Computer.Pair();
         await Shown(() => home.Computer.Code is not null);
         hand.Code = home.Computer.Code;
-        Tap("Rechner wechseln");
+        Tap("Rechner wechseln oder koppeln");
         await Shown(() => Says(w, "Weiteren Rechner koppeln"));
         Tap("Weiteren Rechner koppeln");
         await Shown(() => home.Computer.Asking is not null);
         Check("Handy: beim Koppeln nur ein Ausgang", await Shown(() => Says(w, "Vergleiche die Zahl") && Says(w, "Abbrechen")) && !Says(w, "Zurück"));
         home.Computer.Answer(home.Computer.Asking!, true);
         Check("Handy: den verbundenen noch einmal gekoppelt, wieder bei ihm", await Shown(() => Says(w, "Keine Präsentation geöffnet") && !Says(w, "Weiteren Rechner koppeln")) && remote.Phone.Wanted is null);
-        Tap("Rechner wechseln");
+        Tap("Rechner wechseln oder koppeln");
         Check("Handy: Liste mit zwei Rechnern", await Shown(() => Says(w, "Verbunden über WLAN") && Says(w, "Zum Wechseln tippen") && Says(w, "immer nur einen")));
         Picture("h16 Liste");
         Tap("Klassen-PC");
@@ -395,19 +396,25 @@ static partial class Checks
         Check("Handy: vom Wechsel vorhin ist nichts übrig", await Shown(() => Says(w, "Suche Klassen-PC") && Says(w, "Nicht verbunden")) && !Says(w, "Nicht erreichbar"));
         again = Started();
         await Shown(() => Says(w, "6 Folien bereit"), 8);
-        Tap("Rechner wechseln");
+        Tap("Rechner wechseln oder koppeln");
         await Shown(() => Says(w, "Verbunden über WLAN"));
         Tap("Klassen-PC");
         Check("Handy: den verbundenen antippen führt zurück", await Shown(() => Says(w, "6 Folien bereit")) && remote.Online);
         await again.Stop();
         await Shown(() => Says(w, "unterbrochen"));
-        Tap("Rechner wechseln");
+        foreach (var (name, width, height) in new[] { ("quer", 750, 340), ("schmal", 360, 640) })
+        {
+            (w.Width, w.Height) = (width, height);
+            Picture($"h20 Start {name}");
+        }
+        (w.Width, w.Height) = (390, 760);
+        Tap("Rechner wechseln oder koppeln");
         await Shown(() => Says(w, "Suche Klassen-PC"));
         Tap("Klassen-PC");
         again = Started();
         Check("Handy: den verlorenen angetippt, es geht weiter, sobald er wieder da ist", await Shown(() => Says(w, "6 Folien bereit") && !Says(w, "Weiteren Rechner koppeln"), 8));
         remote.Phone.Patience = TimeSpan.FromSeconds(2);
-        Tap("Rechner wechseln");
+        Tap("Rechner wechseln oder koppeln");
         await Shown(() => Says(w, "Zum Wechseln tippen"));
         Tap("Zuhause");
         var trying = await Shown(() => Says(w, "Verbinde …"));
@@ -421,7 +428,7 @@ static partial class Checks
         await Shown(() => Says(w, "Verbinde …"));
         Tap("Zurück");
         Check("Handy: „Zurück“ bleibt beim jetzigen Rechner", await Shown(() => Says(w, "6 Folien bereit")) && remote.Phone.Wanted is null && remote.Online);
-        Tap("Rechner wechseln");
+        Tap("Rechner wechseln oder koppeln");
         Check("Handy: frisch geöffnet, ohne alte Meldung", await Shown(() => Says(w, "Zum Wechseln tippen")) && !Says(w, "Nicht erreichbar"));
 
         // Rechner entfernen, zuerst den verbundenen
@@ -448,7 +455,7 @@ static partial class Checks
         // Demo
         await Shown(() => Says(w, "Suche Klassen-PC"));
         Tap("Ohne Rechner ausprobieren");
-        Check("Handy: Demo", await Shown(() => Says(w, "Demo ohne Rechner") && Says(w, Demo.Title) && Says(w, "6 Folien bereit")));
+        Check("Handy: Demo", await Shown(() => Says(w, "Demo ohne Rechner") && Says(w, Demo.Title) && Says(w, "6 Folien bereit") && !Says(w, "Rechner wechseln oder koppeln")));
         Tap("Präsentation starten");
         await Shown(() => Says(w, "1 / 6"));
         Tap("Weiter");
