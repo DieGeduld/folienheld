@@ -35,7 +35,8 @@ Der Wegwerf-Prototyp dazu mit allen Messungen an echten Geräten liegt in `Proto
   `ausgabe/bin/Pruefung.Rechner/release/bilder`. Geht auch gleichzeitig mit `pruefen.sh`.
 - **Bei GitHub** läuft nach jedem Hochladen `.github/workflows/alle-systeme.yml`, auf jedem Zweig. Unter Windows laufen dort beide Prüfungen, dazu
   kommt, was es nur unter Windows gibt, und `start.ps1` startet, bedient und aktualisiert die fertige App. Der Mac baut seine App und sieht nach,
-  ob sie startet; für iPhone und Android wird nur gebaut. Geprüft werden sie hier mit `handy.sh` und `android.sh`.
+  ob sie startet; für iPhone und Android wird nur gebaut. Geprüft werden sie hier mit `handy.sh` und `android.sh`. Mac und iPhone baut GitHub nur
+  auf `main`, denn Mac-Maschinen sind dort knapp. Steht bei `apple` „Cancelled“ ohne einen einzigen Schritt, war keine frei: „Re-run failed jobs“.
   Die fertigen Apps für Windows, Mac und Android hängen 5 Tage lang am Durchlauf, laden kann sie jeder mit einem Konto bei GitHub. Sie sind nur zum
   Ausprobieren: ohne Zertifikat, deshalb warnen Windows und macOS davor, und unter Android muss man die vorige zuerst löschen, denn jeder Bau hat dort
   einen eigenen Schlüssel. Die Mac-App von dort nicht auf dem Mac öffnen, auf dem schon die eigene läuft: Beide teilen sich Ordner und Schlüsselbund.

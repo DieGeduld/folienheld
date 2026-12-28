@@ -69,6 +69,8 @@ jobs:
           path: AlleSysteme/app
           retention-days: 5
   apple:   # Mac und iPhone auf einer Maschine: Die mit diesem Xcode sind bei GitHub knapp. Findet sich 15 Minuten lang keine, bricht GitHub ab.
+    # Darum nur einmal je Stand, sobald er in main ist, und nicht noch einmal für den Zweig und das Tag. Von Hand geht es überall.
+    if: github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch'
     runs-on: xcode-27
     timeout-minutes: 30
     env:
