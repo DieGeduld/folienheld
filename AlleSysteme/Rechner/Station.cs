@@ -36,7 +36,7 @@ public interface IDesktop
         var size = PixelSize.FromSize(window.FrameSize ?? window.ClientSize, screen.Scaling);
         window.Position = screen.WorkingArea.BottomRight - new PixelPoint(size.Width, size.Height) - PixelPoint.FromPoint(new(12, 12), screen.Scaling);
     }
-    /// Hat dieses Fenster die Tastatur? Windows sagt einem Fenster auch dann, es sei aktiv, wenn es gar nicht nach vorn durfte.
+    /// Ist dieses Fenster vor allen anderen Programmen? Unter Windows genügt `IsActive` nicht: Das gilt auch dann, wenn es gar nicht nach vorn durfte.
     bool InFront(Window window) => window.IsActive;
     /// Was mit einer Erlaubnis des Benutzers besser ginge, und der Weg dorthin. null: nichts, oder er hat es schon erlaubt.
     (string Text, Action Allow)? Wish => null;

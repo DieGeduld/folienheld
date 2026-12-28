@@ -14,6 +14,7 @@ Add-Type -Namespace Win -Name U -MemberDefinition @'
 [DllImport("user32")] public static extern IntPtr GetWindow(IntPtr window, uint which);
 [DllImport("user32")] public static extern bool GetWindowRect(IntPtr window, out Rect rect);
 [DllImport("user32")] public static extern IntPtr GetForegroundWindow();
+[DllImport("user32")] public static extern bool SystemParametersInfo(uint what, uint a, IntPtr value, uint how);
 [DllImport("user32")] public static extern void mouse_event(uint what, int x, int y, uint data, IntPtr more);
 public struct Rect { public int Left, Top, Right, Bottom; }
 '@
@@ -105,12 +106,14 @@ if ($art -ne 'win-arm64') {
     if (Fenster) { Klick 'Folienheld' 'Abbrechen' }; Start-Sleep 1; Bild 'App 4 am Symbol'
     Symbol; Pruefe 'Noch ein Klick aufs Symbol klappt es zu, und es bleibt zu' (-not (Fenster))
     Symbol; Pruefe 'Und der nächste wieder auf' (Fenster)
-    if (Fenster) { Klick 'Folienheld' 'Abbrechen' }; Start-Sleep 1; Daneben   # Jetzt ist ein anderes Programm vorn.
-    # Wie nach einem Update: Es klappt auf, darf aber nicht nach vorn. Bei einem zweiten Start erlaubt es dieser.
-    [void][Threading.EventWaitHandle]::OpenExisting('Local\Folienheld').Set(); [void](Warte { Sagt 'Abbrechen' }); $vorn = [Win.U]::GetForegroundWindow() -eq (Fenster)
-    if (Fenster) { Klick 'Folienheld' 'Abbrechen' }; Start-Sleep 1; $da = Fenster; $danach = [Win.U]::GetForegroundWindow() -eq $da
+    # Nach einem Update klappt es auf, während man vielleicht woanders arbeitet. Windows lässt dann 200 s nach der letzten Eingabe niemanden nach vorn.
+    # Auf dieser Maschine ist die Sperre aus. Ein zweiter Start der App wäre die erlaubte Ausnahme, daher nur das Zeichen, das auch er gibt.
+    $sperre = [Win.U]::SystemParametersInfo(0x2001, 0, 200000, 0)
+    if (Fenster) { Klick 'Folienheld' 'Abbrechen' }; Start-Sleep 1; Daneben
+    [void][Threading.EventWaitHandle]::OpenExisting('Local\Folienheld').Set(); [void](Warte { Sagt 'Abbrechen' })
+    if (Fenster) { Klick 'Folienheld' 'Abbrechen' }; Start-Sleep 1; $da = Fenster; $vorn = [Win.U]::GetForegroundWindow() -eq $da
     Daneben; $s = Warte { -not (Fenster) }
-    Pruefe 'Kommt es nicht nach vorn, bleibt es trotzdem nicht hängen' ($da -and -not $vorn -and -not (Fenster)) "$s s nach dem Klick daneben; vorn: $vorn, nach dem Abbrechen: $danach"
+    Pruefe 'Darf es nicht nach vorn, klappt es von selbst wieder zu' ($da -and -not $vorn -and -not (Fenster)) "$s s nach einem Klick daneben, Sperre: $sperre, vorn: $vorn"
 }
 Start-Process app/Folienheld.exe; [void](Warte { Fenster } 10)
 Pruefe 'Von Hand gestartet: Fenster da' (Fenster)
