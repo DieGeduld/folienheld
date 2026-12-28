@@ -245,7 +245,11 @@ sealed class MainWindow : Window
             _ => null
         });
         progress.IsVisible = Showing;
-        if (Showing && !showed) Leave();   // Sonst stünde es am Beamer über der ersten Folie. Aufklappen geht danach trotzdem.
+        if (Showing && !showed)   // Sonst stünde es am Beamer über der ersten Folie. Aufklappen geht danach trotzdem.
+        {
+            Leave();
+            TrayHint?.Close();
+        }
         showed = Showing;
         (progress.Maximum, progress.Value) = (Math.Max(1, state.Count), state.Slide);
         Set(problem, station.Show.Problem);

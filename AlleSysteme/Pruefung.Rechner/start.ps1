@@ -36,6 +36,7 @@ function Klick($titel, $name) {
 # Ohne WS_EX_APPWINDOW und mit einem Besitzer bekommt ein Fenster keinen Knopf in der Taskleiste.
 function Taskleiste($titel) { $f = Fenster $titel; ([Win.U]::GetWindowLong($f, -20) -band 0x40000) -or [Win.U]::GetWindow($f, 4) -eq 0 }
 function Verkleinern($titel) { [bool]([Win.U]::GetWindowLong((Fenster $titel), -16) -band 0x20000) }
+function Vorn { [Win.U]::GetForegroundWindow() -eq (Fenster) }
 # Steht es gleich über der Uhr, also unten rechts?
 function Ecke($titel) {
     if (-not (Fenster $titel)) { return $false }
@@ -61,7 +62,7 @@ function Warte($bis, $s = 15) { $t = [Diagnostics.Stopwatch]::StartNew(); while 
 
 $app = Start-Process app/Folienheld.exe -PassThru
 $s = Warte { Fenster }
-Pruefe 'App startet und klappt auf' (Fenster) "$s s, vorn: $([Win.U]::GetForegroundWindow() -eq (Fenster))"
+Pruefe 'App startet und klappt auf' (Fenster) "$s s"
 Pruefe 'Kein Knopf in der Taskleiste, kein Verkleinern' (-not (Taskleiste 'Folienheld') -and -not (Verkleinern 'Folienheld'))
 Start-Sleep 2; Bild 'App 1 Start'
 Pruefe 'Es steht unten rechts über der Uhr' (Ecke 'Folienheld') $abstand
@@ -102,18 +103,20 @@ Pruefe 'Beim Anmelden gestartet: läuft, aber ohne Fenster' (-not $app.HasExited
 if ($art -ne 'win-arm64') {
     # Neue Symbole versteckt Windows hinter dem kleinen Pfeil. Hier holt es die Prüfung hervor, sonst zieht es der Benutzer heraus.
     Get-ChildItem 'HKCU:\Control Panel\NotifyIconSettings' | Where-Object { $_.GetValue('ExecutablePath') -like '*Folienheld.exe' } | Set-ItemProperty -Name IsPromoted -Value 1
-    Start-Sleep 2; Symbol; Pruefe 'Ein Klick aufs Symbol klappt es auf' (Fenster)
+    # Bis 200 s nach der letzten Eingabe lässt Windows kein anderes Programm nach vorn. Nur auf dieser Maschine ist die Sperre aus, also an damit.
+    $sperre = [Win.U]::SystemParametersInfo(0x2001, 0, 200000, 0)
+    Start-Sleep 2; Symbol; Pruefe 'Ein Klick aufs Symbol klappt es auf, und es ist vorn' (Vorn) "Sperre: $sperre"
     if (Fenster) { Klick 'Folienheld' 'Abbrechen' }; Start-Sleep 1; Bild 'App 4 am Symbol'
     Symbol; Pruefe 'Noch ein Klick aufs Symbol klappt es zu, und es bleibt zu' (-not (Fenster))
     Symbol; Pruefe 'Und der nächste wieder auf' (Fenster)
-    # Nach einem Update klappt es auf, während man vielleicht woanders arbeitet. Windows lässt dann 200 s nach der letzten Eingabe niemanden nach vorn.
-    # Auf dieser Maschine ist die Sperre aus. Ein zweiter Start der App wäre die erlaubte Ausnahme, daher nur das Zeichen, das auch er gibt.
-    $sperre = [Win.U]::SystemParametersInfo(0x2001, 0, 200000, 0)
-    if (Fenster) { Klick 'Folienheld' 'Abbrechen' }; Start-Sleep 1; Daneben
+    if (Fenster) { Klick 'Folienheld' 'Abbrechen' }; Start-Sleep 1; $da = Fenster; Daneben
+    Pruefe 'Ein Klick daneben klappt es gleich zu' ($da -and -not (Fenster))
+    # Nach einem Update klappt es auf, während man vielleicht woanders arbeitet, und darf wegen der Sperre nicht nach vorn. Ein zweiter Start der App
+    # wäre die erlaubte Ausnahme, daher hier nur das Zeichen, das auch er gibt.
     [void][Threading.EventWaitHandle]::OpenExisting('Local\Folienheld').Set(); [void](Warte { Sagt 'Abbrechen' })
-    if (Fenster) { Klick 'Folienheld' 'Abbrechen' }; Start-Sleep 1; $da = Fenster; $vorn = [Win.U]::GetForegroundWindow() -eq $da
+    if (Fenster) { Klick 'Folienheld' 'Abbrechen' }; Start-Sleep 1; $da = Fenster; $vorn = Vorn
     Daneben; $s = Warte { -not (Fenster) }
-    Pruefe 'Darf es nicht nach vorn, klappt es von selbst wieder zu' ($da -and -not $vorn -and -not (Fenster)) "$s s nach einem Klick daneben, Sperre: $sperre, vorn: $vorn"
+    Pruefe 'Darf es nicht nach vorn, klappt es von selbst wieder zu' ($da -and -not $vorn -and -not (Fenster)) "$s s nach einem Klick daneben, vorn: $vorn"
 }
 Start-Process app/Folienheld.exe; [void](Warte { Fenster } 10)
 Pruefe 'Von Hand gestartet: Fenster da' (Fenster)

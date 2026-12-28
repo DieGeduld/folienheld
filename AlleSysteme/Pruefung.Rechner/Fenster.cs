@@ -62,6 +62,13 @@ static partial class Checks
         room.Desk.Office.Decks.Add(deck);
         room.Desk.Office.Active = deck;
         await Shown(() => room.Deck is not null);
+        main.Leave();
+        var hinted = main.TrayHint is not null;
+        await room.Phone.Send(new StartShow());
+        Check("Fenster: beginnt die Show, geht auch der Hinweis weg", hinted && await Shown(() => main.TrayHint is null));
+        await room.Phone.Send(new EndShow());
+        main.Open();
+        await Shown(() => !Says(main, "Folie 1 von 4"));
         await room.Phone.Send(new StartShow());
         Check("Fenster: beginnt die Show, klappt es zu", await Shown(() => !main.IsVisible) && main.TrayHint is null);
         main.Open();
