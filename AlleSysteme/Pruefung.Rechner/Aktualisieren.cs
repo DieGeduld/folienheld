@@ -117,7 +117,7 @@ static partial class Checks
         Check("ohne Internet", updater is { Newer: null, Busy: false } && updater.Text.StartsWith("GitHub ist nicht erreichbar"), updater.Text);
     }
 
-    static Task Replaced()
+    static async Task Replaced()
     {
         part.Value = "Tausch: ";
         var (from, to, saved) = (Folder(), Folder(), Folder());
@@ -144,8 +144,13 @@ static partial class Checks
         Check("klappt eine Datei nicht, kommen alle alten zurück", failed && All(to) == before, All(to));
 
         Directory.Delete(Path.Combine(to, "m.dll"), true);
-        Updater.Replace(from, to, saved);
+        var busy = File.Open(Path.Combine(to, "de/b.dll"), FileMode.Open, FileAccess.Read, FileShare.Read);   // Ein anderes Programm benutzt sie noch kurz.
+        var replacing = Task.Run(() => Updater.Replace(from, to, saved));
+        await Task.Delay(700);
+        var waited = !replacing.IsCompleted;
+        busy.Dispose();
+        await replacing;
+        Check("wartet auf eine Datei, die gerade benutzt wird", waited);
         Equal("alle neuen da, Fremdes unberührt", All(to), "Hausübung.docx=bleibt a.dll=neu de/b.dll=neu m.dll=neu z.exe=neu");
-        return Task.CompletedTask;
     }
 }

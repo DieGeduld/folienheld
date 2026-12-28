@@ -16,7 +16,7 @@ public sealed class Updater(string folder, Func<string, Task<bool>> launch, stri
     string hash = "";
 
     public static Version Mine { get; } = typeof(Updater).Assembly.GetName().Version!;
-    /// So viel Platz braucht das Update nur, solange es läuft.
+    /// Der Zwischenordner. Nach dem Update verschwindet er wieder.
     public static string WorkIn(string folder) => Path.Combine(folder, "update");
 
     /// Eine neuere, die man jetzt holen kann
@@ -90,42 +90,49 @@ public sealed class Updater(string folder, Func<string, Task<bool>> launch, stri
     }
 
     /// Läuft in der neuen Version: Ihre Dateien kommen an die Stelle der alten. Klappt es bei einer nicht, kommen alle alten zurück.
-    /// Immer nur einzelne Dateien, nie der ganze Ordner: Manche packen die App mitten in ihre Downloads aus.
+    /// Immer nur einzelne Dateien, nie der ganze Ordner: Manche packen die App mitten in ihre Downloads aus. Was die neue nicht mehr braucht, bleibt
+    /// deshalb liegen; .NET lädt nur, was in Folienheld.deps.json steht.
     public static void Replace(string from, string to, string backup)
     {
-        var done = new Stack<(string Old, string Saved)>();
+        var names = Directory.GetFiles(from, "*", SearchOption.AllDirectories).Select(f => Path.GetRelativePath(from, f)).ToArray();
+        foreach (var name in names.Where(n => File.Exists(Path.Combine(to, n)))) Copy(name, to, backup);
+        var touched = new List<string>();
         try
         {
-            foreach (var file in Directory.EnumerateFiles(from, "*", SearchOption.AllDirectories))
+            foreach (var name in names)
             {
-                var name = Path.GetRelativePath(from, file);
-                var (old, saved) = (Path.Combine(to, name), Path.Combine(backup, name));
-                Directory.CreateDirectory(Path.GetDirectoryName(old)!);
-                Directory.CreateDirectory(Path.GetDirectoryName(saved)!);
-                if (File.Exists(old)) Patiently(() => File.Move(old, saved, true));
-                done.Push((old, saved));
-                Patiently(() => File.Copy(file, old));
+                touched.Add(name);
+                Copy(name, from, to);
             }
         }
         catch
         {
-            foreach (var (old, saved) in done)
+            foreach (var name in touched)
             {
                 try
                 {
-                    Patiently(() => File.Delete(old));
-                    if (File.Exists(saved)) Patiently(() => File.Move(saved, old));
+                    if (File.Exists(Path.Combine(backup, name))) Copy(name, backup, to);
+                    else Patiently(() => File.Delete(Path.Combine(to, name)));
                 }
                 catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }   // Die übrigen sollen trotzdem zurück.
             }
             throw;
         }
+
+        // Nicht verschieben: Von einem Laufwerk zum anderen gelingt das unter Windows auch dann, wenn die alte Datei in Benutzung ist und liegen bleibt.
+        static void Copy(string name, string from, string to)
+        {
+            var target = Path.Combine(to, name);
+            Directory.CreateDirectory(Path.GetDirectoryName(target)!);
+            Patiently(() => File.Copy(Path.Combine(from, name), target, true));
+        }
     }
 
-    /// Kurz nach dem Ende eines Programms hält Windows seine Dateien noch fest, oder der Virenschutz sieht sie gerade durch.
+    /// Kurz nach dem Ende eines Programms hält Windows seine Dateien noch fest, der Virenschutz sieht sie gerade durch, oder ein ungeduldiger Doppelklick
+    /// hat die App noch einmal gestartet. Die endet dann gleich wieder. Höchstens 5 s.
     static void Patiently(Action action)
     {
-        for (var left = 20; ; left--)
+        for (var left = 50; ; left--)
         {
             try { action(); return; }
             catch (Exception e) when (left > 0 && e is IOException or UnauthorizedAccessException) { Thread.Sleep(100); }

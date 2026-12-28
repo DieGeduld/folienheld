@@ -117,13 +117,25 @@ Pruefe 'Der Zwischenordner ist wieder weg' (-not (Test-Path "$ordner/update"))
 Pruefe 'Fremdes im Ordner und die Einstellungen sind unberührt' ((Get-Content "$hier/Hausübung.txt") -eq 'bleibt' -and (Get-FileHash "$ordner/einstellungen.json").Hash -eq $vorher)
 
 # Windows kann eine neue Version sperren, oder es fehlt ihr etwas. Dann muss die alte weiterlaufen.
-$heil = (Get-FileHash "$hier/QRCoder.dll").Hash; 'kaputt' | Set-Content neu/Folienheld/QRCoder.dll
+function Stand { (Get-ChildItem $hier -Recurse -File | Get-FileHash | ForEach-Object { "$($_.Path) $($_.Hash)" }) -join "`n" }
+$stand = Stand; Move-Item neu/Folienheld/QRCoder.dll heil.dll; 'kaputt' | Set-Content neu/Folienheld/QRCoder.dll
 Veroeffentliche '100.0.0'
 Suche '100.0.0'
 Klick 'Folienheld' 'Jetzt aktualisieren'
 $s = Warte { Sagt 'Die neue Version startet auf diesem Rechner nicht. Es bleibt bei 99.0.0.' } 90; Bild 'App 7 Kaputtes Update'
 Pruefe 'Kaputtes Update: Die alte läuft weiter und sagt es' ((Sagt 'Die neue Version startet auf diesem Rechner nicht. Es bleibt bei 99.0.0.') -and -not $app.HasExited -and @(Get-Process Folienheld).Count -eq 1) "$s s"
-Pruefe 'Kaputtes Update: keine Datei verändert' ((Get-FileHash "$hier/QRCoder.dll").Hash -eq $heil)
+Pruefe 'Kaputtes Update: keine Datei verändert' ((Stand) -eq $stand)
+
+# Der Tausch bleibt mittendrin stecken, weil ein anderes Programm eine der letzten Dateien festhält. Dann müssen die schon getauschten zurück.
+Move-Item heil.dll neu/Folienheld/QRCoder.dll -Force; Add-Content neu/Folienheld/Folienheld.runtimeconfig.json ' '   # nur damit sie anders ist
+Veroeffentliche '101.0.0'
+$fest = [IO.File]::Open("$hier/WindowsBase.dll", 'Open', 'Read', 'Read')
+Klick 'Folienheld' 'Nach Updates suchen'; [void](Warte { Sagt 'Version 101.0.0 ist da.' })
+Klick 'Folienheld' 'Jetzt aktualisieren'; [void](Warte { $app.HasExited } 60)
+$s = Warte { Sagt 'Das Update hat nicht geklappt. Es bleibt bei 99.0.0.' } 60; Bild 'App 8 Festgehalten'; $fest.Dispose()
+Pruefe 'Datei festgehalten: Die alte startet wieder und sagt es' ((Sagt 'Das Update hat nicht geklappt. Es bleibt bei 99.0.0.') -and @(Get-Process Folienheld).Count -eq 1) "$s s"
+Pruefe 'Datei festgehalten: alle Dateien wie zuvor' ((Stand) -eq $stand)
+$app = Get-Process Folienheld
 $text = Get-Content "$ordner/protokoll.txt" -Raw; $text
 Pruefe 'Auch dabei kein Absturz im Protokoll' ($text -notmatch 'Abgestürzt|Fehler (in der App|im Fenster)')
 Get-ChildItem $ordner | Select-Object Name, Length | Format-Table | Out-String

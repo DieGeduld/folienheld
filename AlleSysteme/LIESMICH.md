@@ -152,7 +152,8 @@ es nicht.
    ihre Downloads aus. Klassen, Einstellungen und Kopplungen liegen anderswo und bleiben.
 
 **Am Mac** steht nur die Version da. Ohne Developer ID vergisst macOS nach jedem Tausch die Erlaubnisse, siehe `mac-bauen.sh`. **Am Handy** darf
-sich eine App nicht selbst aktualisieren: Apple erlaubt es nur über den App Store, Google für Apps aus dem Play Store nur über diesen.
+sich eine App nicht selbst aktualisieren: Apple erlaubt es nur über den App Store, Google für Apps aus dem Play Store nur über diesen. Kommt die
+Windows-App in den Microsoft Store, dort `Updates` weglassen: Der Store aktualisiert selbst, und in ihren Ordner darf sie da nicht schreiben.
 
 **Eine neue Version veröffentlichen:** `Version` in `Directory.Build.props` erhöhen, sie gilt für alle Apps. Hochladen, und wenn alles grün ist,
 einen Tag mit derselben Nummer: `git tag v0.3.0 && git push origin v0.3.0`. GitHub prüft noch einmal und legt einen Entwurf mit der geprüften
@@ -215,7 +216,8 @@ Rechenzeit. PowerPoint spielt dort ein zweites Programm, das sich wie das echte 
 echten gemessen sind. Geprüft sind auch Laserpunkt (Ort, Farbe, Klicks gehen durch, nach 1 s weg; nur auf dem Server, sonst liegt dort ein
 Fenster von Windows davor), verschlüsselte Kopplungen und der Start beim Anmelden. Auf 15 absichtlich eingebaute Fehler schlugen die Prüfungen
 an. Auch ein Update macht sie dort wie ein Benutzer, nur von einem nachgebauten GitHub: am selben Ort, Einstellungen und fremde Dateien im Ordner
-unberührt, trotz Doppelklick mittendrin; startet die neue Version nicht, läuft die alte weiter.
+unberührt, trotz Doppelklick mittendrin. Startet die neue Version nicht, läuft die alte weiter. Hält ein anderes Programm eine Datei fest, kommen
+alle schon getauschten zurück, und die alte startet wieder. Auf 9 absichtlich eingebaute Fehler im Update schlugen die Prüfungen an.
 
 **Die App für den Mac** ist dort als fertige, signierte App gelaufen, mit einem nachgebildeten Handy im WLAN und einem Skript, das PowerPoint nur
 spielt: koppeln, Notizen, Bilder aus dem PDF, blättern, Laserpunkt (auch nach 1 s ohne Nachricht weg), schließen und wieder öffnen, Neustart ohne
