@@ -279,7 +279,8 @@ static partial class Checks
         await Until(() => Together(phone, computer), 5);
         relay.Hole = true;
         var noticed = await Task.WhenAll(Until(() => computer.Peer is null, 8), Until(() => phone.Peer is null, 8));
-        Check("Funkloch auf beiden Seiten nach rund 4 s bemerkt", noticed.All(t => t is > 3000 and < 5300), $"Rechner {noticed[0] / 1000:0.0} s, Handy {noticed[1] / 1000:0.0} s");
+        // Gezählt wird ab dem letzten Lebenszeichen. Vom Handy kommt nur jede Sekunde eins, der Rechner kann es also schon nach knapp 3 s merken.
+        Check("Funkloch auf beiden Seiten nach rund 4 s bemerkt", noticed.All(t => t is > 2500 and < 5300), $"Rechner {noticed[0] / 1000:0.0} s, Handy {noticed[1] / 1000:0.0} s");
         Check("Solange nimmt niemand Befehle an", !await phone.Send(new Next()));
         await Task.Delay(1500);
         relay.Hole = false;
