@@ -106,13 +106,17 @@ public sealed class Computer(string name, byte[]? saved, Action<byte[]> save, in
         var since = Stopwatch.GetTimestamp();
         var next = new Dictionary<string, (long At, int Refusals)>();
         Contact? won = null;
+        var told = new HashSet<string>();
+
+        // Was die Suche aufhält, einmal je Suche: Jede Sekunde dasselbe füllte das Protokoll.
+        void Tell(string what) { lock (told) if (told.Add(what)) Log?.Invoke(what); }
 
         // Erst zügig, nach einer Weile gemächlich: Der Rechner sucht womöglich den ganzen Tag. Beim Koppeln wartet jemand davor.
         // Läuft es schon über Bluetooth, eilt das WLAN nicht.
         bool Hurry() => code is not null || Stopwatch.GetElapsedTime(since).TotalSeconds < 15;
         TimeSpan Pause() => TimeSpan.FromSeconds(!everywhere ? 3 : Hurry() ? 0.25 : 1);
 
-        async Task Ask(string address, double patience, Func<CancellationToken, Task<Wire>> open)
+        async Task Ask(string address, double patience, Func<CancellationToken, Task<Wire>> open, bool radio = false)
         {
             int refusals;
             double rest = 0;
@@ -130,7 +134,11 @@ public sealed class Computer(string name, byte[]? saved, Action<byte[]> save, in
                 end.CancelAfter(TimeSpan.FromSeconds(2.5));   // Über Bluetooth nimmt ein Handy die Verbindung auch an, wenn seine App schläft, und schweigt dann.
                 var phone = await Greeting.Ask(wire, known, code, end.Token);
                 if (phone is null) rest = code is null ? Math.Min(10, 1 << Math.Min(refusals++, 4)) : 0.5;   // fremdes Handy immer seltener fragen, beim Koppeln auf das Lesen des Codes warten
-                else if (phone.Hello.Busy) rest = 2;
+                else if (phone.Hello.Busy)
+                {
+                    rest = 2;
+                    Tell($"{phone.Hello.Name} bleibt bei einem anderen Rechner");
+                }
                 else if (!Fits(phone.Hello))
                 {
                     await phone.Link.Say(Me());   // damit es auch das Handy erfährt
@@ -142,7 +150,10 @@ public sealed class Computer(string name, byte[]? saved, Action<byte[]> save, in
                     await done.CancelAsync();
                 }
             }
-            catch (Exception) { }   // nicht erreichbar, zu spät, stumm oder fremdes Programm
+            catch (Exception e)   // nicht erreichbar, zu spät, stumm oder fremdes Programm
+            {
+                if (radio && !done.IsCancellationRequested) Tell($"Bluetooth: {e.GetType().Name} 0x{e.HResult:X8} {e.Message}");   // Im WLAN ist das der Normalfall.
+            }
             wire?.Dispose();
             lock (next) next[address] = (Environment.TickCount64 + (long)(Math.Max(rest, Pause().TotalSeconds) * 1000), refusals);
         }
@@ -166,7 +177,7 @@ public sealed class Computer(string name, byte[]? saved, Action<byte[]> save, in
             {
                 try { await round(); await Task.Delay(Pause(), done.Token); }
                 catch (OperationCanceledException) { }
-                catch (Exception e) { Log?.Invoke($"Suche: {e.Message}"); await Task.Delay(1000, CancellationToken.None); }
+                catch (Exception e) { Tell($"Suche: {e.GetType().Name} 0x{e.HResult:X8} {e.Message}"); await Task.Delay(1000, CancellationToken.None); }
             }
         }
 
@@ -184,12 +195,13 @@ public sealed class Computer(string name, byte[]? saved, Action<byte[]> save, in
             }
             await Finder.Browse(networks.Select(n => n.Address), TimeSpan.FromSeconds(1), ip => _ = AskWlan(ip), done.Token);
         })];
-        if (everywhere && Bluetooth is not null && (code is not null || Step is not (PairingStep.Waiting or PairingStep.Comparing))) ways.Add(Forever(async () =>   // beim Koppeln gehört der Funk der Kopplung
+        if (everywhere && Bluetooth is not null && (code is not null || Step is not (PairingStep.Waiting or PairingStep.Comparing))) ways.Add(Task.Run(() => Forever(async () =>   // beim Koppeln gehört der Funk der Kopplung
         {
             if (!radioAtOnce && code is null) await Task.Delay(HeadStart, done.Token);
-            await foreach (var phone in Bluetooth(done.Token)) await Ask(phone.Address, 12, phone.Open);   // nacheinander: Bluetooth verbindet sich ungern zu mehreren zugleich
-        }));
-        await Task.WhenAll(ways);
+            await foreach (var phone in Bluetooth(done.Token)) await Ask(phone.Address, 12, phone.Open, radio: true);   // nacheinander: Bluetooth verbindet sich ungern zu mehreren zugleich
+        })));
+        await Task.Delay(Timeout.Infinite, done.Token).ContinueWith(_ => { }, TaskScheduler.Default);
+        await Task.WhenAny(Task.WhenAll(ways), Task.Delay(2000, CancellationToken.None));   // Hängt der Bluetooth-Dienst von Windows, kommt ein Aufruf dort nie zurück
         return Interlocked.CompareExchange(ref won, Nobody, null);   // wer jetzt noch antwortet, kommt zu spät
     }
 

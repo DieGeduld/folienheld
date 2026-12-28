@@ -220,6 +220,10 @@ Bluetooth:
   mehr, dass der Funk wieder etwas annimmt. Und der Mac findet auch iPhones, deren App schläft. Die muss er übergehen, siehe `ComputerRadio`.
 - Windows: Bluetooth auf einem Hintergrund-Thread (MTA) anlegen und benutzen, auf dem Oberflächen-Thread kommen Nachrichten oft nicht an.
   Das Geräte-Objekt offen halten, sonst dauert die Rückkehr 3–4 s statt 1 s. Beides gemessen, siehe Prototyp.
+- Windows: Nach jeder Leitung die Ereignisse (`ValueChanged`, `ConnectionStatusChanged`) abmelden und alles freigeben, sonst halten sich
+  Windows und die App gegenseitig fest. Am 27.12.2026 lagen so nach gut zwei Stunden über 760 alte Leitungen herum. Als das Handy trennte,
+  fragten sie alle zugleich den Bluetooth-Dienst, und der antwortete niemandem mehr. Weil so ein Aufruf nie zurückkommt, wartet `Search` auf
+  Bluetooth höchstens 2 s; im WLAN verbindet sich der Rechner auch dann.
 
 Handy:
 - `Stop()` erst im Hintergrund aufrufen, nicht schon, wenn ein Systemdialog die App verdeckt. Es bricht sonst eine laufende Kopplung ab.

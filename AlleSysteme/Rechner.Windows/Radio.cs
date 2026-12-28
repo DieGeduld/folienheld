@@ -85,6 +85,8 @@ sealed class Radio
         BluetoothLEDevice? device;
         GattDeviceService? service;
         GattCharacteristic? fromPhone, toPhone;
+        BluetoothLEPreferredConnectionParametersRequest? speed;
+        bool subscribed;
         int busy;
 
         /// Kürzer als `ct` geht nicht immer: Windows bricht einen begonnenen Schritt oft erst nach Sekunden ab. Dann läuft er allein zu Ende.
@@ -97,18 +99,26 @@ sealed class Radio
             if (!quick) Hurry(device);   // vorher bestand vielleicht noch keine Verbindung
             var all = (await service.GetCharacteristicsAsync(BluetoothCacheMode.Uncached).AsTask().WaitAsync(ct)).Characteristics;
             toPhone = all.FirstOrDefault(c => c.Uuid == ToPhone);
-            var from = all.FirstOrDefault(c => c.Uuid == FromPhone);
-            if (from is null || toPhone is null) throw new IOException("Merkmale fehlen");
-            device.ConnectionStatusChanged += (d, _) => { if (d.ConnectionStatus == BluetoothConnectionStatus.Disconnected) Packets.Close(); };
-            from.ValueChanged += (_, e) => Packets.Feed(e.CharacteristicValue.ToArray());
-            var status = await from.WriteClientCharacteristicConfigurationDescriptorAsync(GattClientCharacteristicConfigurationDescriptorValue.Notify).AsTask().WaitAsync(ct);
-            fromPhone = from;
+            fromPhone = all.FirstOrDefault(c => c.Uuid == FromPhone);
+            if (fromPhone is null || toPhone is null) throw new IOException("Merkmale fehlen");
+            device.ConnectionStatusChanged += Changed;
+            fromPhone.ValueChanged += Heard;
+            var status = await fromPhone.WriteClientCharacteristicConfigurationDescriptorAsync(GattClientCharacteristicConfigurationDescriptorValue.Notify).AsTask().WaitAsync(ct);
+            subscribed = true;
             if (status != GattCommunicationStatus.Success) throw new IOException($"Anmeldung abgelehnt ({status})");
         }
 
+        void Changed(BluetoothLEDevice phone, object _) { if (phone.ConnectionStatus == BluetoothConnectionStatus.Disconnected) Packets.Close(); }
+        void Heard(GattCharacteristic _, GattValueChangedEventArgs e) => Packets.Feed(e.CharacteristicValue.ToArray());
+
         /// Funkkontakt alle 15 ms statt 30 bis 60, das kann erst Windows 11.
-        static bool Hurry(BluetoothLEDevice device) => !OperatingSystem.IsWindowsVersionAtLeast(10, 0, 22000)
-            || device.RequestPreferredConnectionParameters(BluetoothLEPreferredConnectionParameters.ThroughputOptimized).Status == BluetoothLEPreferredConnectionParametersRequestStatus.Success;
+        bool Hurry(BluetoothLEDevice device)
+        {
+            if (!OperatingSystem.IsWindowsVersionAtLeast(10, 0, 22000)) return true;
+            speed?.Dispose();
+            speed = device.RequestPreferredConnectionParameters(BluetoothLEPreferredConnectionParameters.ThroughputOptimized);
+            return speed.Status == BluetoothLEPreferredConnectionParametersRequestStatus.Success;
+        }
 
         public int Limit() => service!.Session.MaxPduSize - 3;
 
@@ -132,13 +142,23 @@ sealed class Radio
         public async Task HangUp()
         {
             Closing = true;
-            try { if (fromPhone is not null) await fromPhone.WriteClientCharacteristicConfigurationDescriptorAsync(GattClientCharacteristicConfigurationDescriptorValue.None).AsTask().WaitAsync(TimeSpan.FromSeconds(1)); }
+            try { if (subscribed) await fromPhone!.WriteClientCharacteristicConfigurationDescriptorAsync(GattClientCharacteristicConfigurationDescriptorValue.None).AsTask().WaitAsync(TimeSpan.FromSeconds(1)); }
             catch (Exception) { }   // ist schon weg
-            service?.Dispose();
-            radio.Keep(device);
-            Packets.Close();
-            radio.lines.TryRemove(Id, out _);
-            Gone.TrySetResult();
+            try
+            {
+                // Sonst hielten sich diese Leitung und das Gerät von Windows gegenseitig fest, und nach jedem Verbinden bliebe Speicher liegen.
+                if (fromPhone is not null) fromPhone.ValueChanged -= Heard;
+                if (device is not null) device.ConnectionStatusChanged -= Changed;
+                speed?.Dispose();
+                service?.Dispose();
+                radio.Keep(device);
+            }
+            finally   // sonst gälte das Handy für immer als verbunden
+            {
+                Packets.Close();
+                radio.lines.TryRemove(Id, out _);
+                Gone.TrySetResult();
+            }
         }
     }
 }

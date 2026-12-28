@@ -1,7 +1,9 @@
+using System.Collections.Concurrent;
 using System.Diagnostics;
 using System.IO.Pipelines;
 using System.Net;
 using System.Net.Sockets;
+using System.Runtime.CompilerServices;
 using System.Text.Json;
 
 namespace Folienheld.Pruefung;
@@ -472,9 +474,12 @@ static partial class Checks
         await Until(() => Together(phone, school), 5);
         var losses = 0;
         phone.Changed += () => { if (phone.Peer?.Name != "Schule") losses++; };
-        var home = NewComputer(new() { Data = Save(b, new Pairing(me, "Handy", sb)) }, port, endB.Token, "Zuhause");
-        await Task.Delay(2500);
+        var diary = new ConcurrentQueue<string>();
+        var home = new Computer("Zuhause", Save(b, new Pairing(me, "Handy", sb)), _ => { }, port) { Typed = IPAddress.Loopback, Bluetooth = _ => throw new IOException("Funk aus"), Log = diary.Enqueue };
+        _ = home.Run(endB.Token);
+        await Task.Delay(5000);   // fragt dabei mehrmals
         Check("Ein zweiter Rechner drängelt sich nicht vor", home.Peer is null && school.Peer is not null && losses == 0);
+        Check("Was ihn aufhält, steht je einmal im Protokoll", diary.Count(l => l.Contains("anderen Rechner")) == 1 && diary.Count(l => l.Contains("Funk aus")) == 1, string.Join(" | ", diary));
         phone.Choose(b);
         var chosen = await Until(() => home.Peer is not null && phone.Peer?.Name == "Zuhause" && school.Peer is null, 5);
         Check("Am Handy gewählt: Wechsel zum anderen Rechner", chosen < 3000, $"{chosen / 1000:0.0} s");
@@ -495,6 +500,36 @@ static partial class Checks
         Check("Frisch gekoppelt geht vor", still && taken < 1500, $"{taken:0} ms");
         await Task.WhenAll(endA.CancelAsync(), endC.CancelAsync());
         await phone.Stop();
+    }
+
+    /// 14a. Der Bluetooth-Dienst von Windows antwortet nicht mehr, gemessen am 28.12.2026: Jeder Aufruf dort blockiert seinen Thread für immer.
+    static async Task StuckRadio()
+    {
+        const int port = 48020;
+        using CancellationTokenSource end = new(), stuck = new();
+        var (p, c) = Friends();
+        var phone = NewPhone(p, port);
+        async IAsyncEnumerable<Nearby> Scan([EnumeratorCancellation] CancellationToken ct)
+        {
+            stuck.Token.WaitHandle.WaitOne();
+            await Task.CompletedTask;
+            yield break;
+        }
+        var computer = new Computer("Rechner", c.Data, d => c.Data = d, port) { Typed = IPAddress.Loopback, Bluetooth = Scan };
+        _ = computer.Run(end.Token);
+        await Task.Delay(2500);   // Bluetooth kommt erst nach 1,5 s dran
+        List<double> times = [];
+        for (var i = 0; i < 3; i++)
+        {
+            phone.Start();
+            times.Add(await Until(() => Together(phone, computer), 8));
+            await phone.Stop();
+            await Until(() => computer.Peer is null, 5);
+            await Task.Delay(2000);
+        }
+        Check("Bluetooth hängt: Übers WLAN verbindet er sich weiter", times.All(t => t < 4000), string.Join(", ", times.Select(t => $"{t / 1000:0.0} s")));
+        await end.CancelAsync();
+        await stuck.CancelAsync();
     }
 
     /// 14b. Dasselbe nur über Bluetooth: Verbunden mit einem Rechner, muss das Handy für den anderen erst wieder auffindbar werden.

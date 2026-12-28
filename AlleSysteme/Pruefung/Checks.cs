@@ -22,7 +22,7 @@ static partial class Checks
             try { await part(); }
             catch (Exception e) { Check(part.Method.Name, false, e.ToString()); }
         });
-        Func<Task>[] parts = [Noise, Messages, Links, Strangers, PairingFlow, LateScan, Attacks, Reconnect, Silence, Routes, RadioOnly, OtherPhone, BadWlan, TwoComputers, TwoByRadio, Hop, Versions, SurfaceThread, Hotspot];
+        Func<Task>[] parts = [Noise, Messages, Links, Strangers, PairingFlow, LateScan, Attacks, Reconnect, Silence, Routes, RadioOnly, OtherPhone, BadWlan, TwoComputers, StuckRadio, TwoByRadio, Hop, Versions, SurfaceThread, Hotspot];
         foreach (var name in only.Except([.. parts.Select(p => p.Method.Name), nameof(Lanes), nameof(RealBonjour)])) Check(name, false, "diesen Teil gibt es nicht");   // sonst hieße es „in Ordnung“, ohne dass etwas lief
         await Task.WhenAll(parts.Select(Try));
         await Try(Lanes);   // allein, denn hier zählen einzelne Millisekunden
