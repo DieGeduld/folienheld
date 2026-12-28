@@ -66,9 +66,9 @@ jobs:
           name: Folienheld-Windows
           path: AlleSysteme/app
           retention-days: 5
-  mac:
+  apple:   # Mac und iPhone auf einer Maschine: Die mit diesem Xcode sind bei GitHub knapp. Findet sich 15 Minuten lang keine, bricht GitHub ab.
     runs-on: xcode-27
-    timeout-minutes: 20
+    timeout-minutes: 30
     env:
       DEVELOPER_DIR: /Applications/Xcode_27.3.app
     steps:
@@ -78,7 +78,7 @@ jobs:
       - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73   # v6.1.0
         with:
           global-json-file: AlleSysteme/global.json
-      - run: dotnet workload install macos --version $HANDYWERKZEUGE
+      - run: dotnet workload install macos ios --version $HANDYWERKZEUGE
       - run: SIGNATUR=- ./mac-bauen.sh
       - name: Starten und nachsehen, ob sie läuft
         run: |
@@ -92,20 +92,9 @@ jobs:
           path: AlleSysteme/Folienheld-Mac.zip
           archive: false
           retention-days: 5
-  iphone:
-    runs-on: xcode-27
-    timeout-minutes: 30
-    env:
-      DEVELOPER_DIR: /Applications/Xcode_27.3.app
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1   # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73   # v6.1.0
-        with:
-          global-json-file: AlleSysteme/global.json
-      - run: dotnet workload install ios --version $HANDYWERKZEUGE
-      - run: dotnet build Handy.iOS -c Release -r ios-arm64 -p:EnableCodeSigning=false
+      - name: Fürs iPhone zur Probe bauen
+        if: ${{ !cancelled() }}
+        run: dotnet build Handy.iOS -c Release -r ios-arm64 -p:EnableCodeSigning=false
   android:
     runs-on: ubuntu-latest
     timeout-minutes: 20
