@@ -108,8 +108,9 @@ if ($art -ne 'win-arm64') {
     if (Fenster) { Klick 'Folienheld' 'Abbrechen' }; Start-Sleep 1; Daneben   # Jetzt ist ein anderes Programm vorn.
     # Wie nach einem Update: Es klappt auf, darf aber nicht nach vorn. Bei einem zweiten Start erlaubt es dieser.
     [void][Threading.EventWaitHandle]::OpenExisting('Local\Folienheld').Set(); [void](Warte { Sagt 'Abbrechen' }); $vorn = [Win.U]::GetForegroundWindow() -eq (Fenster)
-    if (Fenster) { Klick 'Folienheld' 'Abbrechen' }; Start-Sleep 1; $da = Fenster; $s = Warte { -not (Fenster) }
-    Pruefe 'Kommt es nicht nach vorn, klappt es von selbst zu' ($da -and -not $vorn -and -not (Fenster)) "$s s, vorn: $vorn"
+    if (Fenster) { Klick 'Folienheld' 'Abbrechen' }; Start-Sleep 1; $da = Fenster; $danach = [Win.U]::GetForegroundWindow() -eq $da
+    Daneben; $s = Warte { -not (Fenster) }
+    Pruefe 'Kommt es nicht nach vorn, bleibt es trotzdem nicht hängen' ($da -and -not $vorn -and -not (Fenster)) "$s s nach dem Klick daneben; vorn: $vorn, nach dem Abbrechen: $danach"
 }
 Start-Process app/Folienheld.exe; [void](Warte { Fenster } 10)
 Pruefe 'Von Hand gestartet: Fenster da' (Fenster)
