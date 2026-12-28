@@ -266,7 +266,8 @@ Noch offen, weil dafür Geräte oder die fertigen Apps nötig sind:
   Start der App einmal um Erlaubnis. Gibt PowerPoint sie stattdessen gleich in unseren Zwischenspeicher aus, fragt es selbst danach, aber nur beim
   ersten Mal und für den ganzen Ordner. Zu prüfen ist noch, ob es sich das über einen eigenen Neustart hinweg merkt.
 - **Die App auf einem echten Windows-PC:** Sie startet, verbindet sich über Bluetooth mit einem iPhone 13 und erkennt eine Präsentation im
-  echten PowerPoint, auch über WLAN und mit 13 Folien (26.12.2026). Offen sind dort Beamer und Referentenansicht. Smart App Control beurteilt
+  echten PowerPoint, auch über WLAN und mit 13 Folien (26.12.2026). Per Knopf hat sie sich dort von 0.2.0 auf 0.3.0 aktualisiert, aus der echten
+  Veröffentlichung (28.12.2026): rund 1 s ohne App, Einstellungen, Kopplung und Autostart wie vorher. Offen sind Beamer und Referentenansicht. Smart App Control beurteilt
   jede Datei ohne Signatur und jeden Bau einzeln: Mal blockierte es `Avalonia.Themes.Fluent2.dll`, mal `Folienheld.Rechner.dll`, und die App
   endete ohne Meldung. Auf PCs mit dieser Sperre startet sie verlässlich erst mit Signatur.
 - **PowerPoint schließen, während die App läuft:** Sie hängt sich mehrmals je Sekunde kurz an. Dass es danach wirklich endet, ist nur mit der
