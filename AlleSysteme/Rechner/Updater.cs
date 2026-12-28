@@ -94,7 +94,7 @@ public sealed class Updater(string folder, Func<string, Task<bool>> launch, stri
     /// deshalb liegen; .NET lädt nur, was in Folienheld.deps.json steht.
     public static void Replace(string from, string to, string backup)
     {
-        var names = Directory.GetFiles(from, "*", SearchOption.AllDirectories).Select(f => Path.GetRelativePath(from, f)).ToArray();
+        var names = Directory.GetFiles(from, "*", SearchOption.AllDirectories).Select(f => Path.GetRelativePath(from, f)).Order(StringComparer.Ordinal).ToArray();
         foreach (var name in names.Where(n => File.Exists(Path.Combine(to, n)))) Copy(name, to, backup);
         var touched = new List<string>();
         try

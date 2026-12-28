@@ -217,7 +217,7 @@ echten gemessen sind. Geprüft sind auch Laserpunkt (Ort, Farbe, Klicks gehen du
 Fenster von Windows davor), verschlüsselte Kopplungen und der Start beim Anmelden. Auf 15 absichtlich eingebaute Fehler schlugen die Prüfungen
 an. Auch ein Update macht sie dort wie ein Benutzer, nur von einem nachgebauten GitHub: am selben Ort, Einstellungen und fremde Dateien im Ordner
 unberührt, trotz Doppelklick mittendrin. Startet die neue Version nicht, läuft die alte weiter. Hält ein anderes Programm eine Datei fest, kommen
-alle schon getauschten zurück, und die alte startet wieder. Auf 9 absichtlich eingebaute Fehler im Update schlugen die Prüfungen an.
+alle schon getauschten zurück, und die alte startet wieder. Auf 11 absichtlich eingebaute Fehler im Update schlugen die Prüfungen an.
 
 **Die App für den Mac** ist dort als fertige, signierte App gelaufen, mit einem nachgebildeten Handy im WLAN und einem Skript, das PowerPoint nur
 spielt: koppeln, Notizen, Bilder aus dem PDF, blättern, Laserpunkt (auch nach 1 s ohne Nachricht weg), schließen und wieder öffnen, Neustart ohne

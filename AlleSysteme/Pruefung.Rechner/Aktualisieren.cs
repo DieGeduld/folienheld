@@ -134,6 +134,7 @@ static partial class Checks
             Put(to, name, "alt");
         }
         Put(to, "Hausübung.docx", "bleibt");
+        Put(from, "b.dll", "neu");   // gab es bisher nicht
         var before = All(to);
 
         Directory.CreateDirectory(Path.Combine(to, "m.dll", "im Weg"));   // An dieser Stelle geht es nicht weiter.
@@ -151,6 +152,6 @@ static partial class Checks
         busy.Dispose();
         await replacing;
         Check("wartet auf eine Datei, die gerade benutzt wird", waited);
-        Equal("alle neuen da, Fremdes unberührt", All(to), "Hausübung.docx=bleibt a.dll=neu de/b.dll=neu m.dll=neu z.exe=neu");
+        Equal("alle neuen da, Fremdes unberührt", All(to), "Hausübung.docx=bleibt a.dll=neu b.dll=neu de/b.dll=neu m.dll=neu z.exe=neu");
     }
 }

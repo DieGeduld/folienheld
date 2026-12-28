@@ -132,7 +132,8 @@ Veroeffentliche '101.0.0'
 $fest = [IO.File]::Open("$hier/WindowsBase.dll", 'Open', 'Read', 'Read')
 Klick 'Folienheld' 'Nach Updates suchen'; [void](Warte { Sagt 'Version 101.0.0 ist da.' })
 Klick 'Folienheld' 'Jetzt aktualisieren'; [void](Warte { $app.HasExited } 60)
-$s = Warte { Sagt 'Das Update hat nicht geklappt. Es bleibt bei 99.0.0.' } 60; Bild 'App 8 Festgehalten'; $fest.Dispose()
+$s = Warte { Sagt 'Abbrechen' } 60; $fest.Dispose(); Klick 'Folienheld' 'Abbrechen'
+[void](Warte { Sagt 'Das Update hat nicht geklappt. Es bleibt bei 99.0.0.' }); Bild 'App 8 Festgehalten'
 Pruefe 'Datei festgehalten: Die alte startet wieder und sagt es' ((Sagt 'Das Update hat nicht geklappt. Es bleibt bei 99.0.0.') -and @(Get-Process Folienheld).Count -eq 1) "$s s"
 Pruefe 'Datei festgehalten: alle Dateien wie zuvor' ((Stand) -eq $stand)
 $app = Get-Process Folienheld
