@@ -1,6 +1,7 @@
 #!/bin/zsh
 # Prüft die Verbindung zwischen diesem Mac und einem echten iPhone. Aufruf: ./geraet.sh "iPhone 13" Schritt …
-#   bauen         baut und signiert die Testapps für iPhone und Mac. Das kostenlose Apple-Profil gilt 7 Tage, danach holt es ein neues.
+#   bauen         baut und signiert die Testapps für iPhone und Mac. Das Apple-Profil gilt ein Jahr, danach holt es ein neues.
+#                 Ein weiteres iPhone vorher im Apple-Konto eintragen, sonst fehlt es im Profil.
 #   installieren  bringt die Testapp auf das iPhone, entfernen löscht sie dort wieder.
 #   Kern          dieselben Prüfungen wie ./pruefen.sh, auf dem iPhone selbst
 #   WlanPairing WlanTraffic WlanReturn RadioPairing RadioTraffic RadioLoad RadioReturn RealSwitch: iPhone gegen Mac, je rund 1 Minute
