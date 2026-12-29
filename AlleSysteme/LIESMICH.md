@@ -172,6 +172,14 @@ Den dritten Schritt macht jedes System anders, beide Male in der neuen Version, 
 **Am Handy** darf sich eine App nicht selbst aktualisieren: Apple erlaubt es nur über den App Store, Google für Apps aus dem Play Store nur über diesen.
 Kommt die Windows-App in den Microsoft Store, dort `Updates` weglassen: Der Store aktualisiert selbst, und in ihren Ordner darf sie da nicht schreiben.
 
+**Fürs iPhone und iPad über TestFlight:** `./testflight.sh` baut und signiert die App, `./testflight.sh hochladen` schickt genau diesen Bau zu Apple.
+Nach etwa einer Viertelstunde bietet ihn die App TestFlight den Testern an, jeden Bau höchstens 90 Tage lang.
+
+- Sie hat die Kennung `at.folienheld.handy`, die bleibt für immer. Die Testbauten aus `geraet.sh` heißen weiter `at.folienheld.pruefung` und
+  überschreiben sie deshalb nicht. Für den Rechner sind das zwei Handys, beide muss man koppeln.
+- Das Zertifikat verwaltet Apple selbst, auf dem Mac liegt kein Schlüssel. Xcode muss nur mit dem Apple-Konto angemeldet sein.
+- In App Store Connect gibt es die App unter dem Namen „Folienheld“. Der lässt sich bis zur ersten Einreichung ändern.
+
 **Eine neue Version veröffentlichen:**
 
 1. `./mac-update.sh` laufen lassen. Ein Fehler im Update ließe sich mit keinem Update mehr beheben.
@@ -324,8 +332,8 @@ Handy:
   [`ACCESS_LOCAL_NETWORK`](https://developer.android.com/privacy-and-security/local-network-permission). Bis dahin ist sie stillschweigend erteilt.
 - Android: Jeder Rechner signiert die App bisher mit einem eigenen Schlüssel zum Testen, und ein Update lässt sich nur mit demselben installieren. Vor
   der Weitergabe braucht sie einen festen, der gut gesichert ist: Geht er verloren, gibt es keine Updates mehr.
-- App Store: eine eigene Kennung statt `at.folienheld.pruefung`, ein Datenschutz-Manifest (`PrivacyInfo.xcprivacy`), Links zu Webseite und
-  Datenschutzerklärung und die Lizenztexte der benutzten Pakete, unter Android auch von ZXing und AndroidX. All das fehlt noch.
+- App Store, und vorher schon für fremde Tester: Links zu Webseite und Datenschutzerklärung und die Lizenztexte der benutzten Pakete, unter Android
+  auch von ZXing und AndroidX. All das fehlt noch.
 
 Mac:
 - Gebaut ist die App nur für Macs mit Apple-Chip. Installiert hat sie 152 MB, das DMG gut 40.
