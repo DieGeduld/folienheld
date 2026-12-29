@@ -6,6 +6,15 @@
   const hoch = matchMedia('(min-height: 481px)'), ruhig = matchMedia('(prefers-reduced-motion: reduce)');
   const LASER = 2, MELDEN = 3, LAUT = 4, PRIVAT = 5, SCHLUSS = 6;   // Folien, auf denen die Klasse etwas Eigenes tut, ab 0 gezählt
 
+  // Download fürs Gerät des Besuchers. Ein iPad gibt sich als Mac aus, hat aber einen Touchscreen. Unbekannt: Der Knopf führt zu allen.
+  const ua = navigator.userAgent, geraet = /iPhone|iPad/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1) ? 'ios' : /Android/.test(ua) ? 'android' : /Windows/.test(ua) ? 'windows' : /Macintosh/.test(ua) ? 'mac' : '';
+  if (geraet) {
+    html.dataset.geraet = geraet;
+    const seiner = document.querySelector(`[data-fuer=${geraet}]`), oben = seiner.cloneNode(true);
+    seiner.classList.add('seiner'); oben.id = 'holen'; $('holen').replaceWith(oben); $('andere').hidden = false;
+    if (oben.href) oben.onclick = () => geh(N);   // der Handzettel sagt, wie es nach dem Laden weitergeht
+  }
+
   // Planeten: Name, Mitte, Radius, Farbe
   $('planeten').innerHTML = [['Merkur', 122, 13, '#c9c3e6'], ['Venus', 204, 21, '#ffbf69'], ['Erde', 288, 23, '#74d4ff'], ['Mars', 364, 17, '#ff6b21'], ['Jupiter', 480, 66, '#ffb38a'], ['Saturn', 664, 50, '#ffe02e'], ['Uranus', 820, 34, '#9ff0e8'], ['Neptun', 930, 32, '#5b7bff']].map(([n, x, r, f]) =>
     `<g>${n === 'Saturn' ? `<ellipse cx="${x}" cy="110" rx="92" ry="20" fill="none" stroke="#ff86c0" stroke-width="10" transform="rotate(-14 ${x} 110)"/>` : ''}<circle data-ziel cx="${x}" cy="110" r="${r}" fill="${f}"/>${n === 'Jupiter' ? `<path d="M417 92h126M417 126h126" stroke="#ff6b21" stroke-width="13" opacity=".7"/>` : ''}<path d="M${x} ${110 - r}a${r} ${r} 0 0 1 0 ${2 * r}a${r * 1.35} ${r * 1.35} 0 0 0 0 ${-2 * r}z" fill="#1b1552" opacity=".28"/><text x="${x}" y="212">${n}</text></g>`).join('');
@@ -152,6 +161,7 @@
   $('zurUebersicht').onclick = () => { menue(false); uebersicht(true); };
   $('beenden').onclick = () => { menue(false); geh(N); };
   $('fertig').onclick = () => uebersicht(false);
+  addEventListener('click', e => { if (e.target.closest('a[href="#laden"]')) html.classList.remove('schauen'); });   // sonst holt das Einrasten den Sprung zum Handzettel zurück
   document.querySelector('#f7 .ende a').onclick = e => { e.preventDefault(); geh(N); };
   $('zuFolien').onclick = () => { selbstGewaehlt = true; ansicht(false); }; $('zuMitarbeit').onclick = () => { selbstGewaehlt = true; menue(false); ansicht(true); };
   addEventListener('pointerdown', e => { if (!e.target.closest('#menue, #mehr')) menue(false); });

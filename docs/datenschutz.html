@@ -17,37 +17,65 @@
   <p>Stand: Dezember 2026</p>
 
   <h2>Kurz gesagt</h2>
-  <p>Folienheld sammelt keine Daten. Es gibt keine Server, kein Konto, keine Werbung, keine Analyse- oder Tracking-Werkzeuge.
-    Alles, was die Apps verarbeiten, bleibt auf deinen eigenen Geräten.</p>
+  <p>Folienheld sammelt keine Daten. Die Apps haben kein Konto, keine Werbung und kein Tracking. Handy und Rechner sprechen direkt miteinander,
+    und die Namen deiner Klasse speichert nur dein Rechner.</p>
+
+  <h2>Verantwortlich</h2>
+  <p>Timo Fabian Wolf, Schönbühel-Aggsbach, Österreich, <a href="mailto:folienheld.app@gmail.com">folienheld.app@gmail.com</a></p>
 
   <h2>Was die Apps verarbeiten</h2>
+  <p>Das alles bleibt auf deinen eigenen Geräten. Ich bekomme davon nichts.</p>
   <ul>
-    <li><strong>Präsentation:</strong> Die Mac-App liest Folienbilder, Foliennummer und Notizen der geöffneten PowerPoint-Präsentation
-      und schickt sie an dein gekoppeltes iPhone oder iPad. Die Folienbilder werden auf beiden Geräten zwischengespeichert, damit sie beim nächsten Mal schneller da sind.</li>
-    <li><strong>Sitzpläne und Mitarbeit:</strong> Namen und Mitarbeitseinträge, die du anlegst, werden nur auf deinem Mac gespeichert
-      (<code>~/Library/Application Support/Folienheld</code>). Das iPhone oder iPad zeigt sie während der Verbindung an, speichert sie aber nicht.
-      Du bist für diese Daten verantwortlich und kannst sie jederzeit in der Mac-App löschen.</li>
-    <li><strong>Kopplung:</strong> Für die Verbindung speichern die Apps einen zufälligen Geräteschlüssel und den Namen des gekoppelten Geräts.</li>
+    <li><strong>Präsentation:</strong> Die App am Rechner liest Folienbilder, Foliennummer und Notizen der geöffneten PowerPoint-Präsentation
+      und schickt sie an dein gekoppeltes Handy. Das Handy behält die Bilder der letzten Präsentation, der Mac die der letzten fünf, damit sie
+      beim nächsten Mal schneller da sind.</li>
+    <li><strong>Klassen und Mitarbeit:</strong> Namen und Einträge, die du anlegst, speichert nur dein Rechner, unter Windows in
+      <code>%LOCALAPPDATA%\Folienheld</code>, am Mac in <code>~/Library/Application Support/Folienheld-Test</code>. Das Handy zeigt sie während der
+      Verbindung an, speichert sie aber nicht. Für diese Daten bist du oder deine Schule verantwortlich. Löschen kannst du sie jederzeit in der App.</li>
+    <li><strong>Kopplung:</strong> Beide Geräte merken sich verschlüsselt den Namen des anderen und einen geheimen Schlüssel, der Rechner auch die
+      letzte Adresse des Handys im Netz.</li>
+    <li><strong>Kamera:</strong> Das Handy liest damit nur den QR-Code. Bilder speichert es nicht.</li>
+    <li><strong>Gewohnheiten:</strong> Das Handy merkt sich, wie groß du die Notizen stellst und welche Klasse zu welcher Präsentation gehört.</li>
+    <li><strong>Protokoll:</strong> Die App am Rechner schreibt mit, was seit ihrem letzten Start passiert ist, zum Beispiel wann sich welches Handy
+      mit welcher Adresse im Netz verbunden hat. Die Datei bleibt auf deinem Rechner, und jeder Start beginnt sie neu.</li>
   </ul>
 
-  <h2>Verbindung</h2>
-  <p>iPhone/iPad und Mac verbinden sich direkt über WLAN, im selben Netz oder von Gerät zu Gerät (Apple Multipeer Connectivity).
-    Die Verbindung ist verschlüsselt und läuft nicht über das Internet. Dafür fragt iOS nach dem Zugriff auf das lokale Netzwerk.</p>
-
-  <h2>Berechtigungen am Mac</h2>
+  <h2>Verbindung und Erlaubnisse</h2>
+  <p>Handy und Rechner verbinden sich direkt, über dasselbe WLAN oder über Bluetooth. Die Verbindung ist verschlüsselt und läuft nicht über das Internet.
+    Dafür fragen die Geräte nach diesen Erlaubnissen:</p>
   <ul>
-    <li><strong>Automation:</strong> um PowerPoint zu steuern (blättern, Folien und Notizen lesen).</li>
-    <li><strong>Bedienungshilfen (optional):</strong> um per Tastendruck direkt zu einer Folie zu springen.</li>
+    <li><strong>iPhone und iPad:</strong> Kamera, lokales Netzwerk und Bluetooth.</li>
+    <li><strong>Android:</strong> Kamera und, für Bluetooth, „Geräte in der Nähe“.</li>
+    <li><strong>Mac:</strong> Steuern von PowerPoint, lokales Netzwerk und Bluetooth. Wenn du magst, auch die Bedienungshilfen: Damit springt Folienheld
+      per Tastendruck direkt zu einer Folie.</li>
   </ul>
+
+  <h2>Herunterladen und Updates</h2>
+  <p>Die Apps für den Rechner liegen bei GitHub. Wenn du sie lädst oder in der App auf „Nach Updates suchen“ klickst, verarbeitet GitHub technische Daten
+    wie deine IP-Adresse, auch in den USA; siehe die
+    <a href="https://docs.github.com/de/site-policy/privacy-policies/github-general-privacy-statement">Datenschutzerklärung von GitHub</a>.
+    Von selbst fragt die App dort nie nach.</p>
 
   <h2>Diese Webseite</h2>
-  <!-- SERVER: Speicherdauer des Zugriffsprotokolls eintragen, sobald der Server feststeht (Webhosting bei Host Europe: 14 Tage) -->
-  <p>Die Webseite liegt bei der Host Europe GmbH. Wenn du sie öffnest, verarbeitet der Webserver technisch notwendige Daten wie IP-Adresse,
-    Zeitpunkt und aufgerufene Seite und schreibt sie in ein Protokoll; siehe die
-    <a href="https://www.hosteurope.de/AGB/Datenschutzerklaerung/">Datenschutzerklärung von Host Europe</a>. Die Seite selbst setzt keine Cookies und lädt keine Inhalte von Dritten.</p>
+  <!-- SERVER: Die 7 Tage und „wertet niemand aus“ stimmen erst, wenn in Plesk die Protokolle täglich wechseln, höchstens 7 Dateien bleiben und die Webstatistik
+       aus ist, „in meinem Auftrag“ erst mit dem Vertrag zur Auftragsverarbeitung mit Host Europe. Danach diese Notiz löschen, vorher lädt
+       Scripts/webseite.sh nichts hoch. -->
+  <p>Die Webseite liegt bei der Host Europe GmbH, die den Server in meinem Auftrag betreibt; siehe die
+    <a href="https://www.hosteurope.de/AGB/Datenschutzerklaerung/">Datenschutzerklärung von Host Europe</a>. Öffnest du sie, schreibt der Server in ein
+    Protokoll: IP-Adresse, Zeitpunkt, aufgerufene Seite, die Seite, von der du kommst, und die Kennung deines Browsers. Das braucht es, um die Seite
+    auszuliefern, Fehler zu finden und Angriffe abzuwehren. Rechtsgrundlage ist dieses berechtigte Interesse (Art. 6 Abs. 1 lit. f DSGVO). Nach 7 Tagen
+    werden die Protokolle gelöscht, Besucher wertet niemand aus.</p>
+  <p>Welche App dir die Seite vorschlägt, entscheidet dein eigener Browser. Gespeichert oder verschickt wird dabei nichts. Die Seite setzt keine Cookies
+    und lädt keine Inhalte von Dritten.</p>
 
-  <h2>Kontakt</h2>
-  <p>Fragen zum Datenschutz: <a href="mailto:folienheld.app@gmail.com">folienheld.app@gmail.com</a></p>
+  <h2>E-Mail</h2>
+  <p>Schreibst du mir, verwende ich deine Adresse und deine Nachricht nur, um dir zu antworten, und hebe sie nur so lange auf, wie es dafür nötig ist
+    (Art. 6 Abs. 1 lit. f DSGVO). Das Postfach liegt bei Google, das Nachrichten auch in den USA verarbeiten
+    kann; siehe die <a href="https://policies.google.com/privacy?hl=de">Datenschutzerklärung von Google</a>.</p>
+
+  <h2>Deine Rechte</h2>
+  <p>Du hast das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung der Verarbeitung, Datenübertragbarkeit und Widerspruch. Schreib mir dafür eine
+    E-Mail. Du kannst dich auch bei der österreichischen Datenschutzbehörde beschweren: Barichgasse 40–42, 1030 Wien, <a href="https://dsb.gv.at/">dsb.gv.at</a>.</p>
 </article>
 </main>
 <footer>

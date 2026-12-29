@@ -3,10 +3,10 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Folienheld – PowerPoint am Mac mit dem iPhone steuern</title>
-  <meta name="description" content="Folienheld macht iPhone und iPad zur Fernbedienung für PowerPoint am Mac: blättern, Notizen lesen, Laserpointer und Mitarbeit im Sitzplan. Kostenlos, ohne Konto, ohne Cloud.">
+  <title>Folienheld – PowerPoint mit dem Handy steuern</title>
+  <meta name="description" content="Folienheld macht dein Handy zur Fernbedienung für PowerPoint am Mac und unter Windows: blättern, Notizen lesen, Laserpointer und Mitarbeit im Sitzplan. Kostenlos, ohne Konto, ohne Cloud.">
   <meta property="og:title" content="Folienheld">
-  <meta property="og:description" content="Du hast die Folien in der Hand: Dein iPhone steuert PowerPoint am Mac. Mit Notizen, Laserpointer und Mitarbeit im Sitzplan.">
+  <meta property="og:description" content="Du hast die Folien in der Hand: Dein Handy steuert PowerPoint am Mac und unter Windows. Mit Notizen, Laserpointer und Mitarbeit im Sitzplan.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://folienheld.at/">
   <meta property="og:image" content="https://folienheld.at/bilder/vorschau.jpg">
@@ -14,6 +14,7 @@
   <meta name="twitter:card" content="summary_large_image">
   <meta name="theme-color" content="#ffe02e">
   <!-- APPSTORE: <meta name="apple-itunes-app" content="app-id=…"> einsetzen, sobald die App freigegeben ist -->
+  <link rel="canonical" href="https://folienheld.at/">
   <link rel="icon" href="favicon.png">
   <link rel="apple-touch-icon" href="icon.png">
   <link rel="preload" as="font" type="font/woff2" href="anybody.woff2" crossorigin>
@@ -28,7 +29,7 @@
 <div class="buehne" id="buehne">
   <header class="oben">
     <a class="marke" href="index.html"><img src="icon.png" alt="" width="32" height="32">Folienheld</a>
-    <nav aria-label="Seite"><a href="#handzettel">Handzettel</a><a class="breit" href="datenschutz.html">Datenschutz</a><a href="impressum.html">Impressum</a></nav>
+    <nav aria-label="Seite"><a class="breit" href="#handzettel">Handzettel</a><a class="breit" href="#laden">Laden</a><a href="datenschutz.html">Datenschutz</a><a href="impressum.html">Impressum</a></nav>
   </header>
 
   <div class="leinwand" id="leinwand">
@@ -36,8 +37,10 @@
       <i class="blatt" style="--f:var(--gelb)"></i><i class="blatt zwei" style="--f:var(--blau)"></i>
       <div class="text">
         <h1><span data-ziel>Du hast</span> <br>die <span data-ziel>Folien</span> <br>in der <span data-ziel>Hand.</span></h1>
-        <!-- APPSTORE: „bald im App Store“ durch den Link zum App Store ersetzen -->
-        <p>Folienheld macht dein iPhone zur Fernbedienung für PowerPoint am Mac. Kostenlos und bald im App Store.</p>
+        <!-- APPSTORE, PLAYSTORE: letzten Satz ersetzen durch „Für iPhone und Android, Mac und Windows.“ -->
+        <p>Folienheld macht dein Handy zur Fernbedienung für PowerPoint. Kostenlos. Die App für iPhone und Android kommt bald.</p>
+        <!-- demo.js setzt hier den Knopf fürs Gerät des Besuchers ein, er steht unten bei #laden -->
+        <div class="holen"><a class="knopf" id="holen" href="#laden">Herunterladen<small>für Mac und Windows</small></a><a class="andere" id="andere" href="#laden" hidden>Andere Systeme</a></div>
       </div>
       <aside class="notiz" hidden><p>Hallo! Das hier sind deine Notizen. Die Klasse sieht sie nicht.</p><p>Drück unten auf Weiter: Die ganze Seite blättert mit.</p></aside>
     </section>
@@ -46,7 +49,7 @@
       <i class="blatt" style="--f:var(--blau)"></i><i class="blatt zwei" style="--f:var(--gelb)"></i>
       <div class="text">
         <h2>Alle sehen <br>die Folie. <br>Du siehst mehr.</h2>
-        <p>Auf dem iPhone liegen deine Notizen, die nächste Folie und die Zeit. Auf der Leinwand ist davon nichts zu sehen.</p>
+        <p>Auf dem Handy liegen deine Notizen, die nächste Folie und die Zeit. Auf der Leinwand ist davon nichts zu sehen.</p>
       </div>
       <aside class="notiz" hidden><p>Zum Beispiel das hier. Da würden jetzt alle gern mitlesen.</p><p class="weit">Zu klein geschrieben? A+ macht die Notizen größer.</p></aside>
     </section>
@@ -85,9 +88,9 @@
       <i class="blatt" style="--f:var(--gelb)"></i><i class="blatt zwei" style="--f:var(--blau)"></i><i class="blatt drei" style="--f:var(--rosa)"></i>
       <div class="text">
         <h2>Durchsichtig <br>sind hier nur <br>die Folien.</h2>
-        <p>Die Namen deiner Klasse speichert nur dein Mac. Kein Konto, kein Server, keine Werbung. <a href="datenschutz.html">Datenschutzerklärung</a></p>
+        <p>Die Namen deiner Klasse speichert nur dein Rechner. Kein Konto, kein Server, keine Werbung. <a href="datenschutz.html">Datenschutzerklärung</a></p>
       </div>
-      <aside class="notiz" hidden><p>iPhone und Mac sprechen direkt und verschlüsselt miteinander, ohne Umweg über das Internet.</p><p>Das iPhone zeigt Klassen nur an. Gespeichert sind sie am Mac.</p></aside>
+      <aside class="notiz" hidden><p>Handy und Rechner sprechen direkt und verschlüsselt miteinander, ohne Umweg über das Internet.</p><p>Das Handy zeigt Klassen nur an. Gespeichert sind sie am Rechner.</p></aside>
     </section>
 
     <section class="folie dunkel" id="f7">
@@ -137,12 +140,12 @@
       <h2>Handzettel</h2>
       <ol>
         <li>
-          <svg viewBox="0 0 160 90" aria-hidden="true"><path fill="#ffe02e" d="M0 0h160v90H0z"/><rect x="20" y="13" width="120" height="90" rx="6" fill="#fff"/><path fill="#15133a" d="M26 13h108a6 6 0 0 1 6 6v7H20v-7a6 6 0 0 1 6-6z"/><rect x="101" y="16" width="10" height="7" rx="2" fill="#ff86c0"/><path d="M118 19.500h6M128 19.500h6" stroke="#fff" stroke-width="2" stroke-linecap="round"/><rect x="82" y="30" width="50" height="46" rx="5" fill="#74d4ff"/><path d="M90 40h34M90 50h24M90 60h29" stroke="#15133a" stroke-width="4" stroke-linecap="round"/></svg>
-          <div><h3>Mac-App starten</h3><p>Sie sitzt oben in der Menüleiste und führt dich durch die nötigen Freigaben.</p></div>
+          <svg viewBox="0 0 160 90" aria-hidden="true"><path fill="#ffe02e" d="M0 0h160v90H0z"/><rect x="20" y="13" width="120" height="90" rx="6" fill="#fff"/><path fill="#15133a" d="M26 13h108a6 6 0 0 1 6 6v7H20v-7a6 6 0 0 1 6-6z"/><rect x="101" y="16" width="10" height="7" rx="2" fill="#ff86c0"/><path d="M118 19.500h6M128 19.500h6" stroke="#fff" stroke-width="2" stroke-linecap="round"/><rect x="83" y="30" width="46" height="46" rx="5" fill="#74d4ff"/><path d="M91 38h8v8h-8zM113 38h8v8h-8zM91 60h8v8h-8z" fill="none" stroke="#15133a" stroke-width="3"/><path fill="#15133a" d="M104 36.500h4v5h-4zM89.500 51h5v4h-5zM99 51h9v4h-9zM113 51h9v4h-9zM104 58.500h4v5h-4zM112 60h4v4h-4zM118 64h4v5.500h-4zM106 66h6v3.500h-6z"/></svg>
+          <div><h3>App am Rechner starten</h3><p><b>Mac:</b> DMG öffnen, die App in „Programme“ ziehen und dort starten.<br><b>Windows:</b> ZIP entpacken und Folienheld.exe starten.<br>Sie sitzt dann in der Menüleiste oder neben der Uhr und zeigt einen QR-Code.</p></div>
         </li>
         <li>
           <svg viewBox="0 0 160 90" aria-hidden="true"><path fill="#74d4ff" d="M0 0h160v90H0z"/><rect x="47" y="10" width="66" height="110" rx="12" fill="#15133a"/><rect x="51" y="14" width="58" height="104" rx="9" fill="#fff"/><g fill="#ffe02e"><rect x="56" y="38" width="10" height="17" rx="3"/><rect x="69" y="38" width="10" height="17" rx="3"/><rect x="82" y="38" width="10" height="17" rx="3"/><rect x="95" y="38" width="10" height="17" rx="3"/></g><g class="ziffern"><text x="61" y="51">4</text><text x="74" y="51">8</text><text x="87" y="51">2</text><text x="100" y="51">1</text></g><rect x="62" y="64" width="36" height="11" rx="5.500" fill="#08f"/></svg>
-          <div><h3>iPhone verbinden</h3><p>App öffnen, Mac antippen und den vierstelligen Code aus der Menüleiste eingeben. Danach verbinden sich die beiden von selbst.</p></div>
+          <div><h3>Handy koppeln</h3><p>Tippe am Handy auf „Rechner koppeln“ und halte die Kamera auf den QR-Code. Zeigen beide dieselbe Zahl, klickst du am Rechner auf „Ja, stimmt“. Danach verbinden sie sich von selbst.</p></div>
         </li>
         <li>
           <svg viewBox="0 0 160 90" aria-hidden="true"><path fill="#ff86c0" d="M0 0h160v90H0z"/><g fill="#fff"><path d="M22 14h25v22H22zM52 14h25v22H52zM113 14h25v22h-25zM22 41h25v22H22zM83 41h25v22H83z"/></g><path fill="#ffe02e" d="M83 14h25v22H83zM113 41h25v22h-25z"/><path fill="#5fe3a1" d="M52 41h25v22H52z"/><rect x="50" y="71" width="60" height="9" rx="4.500" fill="#15133a"/></svg>
@@ -153,9 +156,10 @@
     <section class="brauchst">
       <h2>Das brauchst du</h2>
       <dl>
-        <dt>Mac</dt><dd>macOS 14 Sonoma oder neuer mit Microsoft PowerPoint</dd>
-        <dt>Fernbedienung</dt><dd>iPhone oder iPad mit iOS 17 oder iPadOS 17 oder neuer</dd>
-        <dt>Verbindung</dt><dd>eingeschaltetes WLAN an beiden Geräten</dd>
+        <dt>Rechner</dt><dd>Mac mit Apple-Chip ab macOS 14 oder PC mit Windows 11 oder Windows 10 ab Version 2004</dd>
+        <dt>PowerPoint</dt><dd>am Rechner installiert, im Browser geht es nicht</dd>
+        <dt>Handy</dt><dd>iPhone oder iPad ab iOS 17 oder Android ab Version 10</dd>
+        <dt>Verbindung</dt><dd>dasselbe WLAN oder Bluetooth an beiden Geräten</dd>
         <dt>Preis</dt><dd>kostenlos, der Quellcode liegt offen auf <a href="https://github.com/DieGeduld/folienheld">GitHub</a></dd>
       </dl>
     </section>
@@ -166,12 +170,12 @@
   <div class="spalten halb">
     <section>
       <h2>Am iPad mit mehr Platz</h2>
-      <p>Folie, nächste Folie und Notizen liegen nebeneinander, auch im Querformat am iPhone.</p>
+      <p>Folie, nächste Folie und Notizen liegen nebeneinander, auch am quer gehaltenen Handy.</p>
       <div class="ipad"><img src="bilder/ipad.webp" width="1600" height="808" loading="lazy" alt="Folienheld am iPad: links die aktuelle Folie, rechts die nächste Folie und die Notizen"></div>
     </section>
     <section>
       <h2>Nach der Stunde schon fertig</h2>
-      <p>Am Mac speicherst du die Mitarbeit als Tabelle für Excel: ~ steht für eine Meldung, + für zwei, ++ für drei und mehr.</p>
+      <p>Am Rechner speicherst du die Mitarbeit als Tabelle für Excel: ~ steht für eine Meldung, + für zwei, ++ für drei und mehr.</p>
       <table>
         <caption>Mitarbeit 3B 2027-01-18.csv</caption>
         <thead><tr><th>Name</th><th>2027-01-11</th><th>2027-01-13</th><th>2027-01-18</th></tr></thead>
@@ -191,28 +195,46 @@
   <div class="spalten fragen">
     <h2>Noch Fragen?</h2>
     <div>
-      <details><summary>Kann ich die App ohne Mac ausprobieren?</summary>
-        <p>Ja. Tippe in der iPhone-App auf „Ohne Mac ausprobieren“. Eine Beispiel-Präsentation und ein Sitzplan sind dabei.</p></details>
+      <details><summary>Brauche ich wirklich zwei Apps?</summary>
+        <p>Ja. Die am Rechner steuert PowerPoint, die am Handy ist die Fernbedienung. Sie arbeiten in jeder Mischung zusammen, also auch iPhone mit Windows oder Android mit Mac.</p></details>
       <details><summary>Klappt es auch ohne Schul-WLAN?</summary>
-        <p>Das ist vorgesehen: iPhone und Mac können sich auch ohne gemeinsames Netz direkt verbinden, WLAN muss trotzdem an beiden eingeschaltet sein. Probier es vor der ersten Stunde im Klassenzimmer aus.</p></details>
-      <details><summary>Der Mac wird nicht gefunden. Was kann ich tun?</summary>
-        <p>Prüfe, ob die Mac-App läuft und ob an beiden Geräten WLAN eingeschaltet ist. Erlaube am iPhone unter Einstellungen → Folienheld das „Lokale Netzwerk“.</p></details>
-      <details><summary>Warum läuft ein Sprung sichtbar durch alle Folien?</summary>
-        <p>Dann fehlt eine Freigabe. Erlaube in der Mac-App unter „Einrichtung …“ die Bedienungshilfen, und Folienheld springt direkt.</p></details>
-      <details><summary>Warum kommt die Mac-App nicht aus dem App Store?</summary>
-        <p>Sie steuert PowerPoint per AppleScript und Tastendruck, und das lässt der Mac App Store nicht zu. Zum Start bekommst du sie deshalb hier.</p></details>
-      <details><summary>Geht das auch mit Keynote, Windows oder Android?</summary>
-        <p>Derzeit nur mit PowerPoint am Mac und iPhone oder iPad.</p></details>
+        <p>Ja, über Bluetooth. Schalte es an beiden Geräten ein, dann braucht es kein Netz. Folienbilder laden dabei langsamer. Probier es vor der ersten Stunde im Klassenzimmer aus.</p></details>
+      <details><summary>Handy und Rechner finden sich nicht. Was kann ich tun?</summary>
+        <p>Prüfe, ob Folienheld am Rechner läuft und ob beide im selben WLAN sind oder Bluetooth eingeschaltet haben. Am iPhone müssen in den Einstellungen bei Folienheld „Lokales Netzwerk“ und „Bluetooth“ erlaubt sein, unter Android „Geräte in der Nähe“.</p></details>
+      <details><summary>Windows warnt vor Folienheld. Was heißt das?</summary>
+        <p>Der Testversion fehlt noch die digitale Unterschrift, an der Windows bekannte Programme erkennt. Über „Weitere Informationen“ und „Trotzdem ausführen“ startest du sie. Ist auf deinem PC „Smart App Control“ eingeschaltet, startet sie dort noch nicht.</p></details>
+      <details><summary>Warum läuft ein Sprung am Mac sichtbar durch alle Folien?</summary>
+        <p>Dann fehlt eine Erlaubnis. Klick auf das Symbol in der Menüleiste und bei den Bedienungshilfen auf „Erlauben …“, danach springt Folienheld direkt.</p></details>
+      <details><summary>Kann ich die Handy-App ohne Rechner ausprobieren?</summary>
+        <p>Ja, sobald es sie gibt: mit „Ohne Rechner ausprobieren“. Eine Beispiel-Präsentation und ein Sitzplan sind dabei.</p></details>
+      <details><summary>Warum lade ich die App am Rechner von GitHub?</summary>
+        <p>Dort liegt auch der Quellcode, und jeder kann nachsehen, was Folienheld tut. Der Mac App Store lässt nicht zu, dass eine App PowerPoint per AppleScript und Tastendruck steuert.</p></details>
+      <details><summary>Geht das auch mit Keynote oder Google Präsentationen?</summary>
+        <p>Nein, nur mit Microsoft PowerPoint.</p></details>
       <p>Deine Frage fehlt? Schreib an <a href="mailto:folienheld.app@gmail.com">folienheld.app@gmail.com</a>.</p>
     </div>
   </div>
 </section>
 
-<section class="band rosa schluss">
+<section class="band rosa schluss" id="laden">
   <div class="spalten">
-    <!-- APPSTORE: durch den Link zum App Store ersetzen, MACAPP: durch den Link zu https://github.com/DieGeduld/folienheld/releases/latest -->
-    <h2>Bald im <br>App Store.</h2>
-    <p>Kostenlos. Die Mac-App bekommst du zum Start hier.</p>
+    <h2>Hol dir beide.</h2>
+    <p>Eine App für den Rechner, eine fürs Handy. Kostenlos und ohne Konto.</p>
+    <div class="geraete">
+      <div class="rechner">
+        <h3>Für den Rechner</h3>
+        <p class="unterwegs">Öffne dort folienheld.at, dann lädst du sie gleich am richtigen Gerät.</p>
+        <a class="knopf" data-fuer="mac" href="https://github.com/DieGeduld/folienheld/releases/latest/download/Folienheld-Mac.dmg">Für Mac laden<i data-ziel></i><small>Testversion, ab macOS 14, nur Apple-Chip</small></a>
+        <a class="knopf" data-fuer="windows" href="https://github.com/DieGeduld/folienheld/releases/latest/download/Folienheld-Windows.zip">Für Windows laden<i data-ziel></i><small>Testversion, für Windows 10 und 11</small></a>
+      </div>
+      <!-- APPSTORE, PLAYSTORE: jeweils aus dem <span> einen Link zum Store machen und die Texte anpassen, dazu oben die apple-itunes-app -->
+      <div class="telefon">
+        <h3>Fürs Handy</h3>
+        <span class="knopf" data-fuer="ios">Bald im App Store<small>iPhone und iPad ab iOS 17</small></span>
+        <span class="knopf" data-fuer="android">Bald bei Google Play<small>ab Android 10</small></span>
+      </div>
+    </div>
+    <p class="klein">Neue Versionen holst du dir am Rechner mit „Nach Updates suchen“. <a href="https://github.com/DieGeduld/folienheld/releases">Alle Versionen auf GitHub</a></p>
   </div>
   <div class="pause" id="pause" aria-hidden="true"></div>
 </section>
@@ -225,7 +247,7 @@
     <a href="https://github.com/DieGeduld/folienheld">Quellcode</a>
     <a href="https://github.com/DieGeduld/folienheld/issues">Fehler melden</a>
   </nav>
-  <p>Folienheld ist ein freies, nicht-kommerzielles Projekt und nicht mit Microsoft oder Apple verbunden. PowerPoint ist eine Marke der Microsoft Corporation. Namen und Präsentation auf dieser Seite sind Beispiele.</p>
+  <p>Folienheld ist ein freies, nicht-kommerzielles Projekt und nicht mit Microsoft, Apple oder Google verbunden. PowerPoint und Windows sind Marken der Microsoft Corporation, Mac, iPhone und iPad sind Marken der Apple Inc., Android ist eine Marke der Google LLC. Namen und Präsentation auf dieser Seite sind Beispiele.</p>
 </footer>
 <script src="demo.js"></script>
 </body>

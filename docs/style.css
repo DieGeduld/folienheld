@@ -44,6 +44,18 @@ h1, h2, h3, p { margin: 0; }
 .text p { margin-top: calc(var(--u) * 2.6); max-width: 31em; font: 560 calc(var(--u) * 2.75)/1.36 Anybody, sans-serif; font-stretch: 96%; text-wrap: pretty; }
 .dunkel { color: #fff; }
 
+/* Laden: auf der ersten Folie und ganz unten. Maße in em, die Größe gibt der Rahmen vor. Was es noch nicht gibt, ist ein <span> und nur umrandet. */
+.knopf { position: relative; display: block; padding: .72em 1.15em .78em; border-radius: .8em; background: var(--tinte); color: #fff; font: 800 1em/1.1 Anybody, sans-serif; font-stretch: 88%; text-decoration: none; }
+.knopf small { display: block; margin-top: .3em; font-size: .64em; font-weight: 560; line-height: 1.25; }
+.knopf i { position: absolute; right: .95em; top: 50%; width: 1.25em; height: 1.25em; margin-top: -.625em; background: currentColor;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='3.6'%3E%3Cpath d='M12 2v13M6 9.500l6 6 6-6M3 20.500h18'/%3E%3C/svg%3E") 0/100% 100%; }
+a.knopf { padding-right: 3em; transition: translate .2s; }
+a.knopf:hover { translate: 0 -.12em; }
+span.knopf { background: none; color: inherit; box-shadow: inset 0 0 0 .12em; }
+.holen { display: flex; align-items: center; gap: .9em; margin-top: calc(var(--u) * 2.6); font-size: calc(var(--u) * 2.9); }
+.andere { padding: .75em 1.1em; border-radius: 1em; box-shadow: inset 0 0 0 .13em; font: 700 .72em/1.1 Anybody, sans-serif; font-stretch: 92%; text-decoration: none; }
+.andere:hover { background: var(--tinte); color: #fff; }
+
 /* Mit Skript liegen die Folien übereinander, und Scrollen legt die nächste auf. Jede ist durchscheinend, wie am Tageslichtprojektor. */
 .js #schau { position: relative; height: calc((var(--n) - 1) * 100svh + 100dvh); }
 #mass { position: absolute; height: 100svh; }
@@ -55,6 +67,7 @@ h1, h2, h3, p { margin: 0; }
 .js .oben { color: var(--tinte); }
 .buehne:is([data-folie="2"], .schwarz) .oben { color: #fff; }
 
+:is(#f1, .f1) { --h: 14.6; }
 :is(#f1, .f1) .blatt { inset: -4% 22% -6% -3%; rotate: -2deg; }
 :is(#f1, .f1) .zwei { inset: 5% -5% -9% 55%; rotate: 4deg; }
 :is(#f2, .f2) { --h: 13.2; }
@@ -72,8 +85,9 @@ h1, h2, h3, p { margin: 0; }
 .folie .ende { position: absolute; inset: calc(var(--u) * 3) 0 auto; text-align: center; font: 400 calc(var(--u) * 2.3)/1.4 Calibri, Carlito, "Segoe UI", system-ui, sans-serif; letter-spacing: 0; }
 .ende a { text-decoration: none; }
 
-/* Klasse */
-.klasse { position: absolute; z-index: 2; left: 0; right: calc(var(--u) * 56); bottom: 0; pointer-events: none; }
+/* Klasse. Auf der ersten Folie duckt sie sich, dort steht der Knopf zum Laden. */
+.klasse { position: absolute; z-index: 2; left: 0; right: calc(var(--u) * 56); bottom: 0; pointer-events: none; transition: translate .6s var(--feder); }
+[data-folie="0"] .klasse { translate: 0 calc(var(--u) * 6.5); }
 .kind { position: absolute; bottom: calc(var(--u) * -6.500); left: var(--x); width: calc(var(--u) * 23.500); aspect-ratio: 200/260; translate: -50% 0; z-index: 1; }
 .kind.hinten { bottom: calc(var(--u) * 6); scale: .9; z-index: 0; }
 .kind svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
@@ -179,6 +193,7 @@ html:not(.js) :is(.griff, .klasse), .laser:not(.js .laser) { display: none; }
   .js .folie, .mini .folie, .klasse, .leinwand > .laser { --u: min(.955cqh, 1.03cqw); }
   .text { width: auto; padding: calc(var(--u) * 17.5) 4.6cqw 0; }
   .text p { margin-top: calc(var(--u) * 2.4); font-size: calc(var(--u) * 4.1); }
+  .holen { font-size: calc(var(--u) * 4.1); }
   .klasse { right: 0; }
   .name { font-size: calc(var(--u) * 3.2); }
   :is(#f2, .f2) { --h: 12.4; }
@@ -186,6 +201,7 @@ html:not(.js) :is(.griff, .klasse), .laser:not(.js .laser) { display: none; }
   .folie .ende { top: calc(var(--u) * 16.5); font-size: calc(var(--u) * 3.5); }
   .klasse { --tief: clamp(var(--u) * -13, 100cqh - var(--u) * 125, var(--u) * -6); }   /* je weniger Platz unter dem Text, desto tiefer sitzen sie */
   .kind { bottom: var(--tief); } .kind.hinten { bottom: calc(var(--tief) + var(--u) * 11); }
+  [data-folie="0"] .klasse { translate: 0 max(0px, min(var(--u) * 7, var(--u) * 126 - 100cqh), var(--u) * 119 - 100cqh); }
   .js .griff { animation-name: leiste; }
   .griff { inset: auto 0 0; width: auto; height: var(--leiste); transform: none; }
   .hand, .status, .schrift, .naechste, .tafel, .ui .weit { display: none; }
@@ -202,8 +218,8 @@ html:not(.js) :is(.griff, .klasse), .laser:not(.js .laser) { display: none; }
 }
 @keyframes leiste { from { transform: translateY(110%); } }
 @media (max-width: 760px) {
-  .oben { padding: 4px 4.6vw; font-size: 14px; } .oben nav { gap: 16px; } .breit { display: none; }
-  .marke { font-size: 19px; gap: 8px; } .marke img { width: 27px; }
+  .oben { gap: 8px; padding: 4px 4.6vw; font-size: min(14px, 4vw); } .oben nav { gap: min(16px, 3.2vw); } .breit { display: none; }
+  .marke { font-size: min(19px, 5.3vw); gap: 8px; } .marke img { flex: none; width: 27px; }
 }
 /* Unter der Präsentation: der Handzettel auf dem Tisch, danach Farbfelder */
 .tisch, .band { padding: clamp(56px, 8vw, 112px) max(20px, 4.6vw); }
@@ -243,8 +259,21 @@ details p { max-width: 40em; padding-bottom: 20px; }
 .fragen details ~ p { margin-top: 24px; }
 .schluss { position: relative; overflow: clip; padding-block: clamp(64px, 9vw, 130px) clamp(150px, 20vw, 260px); }
 .schluss .spalten { display: block; }
-.schluss h2 { font-size: clamp(64px, 12vw, 168px); line-height: .85; }
+.schluss h2 { font-size: clamp(64px, 10vw, 140px); line-height: .85; }
 .schluss p { margin-top: 24px; font: 560 clamp(18px, 1.7vw, 24px)/1.35 Anybody, sans-serif; }
+/* Ein Rechner und ein Handy, gezeichnet wie alles hier. Das Gerät des Besuchers steht vorn und ist gefüllt. */
+.geraete { display: flex; flex-wrap: wrap; align-items: end; gap: 34px 56px; margin-top: clamp(34px, 4vw, 56px); font-size: clamp(20px, 1.7vw, 24px); }
+.rechner, .telefon { position: relative; display: grid; gap: 14px; padding: 24px 24px 28px; border: 9px solid var(--tinte); }
+.rechner { flex: 0 1 470px; margin: 0 18px 16px; border-radius: 20px 20px 0 0; background: var(--gelb); }
+.rechner::after { content: ""; position: absolute; left: -27px; right: -27px; top: 100%; height: 25px; border-radius: 4px 4px 18px 18px; background: var(--tinte); }
+.telefon { flex: 0 1 380px; padding: 62px 20px 40px; border-radius: 46px; background: var(--blau); }
+.telefon::before { content: ""; position: absolute; left: 50%; top: 14px; width: 96px; height: 26px; translate: -50% 0; border-radius: 13px; background: var(--tinte); }
+.geraete > :has(.seiner) { order: -1; }
+[data-geraet] .geraete a.knopf:not(.seiner) { background: #fff; color: var(--tinte); }
+.geraete span.seiner { background: #fff; }
+.geraete .unterwegs { display: none; margin: 0; font-size: 18px; }
+:is([data-geraet=ios], [data-geraet=android]) .unterwegs { display: block; }
+.schluss .klein { font-size: 17px; max-width: 36em; }
 .pause { position: absolute; right: 9vw; bottom: 0; --u: clamp(7px, 1vw, 13px); }
 .pause .kind { position: relative; left: 0; translate: 0; bottom: calc(var(--u) * -9); margin-bottom: calc(var(--u) * -2); }
 footer { padding: 34px max(20px, 4.6vw) 46px; background: var(--tinte); color: #cfd2ea; font-size: 14.5px; }
