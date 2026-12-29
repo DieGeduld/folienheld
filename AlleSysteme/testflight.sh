@@ -26,7 +26,8 @@ mkdir -p $ziel; rm -rf $archiv $ziel/fertig $ziel/obj/Handy.iOS/*/AppManifest.pl
 $DOTNET_ROOT/dotnet build Handy.iOS -c Release -r ios-arm64 -p:EnableCodeSigning=false -p:ApplicationId=at.folienheld.handy -p:ApplicationVersion=$nummer \
   --artifacts-path $ziel > $ziel/bau.txt 2>&1 || { grep -hE 'error' $ziel/bau.txt | sort -u; exit 1 }
 # Ein Archiv, wie es Xcode anlegt. Die richtige Signatur kommt erst beim Export, vorher muss nur irgendeine da sein.
-mkdir -p $archiv/Products/Applications; ditto $app $archiv/Products/Applications/${app:t}
+mkdir -p $archiv/{Products/Applications,dSYMs}; ditto $app $archiv/Products/Applications/${app:t}
+cp -R ${app:h}/*.dSYM $archiv/dSYMs/   # ohne sie sind Absturzberichte nicht zu lesen
 for teil in $archiv/Products/Applications/${app:t}/Frameworks/*(N) $archiv/Products/Applications/${app:t}; do codesign --force --timestamp=none -s - $teil 2>/dev/null; done
 plutil -create xml1 $archiv/Info.plist
 plutil -insert ArchiveVersion -integer 2 $archiv/Info.plist; plutil -insert Name -string Folienheld $archiv/Info.plist
