@@ -28,7 +28,9 @@ cp Rechner.Mac/dmg/DS_Store $paket/inhalt/.DS_Store; cp Rechner.Mac/dmg/hintergr
 hdiutil create -quiet -srcfolder $paket/inhalt -volname Folienheld -fs HFS+ -format ULMO $dmg
 codesign --timestamp -s "Developer ID Application" $dmg
 bestaetigen $dmg $dmg
-spctl -a -t exec $app && spctl -a -t open --context context:primary-signature $dmg   # So urteilt auch ein fremder Mac.
+# So urteilt auch ein fremder Mac. Zwei Zeilen, denn mit && dazwischen liefe das Skript trotz eines Neins weiter.
+spctl -a -t exec -v $app
+spctl -a -t open --context context:primary-signature -v $dmg
 echo "✓ $nummer: $(du -m $dmg | cut -f1) MB zum Installieren, $(du -m $zip | cut -f1) MB als Update"
 
 [[ -n $1 ]] || exit 0
