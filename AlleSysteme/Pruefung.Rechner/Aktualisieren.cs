@@ -4,7 +4,8 @@ using System.Security.Cryptography;
 
 namespace Folienheld.Pruefung;
 
-/// Das Update der App am Rechner, soweit es auf jedem System gleich ist. Den echten Wechsel von einer Version zur nächsten prüft start.ps1 unter Windows.
+/// Das Update der App am Rechner, soweit es auf jedem System gleich ist. Den echten Wechsel von einer Version zur nächsten prüfen start.ps1 unter Windows
+/// und mac-update.sh am Mac.
 static partial class Checks
 {
     /// Spielt die Veröffentlichungen bei GitHub.
@@ -15,7 +16,7 @@ static partial class Checks
         /// null: Es ist noch nichts veröffentlicht.
         public string? Newest;
         public byte[] Package = [];
-        public string Hash = "";
+        public string Hash = "", System = "Windows";
         public int Loads;
 
         public FakeGitHub(int port)
@@ -33,8 +34,8 @@ static partial class Checks
                 try { call = await web.GetContextAsync(); }
                 catch (Exception e) when (e is HttpListenerException or ObjectDisposedException) { return; }
                 byte[]? answer = null;
-                if (Newest is { } v && call.Request.Url!.AbsolutePath == "/latest/download/version.txt") answer = [.. $"{v}\n{Hash}\n".Select(c => (byte)c)];
-                if (call.Request.Url!.AbsolutePath == $"/download/v{Newest}/Folienheld-Windows.zip") (answer, Loads) = (Package, Loads + 1);
+                if (Newest is { } v && call.Request.Url!.AbsolutePath == "/latest/download/version.txt") answer = [.. (System == "Mac" ? $"{v}\nfür Windows\n{Hash}\n" : $"{v}\n{Hash}\n").Select(c => (byte)c)];
+                if (call.Request.Url!.AbsolutePath == $"/download/v{Newest}/Folienheld-{System}.zip") (answer, Loads) = (Package, Loads + 1);
                 if (answer is null) call.Response.StatusCode = 404;
                 else await call.Response.OutputStream.WriteAsync(answer);
                 call.Response.Close();
@@ -111,6 +112,24 @@ static partial class Checks
         Equal("dafür nur einmal geladen", github.Loads, 1);
         updater.Clean();
         Check("aufgeräumt", !Directory.Exists(Updater.WorkIn(folder)));
+
+        // Der Mac hat ein eigenes Paket, und seine Prüfsumme steht in der dritten Zeile.
+        Updater Mac(string app) => new(folder, f => Task.FromResult(File.Exists(Path.Combine(f, "Contents/Info.plist"))), github.Address, app);
+        var mac = Mac(Path.Combine(folder, "Folienheld-Test.app"));
+        github.Publish("99.0.0", ("Folienheld-Test.app/Contents/Info.plist", "neu"));
+        await mac.Search();
+        Check("Mac: eine Version nur für Windows zählt nicht", mac.Newer is null && mac.Text.EndsWith("ist die neueste."), mac.Text);
+        github.System = "Mac";
+        await mac.Search();
+        await mac.Install(() => false, () => quits++);
+        Check("Mac: lädt sein eigenes Paket und startet die App darin", quits == 2 && mac.Text == "Startet neu …", mac.Text);
+        if (OperatingSystem.IsMacOS())   // Auf das Laufwerk des Systems lässt sich so wenig schreiben wie auf ein DMG.
+        {
+            mac = Mac("/Folienheld-Test.app");
+            await mac.Search();
+            await mac.Install(() => false, () => quits++);
+            Check("Mac: noch nicht in „Programme“ gezogen", quits == 2 && mac.Newer is not null && mac.Text.StartsWith("Zieh Folienheld zuerst"), mac.Text);
+        }
 
         github.Dispose();
         await updater.Search();

@@ -26,7 +26,7 @@ profil() {
   fi
 }
 
-signieren() { codesign --force --timestamp=none -s "Apple Development" "$@" 2> ausgabe/signatur.txt || { echo "✗ Signatur"; cat ausgabe/signatur.txt; exit 1 } }
+signieren() { codesign --force --timestamp=none -s "${wer:-Apple Development}" "$@" 2> ausgabe/signatur.txt || { echo "✗ Signatur"; cat ausgabe/signatur.txt; exit 1 } }
 
 einpacken() {   # Profil und Signatur für eine App fürs iPhone
   cp $spender/embedded.mobileprovision $1/
@@ -49,8 +49,9 @@ bauen() {
   $DOTNET_ROOT/dotnet build Pruefung.Mac -c Release -p:EnableCodeSigning=false --artifacts-path ausgabe/mac > ausgabe/mac.txt 2>&1 || { grep -hE 'error' ausgabe/mac.txt | sort -u; exit 1 }
   wait $! || { grep -hE 'error' ausgabe/iphone.txt | sort -u; exit 1 }
   einpacken $handyapp || exit 1
+  wer="Developer ID Application"   # wie die App am Rechner, die dieselbe Kennung hat. Sonst vergisst macOS die Erlaubnisse beider bei jedem Wechsel.
   for f in $macapp/Contents/MonoBundle/*.dylib; do signieren $f; done
-  signieren $macapp   # nicht nur für diesen Mac signiert, sonst vergisst er die Erlaubnis für Bluetooth nach jedem Bauen
+  signieren $macapp
   codesign --verify --deep --strict $macapp && echo "✓ gebaut und signiert"
 }
 

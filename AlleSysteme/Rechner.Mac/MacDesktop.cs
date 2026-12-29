@@ -120,6 +120,8 @@ sealed class MacDesktop : IDesktop
     public (string Text, Action Allow)? Wish => Office.MayType ? null :
         ("Mit den Bedienungshilfen springt PowerPoint direkt zu einer Folie, statt sichtbar durch alle dazwischen zu blättern.", Office.AskToType);
 
+    public Updater Updates => field ??= new(Folder, Handover.Launch, Environment.GetEnvironmentVariable("FOLIENHELD_UPDATES"), NSBundle.MainBundle.BundlePath);
+
     public Func<CancellationToken, IAsyncEnumerable<Nearby>>? Bluetooth => radio.Scan;
 
     [DllImport("/System/Library/Frameworks/SystemConfiguration.framework/SystemConfiguration")] static extern nint SCDynamicStoreCopyComputerName(nint store, nint encoding);

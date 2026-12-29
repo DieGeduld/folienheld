@@ -10,7 +10,7 @@
     <RootNamespace>Folienheld</RootNamespace>
     <ApplicationId>at.folienheld.pruefung.mac</ApplicationId>
     <ApplicationTitle>Folienheld-Test</ApplicationTitle>
-    <ApplicationVersion>1</ApplicationVersion>
+    <ApplicationVersion>$(Version)</ApplicationVersion>
     <AppIcon>AppIcon</AppIcon>
     <CollectBundleResourcesDependsOn>$(CollectBundleResourcesDependsOn);Skript</CollectBundleResourcesDependsOn>
   </PropertyGroup>

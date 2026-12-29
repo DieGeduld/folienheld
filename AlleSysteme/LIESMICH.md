@@ -10,10 +10,11 @@ Der Wegwerf-Prototyp dazu mit allen Messungen an echten Geräten liegt in `Proto
   (`Announcement`). Bluetooth für Windows steht in `Rechner.Windows`, für Android in `Handy.Android`.
 - `Rechner`: die App am Rechner, soweit sie auf jedem System gleich ist, mit Fenstern in Avalonia. `Station` ist alles ohne Oberfläche.
 - `Rechner.Windows`: was Windows anders macht. `./windows-bauen.sh` baut die App auf dem Mac nach `ausgabe/windows/Folienheld`.
-- `Rechner.Mac`: was der Mac anders macht. `./mac-bauen.sh` baut und signiert die App (rund 30 s). PowerPoint muss dafür nur
-  installiert sein, wenn sich `powerpoint.applescript` geändert hat; die neue Übersetzung (`powerpoint.scpt`) gehört dann mit hochgeladen. Sie
-  heißt vorerst „Folienheld-Test“, hat eigene Ordner und kann neben der jetzigen Mac-App installiert sein. Beide gleichzeitig laufen lassen
-  sollte man nicht: Beide ließen PowerPoint ihre Folienbilder ausgeben.
+- `Rechner.Mac`: was der Mac anders macht. `./mac-bauen.sh` baut und signiert die App (rund 30 s), `./mac-paket.sh` macht daraus das DMG zum
+  Weitergeben, `./mac-update.sh` prüft das Update an einer Kopie (knapp 2 Minuten). PowerPoint muss zum Bauen nur installiert sein, wenn sich
+  `powerpoint.applescript` geändert hat; die neue Übersetzung (`powerpoint.scpt`) gehört dann mit hochgeladen. Sie heißt vorerst „Folienheld-Test“,
+  hat eigene Ordner und kann neben der jetzigen Mac-App installiert sein. Beide gleichzeitig laufen lassen sollte man nicht: Beide ließen PowerPoint
+  ihre Folienbilder ausgeben.
 - `Handy`: die App am Handy, soweit sie auf jedem System gleich ist, ebenfalls in Avalonia. `Remote` ist alles ohne Oberfläche.
 - `Handy.iOS`: was iPhone und iPad anders machen: Schlüsselbund, Kamera, Vibration. `./handy.sh` baut die App und prüft sie im
   iPhone-Simulator gegen die App am Rechner (gut 1 Minute, Bilder in `ausgabe/bilder-simulator`), `./handy.sh "iPad (A16)"` am iPad.
@@ -148,32 +149,46 @@ Symbol zeigt ein kleines Menü.
 
 ## Aktualisieren und veröffentlichen
 
-**Unter Windows** holt sich die App neue Versionen selbst (`Rechner/Updater.cs`): Unten im Fenster steht die Version, daneben „Nach Updates suchen“
+**Am Rechner** holt sich die App neue Versionen selbst (`Rechner/Updater.cs`): Unten im Fenster steht die Version, daneben „Nach Updates suchen“
 und, wenn es eine neuere gibt, „Jetzt aktualisieren“. Nur auf Knopfdruck, von selbst redet sie mit niemandem im Internet. Während einer Show geht
 es nicht.
 
-1. Sie liest bei den Veröffentlichungen auf GitHub `version.txt` (Nummer und Prüfsumme) und lädt dann `Folienheld-Windows.zip` nach
-   `%LOCALAPPDATA%\Folienheld\update`.
-2. Sie startet die neue Version von dort. Die probiert zuerst, ob Windows jede ihrer Dateien zulässt, und meldet sich dann. Kommt binnen 60 s nichts,
-   bleibt alles, wie es war.
-3. Erst dann beendet sich die alte. Die neue legt ihre Dateien an deren Stelle und startet dort (`Rechner.Windows/Handover.cs`). Klappt es bei einer
-   Datei nicht, kommen alle alten zurück. Angefasst werden nur Dateien, die zur App gehören, nie der Ordner als Ganzes: Manche packen sie mitten in
-   ihre Downloads aus. Klassen, Einstellungen und Kopplungen liegen anderswo und bleiben.
+1. Sie liest bei den Veröffentlichungen auf GitHub `version.txt`: die Nummer, die Prüfsumme für Windows und in der dritten Zeile die für den Mac. Fehlt
+   ihre, gibt es die neue Version nur für das andere System. Dann lädt sie `Folienheld-Windows.zip` oder `Folienheld-Mac.zip` in den Ordner `update`
+   neben ihren Daten.
+2. Sie startet die neue Version von dort, und die meldet sich, sobald sie bereit ist. Kommt binnen 60 s nichts, bleibt alles, wie es war.
+3. Erst dann beendet sich die alte. Die neue tritt an deren Stelle und startet dort. Klappt das nicht, läuft wieder die alte. Klassen, Einstellungen und
+   Kopplungen liegen anderswo und bleiben.
 
-**Am Mac** steht nur die Version da. Ohne Developer ID vergisst macOS nach jedem Tausch die Erlaubnisse, siehe `mac-bauen.sh`. **Am Handy** darf
-sich eine App nicht selbst aktualisieren: Apple erlaubt es nur über den App Store, Google für Apps aus dem Play Store nur über diesen. Kommt die
-Windows-App in den Microsoft Store, dort `Updates` weglassen: Der Store aktualisiert selbst, und in ihren Ordner darf sie da nicht schreiben.
+Den dritten Schritt macht jedes System anders, beide Male in der neuen Version, damit sich Fehler darin beheben lassen (`Handover.cs`):
 
-**Eine neue Version veröffentlichen:** `Version` in `Directory.Build.props` erhöhen, sie gilt für alle Apps. Hochladen, und wenn alles grün ist,
-einen Tag mit derselben Nummer: `git tag v0.3.0 && git push origin v0.3.0`. GitHub prüft noch einmal und legt einen Entwurf mit der geprüften
-Windows-App an. Öffentlich wird er erst mit „Publish release“ auf der Seite der Veröffentlichungen, und erst dann findet ihn die App.
+- **Windows** sperrt manche Dateien. Deshalb probiert die neue Version zuerst, ob es jede ihrer Dateien zulässt. Getauscht wird Datei für Datei, nie der
+  Ordner als Ganzes: Manche packen die App mitten in ihre Downloads aus.
+- **Am Mac** muss das Paket von unserer Developer ID signiert sein, sonst startet daraus nichts. Getauscht wird die ganze App in einem Schritt. Kennung
+  und Developer ID müssen gleich bleiben: An ihnen erkennt macOS die App wieder, sonst fragt es alle Erlaubnisse neu. Läuft sie noch aus dem DMG, bittet
+  sie, sie zuerst in „Programme“ zu ziehen. Steigt einmal die älteste erlaubte Version von macOS, muss die neue das im `Handover` selbst prüfen, bevor
+  sie sich bereit meldet. Bisher fällt es erst beim Start auf, dann kommt die alte zurück.
+
+**Am Handy** darf sich eine App nicht selbst aktualisieren: Apple erlaubt es nur über den App Store, Google für Apps aus dem Play Store nur über diesen.
+Kommt die Windows-App in den Microsoft Store, dort `Updates` weglassen: Der Store aktualisiert selbst, und in ihren Ordner darf sie da nicht schreiben.
+
+**Eine neue Version veröffentlichen:**
+
+1. `./mac-update.sh` laufen lassen. Ein Fehler im Update ließe sich mit keinem Update mehr beheben.
+2. `Version` in `Directory.Build.props` erhöhen, sie gilt für alle Apps. Hochladen, und wenn alles grün ist, einen Tag mit derselben Nummer:
+   `git tag v0.4.0 && git push origin v0.4.0`. GitHub prüft noch einmal und legt einen Entwurf mit der geprüften Windows-App an.
+3. Auf genau diesem Stand `./mac-bauen.sh && ./mac-paket.sh v0.4.0`: Das hängt die Mac-App an den Entwurf, als DMG und als Paket fürs Update. Es geht nur
+   auf dem Mac mit der Developer ID, das Zertifikat soll nicht zu GitHub. Es gilt bis 28.1.2028, dann braucht es ein neues; ältere Versionen
+   laufen weiter.
+4. Öffentlich wird alles erst mit „Publish release“ auf der Seite der Veröffentlichungen, und erst dann findet es die App.
 
 - **Datenschutz:** Auf die Datenschutzseite gehört noch ein Satz, dass die App auf Knopfdruck bei GitHub nachsieht und GitHub dabei die
   Internetadresse erfährt. Bis dahin steht er nur in den Hinweisen, die der Workflow jeder Veröffentlichung mitgibt.
 - **„Latest“ gilt für das ganze Repository.** Wird hier auch die jetzige App für Mac und iPhone veröffentlicht, dann als „Pre-release“, sonst findet
-  die Windows-App ihre Dateien nicht mehr und hält sich für die neueste. Auch „Mac-App laden“ auf der Webseite führt zu „Latest“.
-- **Vertrauen:** Die Prüfsumme erkennt nur beschädigte Dateien. Wer dieses Repository verwalten darf, kann allen eine neue Version geben. Das ist so
-  sicher wie das Laden von Hand; mehr brächte erst eine Signatur mit einem Schlüssel, der nicht bei GitHub liegt.
+  die App am Rechner ihre Dateien nicht mehr und hält sich für die neueste. Auch „Mac-App laden“ auf der Webseite führt zu „Latest“.
+- **Vertrauen:** Die Prüfsumme erkennt nur beschädigte Dateien. Unter Windows kann deshalb jeder, der dieses Repository verwalten darf, allen eine neue
+  Version geben. Das ist so sicher wie das Laden von Hand. Am Mac schützt zusätzlich die Signatur, deren Schlüssel nicht bei GitHub liegt.
+- **Der Name in der Signatur:** Wer die Mac-App lädt, kann darin den Namen des Apple-Kontos lesen. Das verlangt Apple so.
 
 ## Die App am Handy
 
@@ -313,8 +328,9 @@ Handy:
   Datenschutzerklärung und die Lizenztexte der benutzten Pakete, unter Android auch von ZXing und AndroidX. All das fehlt noch.
 
 Mac:
-- Zum Weitergeben fehlen eine eigene Kennung, die Signatur für fremde Macs samt Beglaubigung durch Apple und dafür das Recht
-  `com.apple.security.automation.apple-events`. Gebaut ist sie nur für Macs mit Apple-Chip. Mit 152 MB ist sie groß.
+- Gebaut ist die App nur für Macs mit Apple-Chip. Installiert hat sie 152 MB, das DMG gut 40.
+- Bekommt sie ihren endgültigen Namen, muss er nach dem Update auch im Ordner „Programme“ stimmen: Bisher behält der Tausch den alten Dateinamen. Auch
+  `DS_Store` für das DMG gilt nur für genau diesen Namen. Die Kennung kann bleiben, sie sieht niemand.
 
 Microsoft Store (kostenlos, Microsoft signiert selbst, aber nur ein MSIX-Paket; das gibt es noch nicht):
 - Was eine App dort in die Registrierung schreibt, [bleibt ihr privat](https://learn.microsoft.com/en-us/windows/msix/desktop/desktop-to-uwp-prepare).

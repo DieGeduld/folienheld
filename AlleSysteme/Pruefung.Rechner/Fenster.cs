@@ -204,7 +204,7 @@ static partial class Checks
         main.Close();
         Check("Tray: Beenden ohne Hinweis", main.TrayHint is null);
         main = Start(new() { Mac = true });
-        Check("Fenster: am Mac nur die Version, kein Update", Says(main, $"Version {Updater.Mine.ToString(3)}") && !Says(main, "Nach Updates suchen"));
+        Check("Fenster: wo sich die App nicht selbst aktualisiert, steht nur die Version", Says(main, $"Version {Updater.Mine.ToString(3)}") && !Says(main, "Nach Updates suchen"));
         main.Close();
         Check("Tray: am Mac ohne Hinweis", main is { IsVisible: false, TrayHint: null });
 

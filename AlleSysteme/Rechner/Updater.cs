@@ -5,14 +5,14 @@ namespace Folienheld;
 
 /// Holt eine neue Version der App und übergibt an sie. Nur auf Knopfdruck: Von selbst redet Folienheld mit niemandem im Internet.
 /// `launch` startet die neue aus ihrem Zwischenordner und sagt, ob sie wirklich läuft. Dann wartet sie nur noch darauf, dass sich diese hier beendet,
-/// und setzt sich an deren Stelle. `source` nur für Prüfungen.
-public sealed class Updater(string folder, Func<string, Task<bool>> launch, string? source = null)
+/// und setzt sich an deren Stelle. `source` nur für Prüfungen. `app`: am Mac der Pfad der App. Unter Windows null, dort ist sie ein Ordner voller Dateien.
+public sealed class Updater(string folder, Func<string, Task<bool>> launch, string? source = null, string? app = null)
 {
     /// Nicht über die Schnittstelle von GitHub: Dort sind 60 Abfragen je Stunde und Adresse erlaubt, und eine ganze Schule hat oft nur eine.
-    const string GitHub = "https://github.com/DieGeduld/folienheld/releases/", Package = "Folienheld-Windows.zip";
+    const string GitHub = "https://github.com/DieGeduld/folienheld/releases/";
     static readonly HttpClient web = new() { Timeout = TimeSpan.FromSeconds(20) };
 
-    readonly string source = source ?? GitHub, work = WorkIn(folder);
+    readonly string source = source ?? GitHub, work = WorkIn(folder), name = app is null ? "Folienheld-Windows.zip" : "Folienheld-Mac.zip";
     string hash = "";
 
     public static Version Mine { get; } = typeof(Updater).Assembly.GetName().Version!;
@@ -34,29 +34,31 @@ public sealed class Updater(string folder, Func<string, Task<bool>> launch, stri
         try { lines = (await web.GetStringAsync(source + "latest/download/version.txt")).Split('\n', StringSplitOptions.TrimEntries); }
         catch (HttpRequestException e) when (e.StatusCode == System.Net.HttpStatusCode.NotFound) { lines = [Mine.ToString(), ""]; }   // noch nichts veröffentlicht
         var latest = Version.Parse(lines[0]);
-        if (latest <= Mine) return $"Version {Mine.ToString(3)} ist die neueste.";
-        (Newer, hash) = (latest, lines[1]);
+        // Die zweite Zeile gehört Windows, die dritte dem Mac. Ist sie leer, gibt es diese Version nur für das andere System.
+        if (latest <= Mine || lines.ElementAtOrDefault(app is null ? 1 : 2) is not { Length: > 0 } sum) return $"Version {Mine.ToString(3)} ist die neueste.";
+        (Newer, hash) = (latest, sum);
         return $"Version {latest} ist da.";
     });
 
     /// `showing`: Läuft gerade eine Show? Dann wird nur geladen, denn der Wechsel dauert ein paar Sekunden, in denen das Handy nichts steuern kann.
     public Task Install(Func<bool> showing, Action quit) => Work($"Version {Newer} wird geladen …", "Das hat nicht geklappt. Such noch einmal nach Updates.", async () =>
     {
-        var (package, fresh) = (Path.Combine(work, Package), Path.Combine(work, "neu"));
-        try { File.Create(Path.Combine(AppContext.BaseDirectory, "schreibprobe"), 1, FileOptions.DeleteOnClose).Dispose(); }
+        var (package, fresh) = (Path.Combine(work, name), Path.Combine(work, "neu"));
+        try { File.Create(Path.Combine(app is null ? AppContext.BaseDirectory : Path.GetDirectoryName(app)!, "schreibprobe"), 1, FileOptions.DeleteOnClose).Dispose(); }
         catch (UnauthorizedAccessException) { return "In den Ordner von Folienheld lässt sich hier nichts schreiben. Lade die neue Version von Hand."; }
+        catch (IOException) when (app is not null) { return "Zieh Folienheld zuerst in den Ordner „Programme“ und öffne es dort."; }   // Es läuft noch aus dem DMG.
         if (!Complete())
         {
             Clean();
             Directory.CreateDirectory(work);
-            await Download($"{source}download/v{Newer}/{Package}", package);
+            await Download($"{source}download/v{Newer}/{name}", package);
             if (!Complete()) throw new InvalidDataException("Die Prüfsumme stimmt nicht.");
         }
         if (showing()) return $"Version {Newer} ist geladen.";
         Say("Wird eingerichtet …");
         if (Directory.Exists(fresh)) Directory.Delete(fresh, true);
         ZipFile.ExtractToDirectory(package, fresh);
-        if (!await launch(Path.Combine(fresh, "Folienheld")))
+        if (!await launch(Directory.GetDirectories(fresh).Single()))
         {
             Log?.Invoke($"Update: Version {Newer} startet hier nicht.");
             Newer = null;
@@ -89,7 +91,7 @@ public sealed class Updater(string folder, Func<string, Task<bool>> launch, stri
         catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }
     }
 
-    /// Läuft in der neuen Version: Ihre Dateien kommen an die Stelle der alten. Klappt es bei einer nicht, kommen alle alten zurück.
+    /// Nur für Windows. Läuft in der neuen Version: Ihre Dateien kommen an die Stelle der alten. Klappt es bei einer nicht, kommen alle alten zurück.
     /// Immer nur einzelne Dateien, nie der ganze Ordner: Manche packen die App mitten in ihre Downloads aus. Was die neue nicht mehr braucht, bleibt
     /// deshalb liegen; .NET lädt nur, was in Folienheld.deps.json steht.
     public static void Replace(string from, string to, string backup)

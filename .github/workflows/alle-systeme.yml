@@ -1,5 +1,5 @@
 # Nach jedem Hochladen: prüft die gemeinsame App und baut sie für jedes System. Die fertigen Apps hängen 5 Tage lang am Durchlauf. Signiert ist davon
-# nichts, was für andere Leute taugt, und die fürs iPhone wird nur zur Probe gebaut: Dafür braucht es das bezahlte Apple-Konto.
+# nichts, was für andere Leute taugt, und die fürs iPhone wird nur zur Probe gebaut: Die Zertifikate dafür liegen nicht bei GitHub.
 name: Alle Systeme
 on:
   push:
@@ -118,6 +118,7 @@ jobs:
           archive: false
           retention-days: 5
   veroeffentlichung:   # Nur nach einem Tag wie v0.3.0. Es entsteht ein Entwurf, öffentlich macht ihn erst ein Klick auf der Seite von GitHub.
+    # Vorher kommt die Mac-App dazu, mit mac-paket.sh auf dem Mac, auf dem das Zertifikat liegt. Fehlt sie, gilt die Version nur für Windows.
     if: startsWith(github.ref, 'refs/tags/v')
     needs: [kern, windows]
     runs-on: ubuntu-latest
@@ -138,6 +139,9 @@ jobs:
           gh run download $GITHUB_RUN_ID -n Folienheld-Windows -D Folienheld
           zip -qr Folienheld-Windows.zip Folienheld
           printf '%s\n' "$nummer" "$(sha256sum Folienheld-Windows.zip | cut -d' ' -f1)" > version.txt
-          gh release create "$GITHUB_REF_NAME" --draft --verify-tag --title "Folienheld $nummer" Folienheld-Windows.zip version.txt --notes "**Testversion, nur für Windows.** Folienheld-Windows.zip laden, auspacken und Folienheld.exe starten. Dazu gehört eine App am Handy, die es noch nicht zum Herunterladen gibt. Auch die Mac-App gibt es hier noch nicht.
+          gh release create "$GITHUB_REF_NAME" --draft --verify-tag --title "Folienheld $nummer" Folienheld-Windows.zip version.txt --notes "**Testversion.** Dazu gehört eine App am Handy, die es noch nicht zum Herunterladen gibt.
+
+          **Windows:** Folienheld-Windows.zip laden, auspacken und Folienheld.exe starten.
+          **Mac mit Apple-Chip, ab macOS 14:** Folienheld-Mac.dmg laden, öffnen und Folienheld in „Programme“ ziehen. Folienheld-Mac.zip braucht nur die App selbst für Updates.
 
           **Updates:** Wer eine ältere Version hat, klickt in Folienheld auf „Nach Updates suchen“. Nur dann fragt die App bei GitHub nach, und GitHub erfährt dabei die Internetadresse des Rechners."
