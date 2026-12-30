@@ -11,7 +11,7 @@ using static Folienheld.Look;
 
 namespace Folienheld;
 
-/// Bausteine, die es nur am Handy gibt. Sie sehen aus wie in der jetzigen iPhone-App.
+/// Bausteine, die es nur am Handy gibt. Sie sehen aus wie in der ersten iPhone-App.
 static class Parts
 {
     public const string Back = "M15.5,4 L7.5,12 L15.5,20", Forward = "M8.5,4 L16.5,12 L8.5,20",

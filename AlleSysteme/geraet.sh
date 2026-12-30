@@ -5,7 +5,8 @@
 #   installieren  bringt die Testapp auf das iPhone, entfernen löscht sie dort wieder.
 #   Kern          dieselben Prüfungen wie ./pruefen.sh, auf dem iPhone selbst
 #   WlanPairing WlanTraffic WlanReturn RadioPairing RadioTraffic RadioLoad RadioReturn RealSwitch: iPhone gegen Mac, je rund 1 Minute
-#   app           baut und signiert die App fürs Handy, installieren-app bringt sie auf das iPhone. Dort ersetzt sie die Testapp.
+#   app           baut und signiert die App fürs Handy, installieren-app bringt sie auf das iPhone. Dort heißt sie „Folienheld-Test“ und ersetzt die
+#                 Testapp. Die aus TestFlight hat eine andere Kennung und bleibt daneben.
 # Vorher das iPhone anschließen und entsperren, für Radio… und RealSwitch am Mac Bluetooth einschalten. Beim ersten Mal fragen beide
 # Geräte, ob Folienheld-Test Bluetooth und das lokale Netz benutzen darf.
 cd "${0:A:h}"; mkdir -p ausgabe
@@ -18,7 +19,7 @@ macapp=ausgabe/mac/bin/Pruefung.Mac/release_osx-arm64/Folienheld-Test.app
 spender=ausgabe/profil/Build/Products/Debug-iphoneos/Folienheld.app
 
 profil() {
-  # Ein Profil legt Xcode nur beim Bauen eines Xcode-Projekts an. Dafür dient die jetzige App unter fremder Kennung, installiert wird sie nicht.
+  # Ein Profil legt Xcode nur beim Bauen eines Xcode-Projekts an. Dafür dient die erste App unter fremder Kennung, installiert wird sie nicht.
   if ! security cms -D -i $spender/embedded.mobileprovision 2>/dev/null | python3 -c 'import sys,plistlib,datetime as d; sys.exit(plistlib.load(sys.stdin.buffer)["ExpirationDate"] < d.datetime.now()+d.timedelta(hours=12))' 2>/dev/null; then
     rm -f $spender/embedded.mobileprovision
     xcodebuild -project ../Folienheld.xcodeproj -scheme Folienheld -configuration Debug -destination generic/platform=iOS -derivedDataPath ausgabe/profil \
@@ -39,7 +40,7 @@ einpacken() {   # Profil und Signatur für eine App fürs iPhone
 app() {
   profil
   rm -f ausgabe/iphone/obj/Handy.iOS/*/AppManifest.plist(N)   # sonst übersieht das iOS-SDK Änderungen an Info.plist
-  $DOTNET_ROOT/dotnet build Handy.iOS -c Release -r ios-arm64 -p:EnableCodeSigning=false --artifacts-path ausgabe/iphone > ausgabe/handy-iphone.txt 2>&1 || { grep -hE 'error' ausgabe/handy-iphone.txt | sort -u; exit 1 }
+  $DOTNET_ROOT/dotnet build Handy.iOS -c Release -r ios-arm64 -p:EnableCodeSigning=false -p:ApplicationId=$id -p:ApplicationTitle=Folienheld-Test --artifacts-path ausgabe/iphone > ausgabe/handy-iphone.txt 2>&1 || { grep -hE 'error' ausgabe/handy-iphone.txt | sort -u; exit 1 }
   einpacken $neueapp && echo "✓ gebaut und signiert, gültig bis $(security cms -D -i $neueapp/embedded.mobileprovision 2>/dev/null | plutil -extract ExpirationDate raw -)"
 }
 

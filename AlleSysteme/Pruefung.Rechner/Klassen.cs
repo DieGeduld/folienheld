@@ -51,7 +51,7 @@ static partial class Checks
 
     static Task Damaged()
     {
-        // So schreibt es die jetzige Mac-App.
+        // So schreibt es die erste Mac-App.
         var folder = Folder();
         var file = Path.Combine(folder, "klassen.json");
         File.WriteAllText(file, """{"log":{"7A0C":{"2026-12-24":{"Ida":2},"2026-12-25":{}}},"plans":[{"rows":1,"seats":["Ida","Leo"],"cols":2,"id":"7A0C","name":"4A"}]}""");

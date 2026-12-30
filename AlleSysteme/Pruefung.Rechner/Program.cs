@@ -54,7 +54,7 @@ namespace Folienheld.Pruefung
             return done();
         }
 
-        /// Ein leerer Ordner. Nie der echte: Auf dem Mac liegen in „Application Support/Folienheld“ die Klassen der jetzigen App.
+        /// Ein leerer Ordner. Nie der echte: Auf dem Mac liegen in „Application Support/Folienheld“ echte Klassen.
         static string Folder() => Directory.CreateTempSubdirectory("folienheld-pruefung-").FullName;
     }
 }

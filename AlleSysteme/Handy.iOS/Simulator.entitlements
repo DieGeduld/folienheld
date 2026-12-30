@@ -3,10 +3,10 @@
 <plist version="1.0">
 <dict>
 	<key>application-identifier</key>
-	<string>at.folienheld.pruefung</string>
+	<string>at.folienheld.handy</string>
 	<key>keychain-access-groups</key>
 	<array>
-		<string>at.folienheld.pruefung</string>
+		<string>at.folienheld.handy</string>
 	</array>
 </dict>
 </plist>

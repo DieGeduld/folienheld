@@ -6,7 +6,7 @@
 # xcrun notarytool store-credentials folienheld --apple-id … --team-id W5SXNB95RM
 set -e
 cd "${0:A:h}"
-app=ausgabe/mac/bin/Rechner.Mac/release_osx-arm64/Folienheld-Test.app paket=ausgabe/paket dmg=ausgabe/paket/Folienheld-Mac.dmg zip=ausgabe/paket/Folienheld-Mac.zip
+app=ausgabe/mac/bin/Rechner.Mac/release_osx-arm64/Folienheld.app paket=ausgabe/paket dmg=ausgabe/paket/Folienheld-Mac.dmg zip=ausgabe/paket/Folienheld-Mac.zip
 nummer=$(plutil -extract CFBundleShortVersionString raw $app/Contents/Info.plist)
 [[ -z $1 || $1 == v$nummer ]] || { echo "✗ Gebaut ist $nummer, nicht $1."; exit 1 }
 
@@ -23,7 +23,7 @@ packen; bestaetigen $app $zip; packen
 
 # Das Fenster des DMG: Bild, Größe und Plätze der Symbole stehen in DS_Store. Zum Ändern ein beschreibbares Abbild machen (-format UDRW), im Finder
 # zurechtrücken und die .DS_Store von dort herausholen. Sie gilt nur für genau diese Namen, auch den des Abbilds.
-ditto $app $paket/inhalt/Folienheld-Test.app; ln -s /Applications $paket/inhalt/Programme
+ditto $app $paket/inhalt/Folienheld.app; ln -s /Applications $paket/inhalt/Programme
 cp Rechner.Mac/dmg/DS_Store $paket/inhalt/.DS_Store; cp Rechner.Mac/dmg/hintergrund.tiff $paket/inhalt/.hintergrund.tiff
 hdiutil create -quiet -srcfolder $paket/inhalt -volname Folienheld -fs HFS+ -format ULMO $dmg
 codesign --timestamp -s "Developer ID Application" $dmg

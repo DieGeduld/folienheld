@@ -115,8 +115,8 @@ static partial class Checks
 
         // Der Mac hat ein eigenes Paket, und seine Prüfsumme steht in der dritten Zeile.
         Updater Mac(string app) => new(folder, f => Task.FromResult(File.Exists(Path.Combine(f, "Contents/Info.plist"))), github.Address, app);
-        var mac = Mac(Path.Combine(folder, "Folienheld-Test.app"));
-        github.Publish("99.0.0", ("Folienheld-Test.app/Contents/Info.plist", "neu"));
+        var mac = Mac(Path.Combine(folder, "Folienheld.app"));
+        github.Publish("99.0.0", ("Folienheld.app/Contents/Info.plist", "neu"));
         await mac.Search();
         Check("Mac: eine Version nur für Windows zählt nicht", mac.Newer is null && mac.Text.EndsWith("ist die neueste."), mac.Text);
         github.System = "Mac";
@@ -125,7 +125,7 @@ static partial class Checks
         Check("Mac: lädt sein eigenes Paket und startet die App darin", quits == 2 && mac.Text == "Startet neu …", mac.Text);
         if (OperatingSystem.IsMacOS())   // Auf das Laufwerk des Systems lässt sich so wenig schreiben wie auf ein DMG.
         {
-            mac = Mac("/Folienheld-Test.app");
+            mac = Mac("/Folienheld.app");
             await mac.Search();
             await mac.Install(() => false, () => quits++);
             Check("Mac: noch nicht in „Programme“ gezogen", quits == 2 && mac.Newer is not null && mac.Text.StartsWith("Zieh Folienheld zuerst"), mac.Text);

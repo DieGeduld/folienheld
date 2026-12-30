@@ -5,7 +5,7 @@ using System.Runtime.InteropServices;
 namespace Folienheld;
 
 /// Laserpunkt über der laufenden Show: ein kleines durchsichtiges Fenster, das sich bewegt. Klicks gehen hindurch.
-/// Aussehen, Größe, Gleiten und Verschwinden wie in der jetzigen Mac-App (PointerOverlay.swift).
+/// Aussehen, Größe, Gleiten und Verschwinden wie in der ersten Mac-App (PointerOverlay.swift).
 sealed class LaserWindow
 {
     /// Etwas länger als der Sendetakt des Handys (33 ms), damit der Punkt nicht springt

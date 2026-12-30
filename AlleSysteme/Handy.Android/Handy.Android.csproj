@@ -1,14 +1,13 @@
 <Project Sdk="Microsoft.NET.Sdk">
-  <!-- Die App für Android: nur, was Google anders macht als Apple. Alles andere steht in Handy. Bauen und prüfen mit android.sh.
-       Bis zur Veröffentlichung heißt sie wie die Testapp am iPhone. -->
+  <!-- Die App für Android: nur, was Google anders macht als Apple. Alles andere steht in Handy. Bauen und prüfen mit android.sh. -->
   <PropertyGroup>
     <OutputType>Exe</OutputType>
     <TargetFramework>net10.0-android</TargetFramework>
     <SupportedOSPlatformVersion>29</SupportedOSPlatformVersion>   <!-- Android 10 von 2019. Ab da verschlüsselt jedes Gerät seinen Speicher. -->
     <AssemblyName>FolienheldHandy</AssemblyName>
     <RootNamespace>Folienheld</RootNamespace>
-    <ApplicationId>at.folienheld.pruefung</ApplicationId>
-    <ApplicationTitle>Folienheld-Test</ApplicationTitle>
+    <ApplicationId>at.folienheld.handy</ApplicationId>
+    <ApplicationTitle>Folienheld</ApplicationTitle>
     <ApplicationVersion>1</ApplicationVersion>
     <AndroidManifest>AndroidManifest.xml</AndroidManifest>
     <RuntimeIdentifiers>android-arm64</RuntimeIdentifiers>

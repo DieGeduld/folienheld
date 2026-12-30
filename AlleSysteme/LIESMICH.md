@@ -1,8 +1,9 @@
 # Folienheld für alle Systeme
 
-Die zweite, gemeinsame App, unabhängig von der jetzigen in `iOS/`, `Mac/` und `Shared/`. Handys (iPhone, iPad, Android) sind die
-Fernbedienung, Rechner (Mac, Windows) empfangen und steuern PowerPoint. Fertig sind die Verbindung und die ersten Fassungen der Apps für
-Windows, Mac, iPhone, iPad und Android. Mit den jetzigen Apps verstehen sie sich nicht.
+Seit Version 0.5.0 ist das hier *die* App Folienheld. Handys (iPhone, iPad, Android) sind die Fernbedienung, Rechner (Mac, Windows) empfangen und
+steuern PowerPoint. Es sind zwei Programme: `Handy` und `Rechner`. Gemeinsam haben sie nur `Kern`, und jedes bekommt seine Updates für sich.
+Verschiedene Versionen verstehen sich (siehe „Nachrichten“). Die erste App nur für Mac, iPhone und iPad in `iOS/`, `Mac/` und `Shared/` ist eine
+eigene: Mit dieser hier versteht sie sich nicht.
 Der Wegwerf-Prototyp dazu mit allen Messungen an echten Geräten liegt in `Prototype/AlleSysteme`.
 
 - `Kern`: Nachrichten, Kopplung, Verschlüsselung, Finden und Wiederverbinden. .NET 10 ohne fremde Pakete, ohne Oberfläche.
@@ -12,14 +13,13 @@ Der Wegwerf-Prototyp dazu mit allen Messungen an echten Geräten liegt in `Proto
 - `Rechner.Windows`: was Windows anders macht. `./windows-bauen.sh` baut die App auf dem Mac nach `ausgabe/windows/Folienheld`.
 - `Rechner.Mac`: was der Mac anders macht. `./mac-bauen.sh` baut und signiert die App (rund 30 s), `./mac-paket.sh` macht daraus das DMG zum
   Weitergeben, `./mac-update.sh` prüft das Update an einer Kopie (knapp 2 Minuten). PowerPoint muss zum Bauen nur installiert sein, wenn sich
-  `powerpoint.applescript` geändert hat; die neue Übersetzung (`powerpoint.scpt`) gehört dann mit hochgeladen. Sie heißt vorerst „Folienheld-Test“,
-  hat eigene Ordner und kann neben der jetzigen Mac-App installiert sein. Beide gleichzeitig laufen lassen sollte man nicht: Beide ließen PowerPoint
-  ihre Folienbilder ausgeben.
+  `powerpoint.applescript` geändert hat; die neue Übersetzung (`powerpoint.scpt`) gehört dann mit hochgeladen. Bis 0.4.0
+  hieß sie „Folienheld-Test“. Neben der ersten Mac-App laufen lassen sollte man sie nicht: Beide benutzen dieselben Ordner.
 - `Handy`: die App am Handy, soweit sie auf jedem System gleich ist, ebenfalls in Avalonia. `Remote` ist alles ohne Oberfläche.
 - `Handy.iOS`: was iPhone und iPad anders machen: Schlüsselbund, Kamera, Vibration. `./handy.sh` baut die App und prüft sie im
   iPhone-Simulator gegen die App am Rechner (gut 1 Minute, Bilder in `ausgabe/bilder-simulator`), `./handy.sh "iPad (A16)"` am iPad.
-  `./geraet.sh "iPhone 13" app` baut und signiert sie fürs echte iPhone (rund 3 Minuten), `installieren-app` bringt sie dorthin. Sie heißt
-  vorerst auch „Folienheld-Test“ und ersetzt die Testapp.
+  `./geraet.sh "iPhone 13" app` baut und signiert sie fürs echte iPhone (rund 3 Minuten), `installieren-app` bringt sie dorthin. Dort
+  heißt sie „Folienheld-Test“ und ersetzt die Testapp, die aus TestFlight bleibt daneben.
 - `Handy.Android`: was Android anders macht: Schlüsselspeicher, Kamera samt Lesen des QR-Codes, Bluetooth, Vibration. `./android.sh` baut die App
   so wie zum Ausliefern und prüft sie im Emulator gegen die App am Rechner (gut 1 Minute, Bilder in `ausgabe/bilder-android`), `./android.sh funk`
   dasselbe über simuliertes Bluetooth. Mit `GERAET=folienheld-alt` davor läuft beides auf dem ältesten Android, das sie annimmt; das hat im
@@ -34,6 +34,8 @@ Der Wegwerf-Prototyp dazu mit allen Messungen an echten Geräten liegt in `Proto
 - `Pruefung.Rechner`: Prüfungen beider Apps, ohne Geräte und ohne PowerPoint. `./pruefen-rechner.sh` (rund 15 s),
   `./pruefen-rechner.sh Remote Busy` für einzelne Teile. Bilder aller Fenster und aller Ansichten am Handy liegen danach in
   `ausgabe/bin/Pruefung.Rechner/release/bilder`. Geht auch gleichzeitig mit `pruefen.sh`.
+- `Lizenzen.txt`: welche Software von anderen in welcher App steckt, samt den Lizenztexten. Beide Apps zeigen sie unter „Lizenzen“ (`Rechner/About.cs`),
+  jede nur ihren Teil. Ändern sich Pakete, schreibt `./lizenzen.py` sie neu; `pruefen-rechner.sh` meldet, wenn sie nicht mehr passt.
 - **Bei GitHub** läuft nach jedem Hochladen `.github/workflows/alle-systeme.yml`, auf jedem Zweig. Unter Windows laufen dort beide Prüfungen, dazu
   kommt, was es nur unter Windows gibt, und `start.ps1` startet, bedient und aktualisiert die fertige App. Der Mac baut seine App und sieht nach,
   ob sie startet; für iPhone und Android wird nur gebaut. Geprüft werden sie hier mit `handy.sh` und `android.sh`. Mac und iPhone baut GitHub nur
@@ -129,10 +131,11 @@ unten links am Bildschirm. Neue Symbole versteckt Windows hinter dem kleinen Pfe
 Zuklappen sagt deshalb ein kleines Fenster über der Uhr, wo die App zu finden ist (`TrayHint`), außer es läuft gerade eine Show. Rechtsklick aufs
 Symbol zeigt ein kleines Menü.
 
-- **Ordner:** unter Windows `%LOCALAPPDATA%\Folienheld` mit `klassen.json` (derselbe Aufbau wie bei der jetzigen Mac-App), `einstellungen.json`,
+- **Ordner:** unter Windows `%LOCALAPPDATA%\Folienheld` mit `klassen.json` (derselbe Aufbau wie bei der ersten Mac-App), `einstellungen.json`,
   `kopplungen` (von Windows für das Benutzerkonto verschlüsselt) und `protokoll.txt` seit dem letzten Start.
-  Am Mac `~/Library/Application Support/Folienheld-Test`, der Schlüssel zu `kopplungen` liegt im Schlüsselbund.
-  **Dort nie den Ordner der jetzigen App nehmen:** Er heißt nur „Folienheld“, und darin liegen echte Klassen.
+  Am Mac `~/Library/Application Support/Folienheld`, der Schlüssel zu `kopplungen` liegt im Schlüsselbund, dort weiter unter „Folienheld-Test“.
+  Den Ordner von früher räumt `MacDesktop` beim ersten Start herüber. Die erste Mac-App hat ihre Klassen am selben Ort, sie sind also gleich da.
+  **Zum Ausprobieren nie diesen Ordner nehmen,** darin liegen echte Klassen: die App mit `open --env HOME=…` starten.
 - **PowerPoint:** hängt sich nur an ein laufendes an und startet nie selbst eins. Ein Befehl darf höchstens 1,5 s liegen, sonst verfällt er. Ist
   PowerPoint beschäftigt, etwa mit einem offenen Dialog, bleibt der letzte Stand stehen, und das Handy erfährt den Grund. Ist nichts mehr
   offen und kein Fenster zu sehen, hängt sich die App nicht mehr an, sonst könnte sie PowerPoint am Beenden hindern.
@@ -164,8 +167,8 @@ Den dritten Schritt macht jedes System anders, beide Male in der neuen Version, 
 
 - **Windows** sperrt manche Dateien. Deshalb probiert die neue Version zuerst, ob es jede ihrer Dateien zulässt. Getauscht wird Datei für Datei, nie der
   Ordner als Ganzes: Manche packen die App mitten in ihre Downloads aus.
-- **Am Mac** muss das Paket von unserer Developer ID signiert sein, sonst startet daraus nichts. Getauscht wird die ganze App in einem Schritt. Kennung
-  und Developer ID müssen gleich bleiben: An ihnen erkennt macOS die App wieder, sonst fragt es alle Erlaubnisse neu. Läuft sie noch aus dem DMG, bittet
+- **Am Mac** muss das Paket von unserer Developer ID signiert sein, sonst startet daraus nichts. Getauscht wird die ganze App in einem Schritt, danach
+  bekommt eine „Folienheld-Test“ den Namen „Folienheld“, sofern dort nicht schon eine liegt. Kennung und Developer ID müssen gleich bleiben: An ihnen erkennt macOS die App wieder, sonst fragt es alle Erlaubnisse neu. Läuft sie noch aus dem DMG, bittet
   sie, sie zuerst in „Programme“ zu ziehen. Steigt einmal die älteste erlaubte Version von macOS, muss die neue das im `Handover` selbst prüfen, bevor
   sie sich bereit meldet. Bisher fällt es erst beim Start auf, dann kommt die alte zurück.
 
@@ -184,15 +187,13 @@ Nach etwa einer Viertelstunde bietet ihn die App TestFlight den Testern an, jede
 
 1. `./mac-update.sh` laufen lassen. Ein Fehler im Update ließe sich mit keinem Update mehr beheben.
 2. `Version` in `Directory.Build.props` erhöhen, sie gilt für alle Apps. Hochladen, und wenn alles grün ist, einen Tag mit derselben Nummer:
-   `git tag v0.4.0 && git push origin v0.4.0`. GitHub prüft noch einmal und legt einen Entwurf mit der geprüften Windows-App an.
-3. Auf genau diesem Stand `./mac-bauen.sh && ./mac-paket.sh v0.4.0`: Das hängt die Mac-App an den Entwurf, als DMG und als Paket fürs Update. Es geht nur
+   `git tag v0.5.0 && git push origin v0.5.0`. GitHub prüft noch einmal und legt einen Entwurf mit der geprüften Windows-App an.
+3. Auf genau diesem Stand `./mac-bauen.sh && ./mac-paket.sh v0.5.0`: Das hängt die Mac-App an den Entwurf, als DMG und als Paket fürs Update. Es geht nur
    auf dem Mac mit der Developer ID, das Zertifikat soll nicht zu GitHub. Es gilt bis 28.1.2028, dann braucht es ein neues; ältere Versionen
    laufen weiter.
 4. Öffentlich wird alles erst mit „Publish release“ auf der Seite der Veröffentlichungen, und erst dann findet es die App.
 
-- **Datenschutz:** Auf die Datenschutzseite gehört noch ein Satz, dass die App auf Knopfdruck bei GitHub nachsieht und GitHub dabei die
-  Internetadresse erfährt. Bis dahin steht er nur in den Hinweisen, die der Workflow jeder Veröffentlichung mitgibt.
-- **„Latest“ gilt für das ganze Repository.** Wird hier auch die jetzige App für Mac und iPhone veröffentlicht, dann als „Pre-release“, sonst findet
+- **„Latest“ gilt für das ganze Repository.** Wird hier auch die erste App für Mac und iPhone veröffentlicht, dann als „Pre-release“, sonst findet
   die App am Rechner ihre Dateien nicht mehr und hält sich für die neueste. Auch „Mac-App laden“ auf der Webseite führt zu „Latest“.
 - **Vertrauen:** Die Prüfsumme erkennt nur beschädigte Dateien. Unter Windows kann deshalb jeder, der dieses Repository verwalten darf, allen eine neue
   Version geben. Das ist so sicher wie das Laden von Hand. Am Mac schützt zusätzlich die Signatur, deren Schlüssel nicht bei GitHub liegt.
@@ -200,7 +201,7 @@ Nach etwa einer Viertelstunde bietet ihn die App TestFlight den Testern an, jede
 
 ## Die App am Handy
 
-Sie sieht aus wie die jetzige iPhone-App und bedient sich auch so. Anders sind das Koppeln (QR-Code statt Zahl) und der Weg über Bluetooth.
+Sie sieht aus wie die erste iPhone-App und bedient sich auch so. Anders sind das Koppeln (QR-Code statt Zahl) und der Weg über Bluetooth.
 
 - **Seiten:** `PhoneView` leitet aus `Remote` ab, was zu sehen ist: ohne Rechner die Liste, sonst Start, Show oder Mitarbeit. Reißt die
   Verbindung ab, bleibt der letzte Stand stehen. Notizen lesen geht weiter, nur Befehle sind gesperrt.
@@ -234,7 +235,7 @@ Ruhe 0,1 s Rechenzeit in 8 s. Das Fenster der Kamera geht dort auf und wieder zu
 absichtlich eingebaute Fehler schlugen die Prüfungen an. Auf einem echten iPhone 13 klappen seit dem 26.12.2026 QR-Code, Koppeln, WLAN und
 Bluetooth mit einem Windows-PC und einem Mac, auch der Laserpointer sitzt richtig. Seit dem 28.12.2026 klappt dort auch der Wechsel zwischen
 beiden ohne WLAN, in unter 1 s. Geht das WLAN aus, steht Bluetooth 1 bis 1,4 s, nachdem der Rechner es bemerkt hat. Offen sind Vibration, Drehen und Akku. Die
-Schriftgröße aus den Einstellungen übernimmt sie nicht, und wie gut VoiceOver damit klappt, ist ungeprüft; beides kann die jetzige App besser.
+Schriftgröße aus den Einstellungen übernimmt sie nicht, und wie gut VoiceOver damit klappt, ist ungeprüft; beides kann die erste App besser.
 
 **Die App für Android** lief bisher nur im Emulator, als Auslieferungsfassung unter Android 16 und Android 10, noch nie auf einem echten Handy. Geprüft
 sind dort: mit der Kamera den QR-Code vom Bild lesen, einen fremden ablehnen, koppeln, blättern, Zurück-Geste, verlassen, nach der Rückkehr in 0,2 bis
@@ -332,20 +333,17 @@ Handy:
   [`ACCESS_LOCAL_NETWORK`](https://developer.android.com/privacy-and-security/local-network-permission). Bis dahin ist sie stillschweigend erteilt.
 - Android: Jeder Rechner signiert die App bisher mit einem eigenen Schlüssel zum Testen, und ein Update lässt sich nur mit demselben installieren. Vor
   der Weitergabe braucht sie einen festen, der gut gesichert ist: Geht er verloren, gibt es keine Updates mehr.
-- App Store, und vorher schon für fremde Tester: Links zu Webseite und Datenschutzerklärung und die Lizenztexte der benutzten Pakete, unter Android
-  auch von ZXing und AndroidX. All das fehlt noch.
 
 Mac:
 - Gebaut ist die App nur für Macs mit Apple-Chip. Installiert hat sie 152 MB, das DMG gut 40.
-- Bekommt sie ihren endgültigen Namen, muss er nach dem Update auch im Ordner „Programme“ stimmen: Bisher behält der Tausch den alten Dateinamen. Auch
-  `DS_Store` für das DMG gilt nur für genau diesen Namen. Die Kennung kann bleiben, sie sieht niemand.
+- `DS_Store` für das DMG gilt nur für genau den Namen „Folienheld.app“. Die Kennung `at.folienheld.pruefung.mac` stammt noch aus der Zeit als Testapp und
+  bleibt, sie sieht niemand.
 
 Microsoft Store (kostenlos, Microsoft signiert selbst, aber nur ein MSIX-Paket; das gibt es noch nicht):
 - Was eine App dort in die Registrierung schreibt, [bleibt ihr privat](https://learn.microsoft.com/en-us/windows/msix/desktop/desktop-to-uwp-prepare).
   Der Start beim Anmelden wirkte dann nicht, obwohl das Häkchen sitzt. Er braucht eine
   [startupTask](https://learn.microsoft.com/en-us/uwp/schemas/appxpackage/uapmanifestschema/element-desktop-startuptask) im Paket.
 - Dasselbe gilt womöglich für den Ordner mit den Klassen. Beim Deinstallieren wären sie dann weg, davor muss die App warnen.
-- Die Lizenztexte der benutzten Pakete (.NET, Avalonia, Skia, HarfBuzz, QRCoder, Schrift Inter) müssen mit ins Paket.
 
 Rechner:
 - `System.Threading.ThreadPool.UnfairSemaphoreSpinLimit` auf 0 setzen: Mit Laserpointer kostete der Kern auf dem Mac so 6 statt 11 % eines

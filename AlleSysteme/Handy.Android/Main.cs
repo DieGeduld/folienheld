@@ -38,7 +38,7 @@ public sealed class AndroidApp : PhoneApp
 }
 
 /// Das eine Fenster der App. Sie lebt länger als dieses: Android wirft es weg und baut es neu, wann es will.
-[Activity(Name = "at.folienheld.Start", Label = "Folienheld-Test", MainLauncher = true, Exported = true, LaunchMode = LaunchMode.SingleTask,
+[Activity(Name = "at.folienheld.Start", Label = "Folienheld", MainLauncher = true, Exported = true, LaunchMode = LaunchMode.SingleTask,
     ConfigurationChanges = ConfigChanges.Orientation | ConfigChanges.ScreenSize | ConfigChanges.SmallestScreenSize | ConfigChanges.ScreenLayout | ConfigChanges.Density | ConfigChanges.UiMode | ConfigChanges.FontScale | ConfigChanges.Keyboard | ConfigChanges.KeyboardHidden | ConfigChanges.Navigation)]
 public sealed class Start : AvaloniaMainActivity
 {

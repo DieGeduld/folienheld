@@ -80,7 +80,7 @@ sealed class SlideView : Border
     }
 }
 
-/// Die aktuelle Folie mit Laserpointer, nach den Regeln der jetzigen iPhone-App: Finger 0,2 s halten und dabei höchstens 12 Punkte bewegen, dann ist
+/// Die aktuelle Folie mit Laserpointer, nach den Regeln der ersten iPhone-App: Finger 0,2 s halten und dabei höchstens 12 Punkte bewegen, dann ist
 /// er an und folgt dem Finger. Loslassen schaltet ihn aus, ein schnelles Wischen löst nichts aus.
 sealed class LaserPad : Panel
 {

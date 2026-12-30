@@ -38,12 +38,15 @@ static class Handover
             if (Do("/usr/bin/ditto", NSBundle.MainBundle.BundlePath, spare) != 0) return;   // etwa weil der Platz nicht reicht
             Console.WriteLine(Ready);
             old.WaitForExit();
-            if (!Swap()) Open(Failed, Marshal.GetLastPInvokeErrorMessage());
-            else if (!Open())
+            if (!Swap())
             {
-                Swap();
-                Open(Failed, "macOS öffnet die neue Version nicht.");
+                Open(Failed, Marshal.GetLastPInvokeErrorMessage());
+                return;
             }
+            Rename();
+            if (Open()) return;
+            Swap();
+            Open(Failed, "macOS öffnet die neue Version nicht.");
         }
         finally
         {
@@ -53,6 +56,12 @@ static class Handover
 
         // Beide wechseln in einem einzigen Schritt die Plätze. Es fehlt also nie eine, auch wenn der Strom ausfällt.
         bool Swap() => renamex_np(spare, target, 2) == 0;
+        // Bis 0.4.0 hieß sie „Folienheld-Test“. Liegt daneben schon eine „Folienheld“, bleibt es dabei.
+        void Rename()
+        {
+            var name = Path.Combine(Path.GetDirectoryName(target)!, "Folienheld.app");
+            if (Path.GetFileName(target) == "Folienheld-Test.app" && renamex_np(target, name, 4) == 0) target = name;
+        }
         bool Open(params string[] how) => Do("/usr/bin/open", ["-n", target, "--args", .. how]) == 0;
         void Remove() { if (Directory.Exists(spare)) Directory.Delete(spare, true); }
     }
@@ -64,5 +73,5 @@ static class Handover
         return process.ExitCode;
     }
 
-    [DllImport("libc", SetLastError = true)] static extern int renamex_np(string from, string to, uint how);   // 2: RENAME_SWAP
+    [DllImport("libc", SetLastError = true)] static extern int renamex_np(string from, string to, uint how);   // 2: beide tauschen, 4: nichts überschreiben
 }

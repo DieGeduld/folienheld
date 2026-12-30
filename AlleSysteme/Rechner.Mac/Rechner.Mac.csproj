@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <!-- Die App für den Mac: nur, was dort anders ist. Alles andere steht in Rechner. Bauen und signieren mit mac-bauen.sh.
-       Bis entschieden ist, ob sie die jetzige Mac-App ablöst, heißt sie wie die Gegenstelle aus Pruefung.Mac und hat eigene Daten. -->
+       Die Kennung stammt noch aus der Zeit als Testapp und bleibt: An ihr erkennt macOS die App wieder, mit einer neuen fragte es alle Erlaubnisse neu. -->
   <PropertyGroup>
     <OutputType>Exe</OutputType>
     <TargetFramework>net10.0-macos</TargetFramework>
@@ -9,7 +9,7 @@
     <AssemblyName>FolienheldMac</AssemblyName>
     <RootNamespace>Folienheld</RootNamespace>
     <ApplicationId>at.folienheld.pruefung.mac</ApplicationId>
-    <ApplicationTitle>Folienheld-Test</ApplicationTitle>
+    <ApplicationTitle>Folienheld</ApplicationTitle>
     <ApplicationVersion>$(Version)</ApplicationVersion>
     <AppIcon>AppIcon</AppIcon>
     <CollectBundleResourcesDependsOn>$(CollectBundleResourcesDependsOn);Skript</CollectBundleResourcesDependsOn>

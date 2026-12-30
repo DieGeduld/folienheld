@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
-  <!-- Die App für iPhone und iPad: nur, was Apple anders macht. Alles andere steht in Handy. Bauen und starten mit handy.sh.
-       Zum Testen heißt sie wie die Testapp aus Pruefung.iOS und ersetzt sie auf dem Gerät. Ihre endgültige Kennung bekommt sie in testflight.sh. -->
+  <!-- Die App für iPhone und iPad: nur, was Apple anders macht. Alles andere steht in Handy. Bauen und starten mit handy.sh, zu Apple schickt sie
+       testflight.sh. Direkt aufs iPhone bringt sie geraet.sh, als „Folienheld-Test“ mit eigener Kennung: Sonst überschriebe sie dort die aus TestFlight. -->
   <PropertyGroup>
     <OutputType>Exe</OutputType>
     <TargetFramework>net10.0-ios</TargetFramework>
@@ -8,8 +8,8 @@
     <NoWarn>CA1422</NoWarn>   <!-- Vibration: den Nachfolger des veralteten Aufrufs gibt es erst ab iOS 17.5 -->
     <AssemblyName>FolienheldHandy</AssemblyName>
     <RootNamespace>Folienheld</RootNamespace>
-    <ApplicationId>at.folienheld.pruefung</ApplicationId>
-    <ApplicationTitle>Folienheld-Test</ApplicationTitle>
+    <ApplicationId>at.folienheld.handy</ApplicationId>
+    <ApplicationTitle>Folienheld</ApplicationTitle>
     <ApplicationVersion>1</ApplicationVersion>
     <AppIcon>AppIcon</AppIcon>
     <!-- Ohne das verweigert der Simulator den Schlüsselbund. Auf dem Gerät kommen die Rechte aus dem Profil. -->

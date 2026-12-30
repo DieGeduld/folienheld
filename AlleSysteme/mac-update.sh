@@ -1,13 +1,14 @@
 #!/bin/zsh
-# Prüft am Mac ein echtes Update, so wie start.ps1 unter Windows: Die App findet eine neue Version, tauscht sich aus und startet neu. Danach drei, die
-# nicht taugen. Knapp 2 Minuten, davon eine zum Bauen; mit „schnell“ dahinter gilt, was vom letzten Mal noch da ist. Alles liegt in ausgabe/update, die
-# installierte App und ihre Daten bleiben unberührt. Das Terminal braucht die Erlaubnis für die Bedienungshilfen, denn es drückt die Knöpfe.
+# Prüft am Mac ein echtes Update, so wie start.ps1 unter Windows: Die App findet eine neue Version, tauscht sich aus und startet neu. Dabei bekommen
+# sie und ihr Ordner den neuen Namen, bis 0.4.0 hießen beide „Folienheld-Test“. Danach drei, die nicht taugen. Knapp 2 Minuten, davon eine zum Bauen;
+# mit „schnell“ dahinter gilt, was vom letzten Mal noch da ist. Alles liegt in ausgabe/update, die installierte App und ihre Daten bleiben unberührt.
+# Das Terminal braucht die Erlaubnis für die Bedienungshilfen, denn es drückt die Knöpfe.
 cd "${0:A:h}"
-hier=$PWD/ausgabe/update alte=$hier/Programme/Folienheld-Test.app neu=$hier/neu/Folienheld-Test.app web=$hier/web
-daten="$hier/heim/Library/Application Support/Folienheld-Test"
+hier=$PWD/ausgabe/update alte=$hier/Programme/Folienheld-Test.app neu=$hier/neu/Folienheld.app web=$hier/web
+daten="$hier/heim/Library/Application Support/Folienheld"
 if [[ $1 != schnell ]]; then
   rm -rf $hier; mkdir -p $hier
-  gebaut=ausgabe/mac/bin/Rechner.Mac/release_osx-arm64/Folienheld-Test.app
+  gebaut=ausgabe/mac/bin/Rechner.Mac/release_osx-arm64/Folienheld.app
   ./mac-bauen.sh -p:Version=99.0.0 && ditto $gebaut $hier/99.app && ./mac-bauen.sh && ditto $gebaut $hier/jetzt.app || exit 1
   cat > $hier/fenster.swift <<'SWIFT'
 import AppKit
@@ -26,12 +27,13 @@ exit(a.count == 2 ? 0 : 1)
 SWIFT
   swiftc $hier/fenster.swift -o $hier/fenster || exit 1
 fi
-rm -rf $hier/{Programme,heim,web}; mkdir -p $hier/{Programme,heim} $web/latest/download; ditto $hier/jetzt.app $alte
+rm -rf $hier/{Programme,heim,web}; mkdir -p $hier/Programme $daten{,-Test} $web/latest/download; ditto $hier/jetzt.app $alte
+print '{"plans":[],"log":{}}' > $daten/klassen.json; print '{"knowsTray":true}' > $daten-Test/einstellungen.json   # das eine von der ersten Mac-App, das andere bis 0.4.0
 
 fehler=0
 pruefe() { if [[ $2 == ja ]]; then echo "✓ $1${3:+ ($3)}"; else echo "✗ $1${3:+ ($3)}"; ((fehler++)); fi }
 wahr() { $@ > /dev/null 2>&1 && echo ja }
-laeuft() { pgrep -f $alte/Contents/MacOS }
+laeuft() { pgrep -f "$hier/Programme/[^/]*/Contents/MacOS" }
 warte() { local i; for i in {1..${zeit:-60}}; do eval $1 && return; sleep 0.25; done; return 1 }   # höchstens 15 s, sonst `zeit` Viertelsekunden
 sagt() { $hier/fenster $(laeuft) 2> /dev/null | grep -qF -- $1 }
 # Klappt das Fenster auf, falls es zu ist, und verlässt den QR-Code: Ohne Handy steht der immer zuerst da.
@@ -51,10 +53,12 @@ rm -rf $hier/neu; ditto $hier/99.app $neu; veroeffentliche 99.0.0
 open -n -g --env HOME=$hier/heim --env FOLIENHELD_UPDATES=http://127.0.0.1:47890/ $alte; warte 'sagt Abbrechen'
 suche 99.0.0; vorher=$(laeuft); druecken "Jetzt aktualisieren"
 zeit=240 warte '[[ -n $(laeuft) && $(laeuft) != $vorher ]]' && warte 'sagt Abbrechen'
-pruefe "die neue läuft allein und am selben Ort" $([[ $(laeuft | wc -l) -eq 1 && $(laeuft) != $vorher ]] && echo ja) "$(head -1 $daten/protokoll.txt | cut -d' ' -f2-)"
+alte=$hier/Programme/Folienheld.app
+pruefe "die neue läuft allein und unter dem neuen Namen" $([[ $(laeuft | wc -l) -eq 1 && $(laeuft) != $vorher && $(ps -o comm= -p $(laeuft)) == $alte/* ]] && echo ja) "$(head -1 $daten/protokoll.txt | cut -d' ' -f2-)"
+pruefe "Klassen und Einstellungen liegen im neuen Ordner" $([[ ! -e $daten-Test && $(<$daten/klassen.json) == '{"plans":[],"log":{}}' && $(<$daten/einstellungen.json) == *true* ]] && echo ja)
 pruefe "sie nennt die neue Nummer" $(wahr grep -q 'Folienheld 99.0.0,' $daten/protokoll.txt)
 pruefe "jede Datei ist die neue, die Signatur stimmt" $(diff -r $neu $alte > /dev/null && wahr codesign --verify --deep --strict $alte)
-pruefe "nichts bleibt liegen" $(warte '[[ $(ls -A $hier/Programme) == Folienheld-Test.app && ! -e $daten/update ]]' && echo ja)
+pruefe "nichts bleibt liegen" $(warte '[[ $(ls -A $hier/Programme) == Folienheld.app && ! -e $daten/update ]]' && echo ja)
 
 jetzt=$(stand)
 print ' ' >> $neu/Contents/Resources/powerpoint.scpt; veroeffentliche 100.0.0
@@ -68,6 +72,6 @@ pruefe "startet nicht: die alte läuft weiter und sagt es" $([[ $(laeuft) == $vo
 rm -rf $neu; ditto $hier/99.app $neu; plutil -replace LSMinimumSystemVersion -string 99.0 $neu/Contents/Info.plist; signiere $neu; veroeffentliche 102.0.0
 suche 102.0.0; druecken "Jetzt aktualisieren"; zeit=240 warte '[[ -n $(laeuft) && $(laeuft) != $vorher ]]'; warte 'zeigen; sagt "Das Update hat nicht geklappt."'
 pruefe "macOS öffnet sie nicht: die alte ist wieder da und sagt es" $(wahr sagt "Das Update hat nicht geklappt. Es bleibt bei 99.0.0.")
-pruefe "nach allen dreien keine Datei verändert" $([[ $(stand) == $jetzt && $(ls -A $hier/Programme) == Folienheld-Test.app ]] && echo ja)
+pruefe "nach allen dreien keine Datei verändert" $([[ $(stand) == $jetzt && $(ls -A $hier/Programme) == Folienheld.app ]] && echo ja)
 pruefe "kein Absturz im Protokoll" $([[ -z $(grep -E 'Abgestürzt|Fehler (in der App|im Fenster)' $daten/protokoll.txt) ]] && echo ja)
 exit $fehler

@@ -1,7 +1,7 @@
 #!/bin/zsh
 # Die App fürs iPhone für TestFlight: ./testflight.sh baut und signiert sie, ./testflight.sh hochladen schickt genau diesen Bau danach zu Apple.
-# Sie hat eine eigene Kennung, damit die Testbauten aus geraet.sh sie auf dem iPhone nicht überschreiben. Zertifikat und Profil holt sich Xcode selbst,
-# es muss dafür nur angemeldet sein. Die Buildnummer ist die Zahl der Commits, denn Apple nimmt jede nur einmal.
+# Zertifikat und Profil holt sich Xcode selbst, es muss dafür nur angemeldet sein. Die Buildnummer ist die Zahl der Commits, denn Apple nimmt jede nur
+# einmal.
 set -e
 cd "${0:A:h}"
 export DOTNET_ROOT=~/Library/Developer/Folienheld/dotnet DOTNET_CLI_TELEMETRY_OPTOUT=1 DOTNET_NOLOGO=1 AVALONIA_TELEMETRY_OPTOUT=1
@@ -23,7 +23,7 @@ if [[ $1 == hochladen ]]; then
 fi
 
 mkdir -p $ziel; rm -rf $archiv $ziel/fertig $ziel/obj/Handy.iOS/*/AppManifest.plist(N)   # sonst übersieht das iOS-SDK Änderungen an Info.plist
-$DOTNET_ROOT/dotnet build Handy.iOS -c Release -r ios-arm64 -p:EnableCodeSigning=false -p:ApplicationId=at.folienheld.handy -p:ApplicationVersion=$nummer \
+$DOTNET_ROOT/dotnet build Handy.iOS -c Release -r ios-arm64 -p:EnableCodeSigning=false -p:ApplicationVersion=$nummer \
   --artifacts-path $ziel > $ziel/bau.txt 2>&1 || { grep -hE 'error' $ziel/bau.txt | sort -u; exit 1 }
 # Ein Archiv, wie es Xcode anlegt. Die richtige Signatur kommt erst beim Export, vorher muss nur irgendeine da sein.
 mkdir -p $archiv/{Products/Applications,dSYMs}; ditto $app $archiv/Products/Applications/${app:t}

@@ -1,9 +1,9 @@
 #!/bin/zsh
-# Baut und signiert die App für den Mac: ausgabe/mac/bin/Rechner.Mac/release_osx-arm64/Folienheld-Test.app. Zum Starten doppelklicken oder `open`.
+# Baut und signiert die App für den Mac: ausgabe/mac/bin/Rechner.Mac/release_osx-arm64/Folienheld.app. Zum Starten doppelklicken oder `open`.
 # Zum Weitergeben packt sie danach mac-paket.sh. SIGNATUR=- signiert ohne Zertifikat, so macht es GitHub. Angaben gehen an .NET, etwa -p:Version=99.0.0.
 cd "${0:A:h}"; mkdir -p ausgabe
 export DOTNET_ROOT=${DOTNET_ROOT:-~/Library/Developer/Folienheld/dotnet} DOTNET_CLI_TELEMETRY_OPTOUT=1 DOTNET_NOLOGO=1
-app=ausgabe/mac/bin/Rechner.Mac/release_osx-arm64/Folienheld-Test.app
+app=ausgabe/mac/bin/Rechner.Mac/release_osx-arm64/Folienheld.app
 rm -f ausgabe/mac/obj/Rechner.Mac/*/AppManifest.plist(N)   # sonst übersieht das SDK Änderungen an Info.plist
 $DOTNET_ROOT/dotnet build Rechner.Mac -c Release -v q -p:EnableCodeSigning=false --artifacts-path ausgabe/mac $@ > ausgabe/mac.txt 2>&1 || { grep -hE 'error|warning' ausgabe/mac.txt | sort -u; exit 1 }
 # Immer mit der Developer ID, auch zum Ausprobieren: An ihr erkennt macOS die App wieder und vergisst die Erlaubnisse sonst bei jedem Wechsel.

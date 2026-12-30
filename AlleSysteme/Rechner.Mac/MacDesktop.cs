@@ -13,8 +13,10 @@ namespace Folienheld;
 /// Was der Mac anders macht als andere Systeme
 sealed class MacDesktop : IDesktop
 {
-    /// Eigene Ordner neben denen der jetzigen Mac-App. Die räumt in ihren alles weg, was sie nicht kennt.
-    const string Own = "Folienheld-Test";
+    /// So heißen die eigenen Ordner, wie schon bei der ersten Mac-App. Deren `klassen.json` hat denselben Aufbau, die Klassen sind also gleich da.
+    const string Own = "Folienheld";
+    /// Bis 0.4.0 hieß die App am Mac so.
+    const string Before = "Folienheld-Test";
     static readonly string Library = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Library");
 
     readonly MacPowerPoint powerPoint = new(new Office(), Path.Combine(Library, "Containers/com.microsoft.Powerpoint/Data/Library/Caches", Own), Path.Combine(Library, "Caches", Own));
@@ -24,7 +26,7 @@ sealed class MacDesktop : IDesktop
     public Action<string> Log { set => radio.Log = value; }
 
     public string Name { get; } = CFString.FromHandle(SCDynamicStoreCopyComputerName(0, 0), releaseHandle: true) ?? "Mac";
-    public string Folder { get; } = Path.Combine(Library, "Application Support", Own);
+    public string Folder { get; } = Moved(Path.Combine(Library, "Application Support"));
     public IPowerPoint PowerPoint => powerPoint;
     public void ShowToFront() { }   // macht schon das Skript
 
@@ -34,6 +36,22 @@ sealed class MacDesktop : IDesktop
     }
 
     public void LaserOff() => NSApplication.SharedApplication.BeginInvokeOnMainThread(laser.Off);
+
+    /// Holt Kopplungen, Einstellungen und Klassen aus dem Ordner, der bis 0.4.0 galt. Was es im neuen schon gibt, bleibt im alten liegen.
+    static string Moved(string support)
+    {
+        var (from, to) = (Path.Combine(support, Before), Path.Combine(support, Own));
+        try
+        {
+            if (!Directory.Exists(from)) return to;
+            Directory.CreateDirectory(to);
+            foreach (var file in Directory.GetFiles(from)) if (!File.Exists(Path.Combine(to, Path.GetFileName(file)))) File.Move(file, Path.Combine(to, Path.GetFileName(file)));
+            if (Directory.Exists(Updater.WorkIn(from))) Directory.Delete(Updater.WorkIn(from), true);
+            Directory.Delete(from);   // gelingt nur, wenn er leer ist
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }
+        return to;
+    }
 
     // Verschlüsselt mit einem Schlüssel, der im Schlüsselbund liegt: 12 Bytes Zufall, der Inhalt, 16 Bytes Prüfsumme
     public byte[] Protect(byte[] data)
@@ -55,7 +73,7 @@ sealed class MacDesktop : IDesktop
 
     static byte[] Key()
     {
-        using var entry = new SecRecord(SecKind.GenericPassword) { Service = Own, Account = "Kopplungen" };
+        using var entry = new SecRecord(SecKind.GenericPassword) { Service = Before, Account = "Kopplungen" };   // unter neuem Namen wären alle Kopplungen weg
         if (SecKeyChain.QueryAsData(entry, false, out var status) is { } known) return known.ToArray();
         var key = RandomNumberGenerator.GetBytes(32);
         entry.ValueData = NSData.FromArray(key);

@@ -6,7 +6,7 @@ using System.Text.Json.Serialization;
 namespace Folienheld;
 
 /// Sitzpläne und Mitarbeit. Sie liegen nur auf diesem Rechner, das Handy bekommt eine Kopie.
-/// Die Datei hat denselben Aufbau wie bei der jetzigen Mac-App, sie lässt sich also hinüberkopieren.
+/// Die Datei hat denselben Aufbau wie bei der ersten Mac-App, sie lässt sich also hinüberkopieren.
 public sealed class Book
 {
     /// `Log`: Plan, dann Tag (2026-12-31), dann Name, dann Anzahl

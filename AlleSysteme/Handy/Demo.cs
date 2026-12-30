@@ -1,7 +1,7 @@
 namespace Folienheld;
 
 /// Spielt den Rechner, damit man alles ohne ihn ausprobieren kann. Das müssen auch die Prüfer der App Stores können.
-/// Dieselben Folien und dieselbe erfundene Klasse wie in der jetzigen iPhone-App.
+/// Dieselben Folien und dieselbe erfundene Klasse wie in der ersten iPhone-App.
 public sealed class Demo
 {
     public const string Title = "Das Sonnensystem";

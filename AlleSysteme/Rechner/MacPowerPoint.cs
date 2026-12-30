@@ -25,7 +25,7 @@ public sealed class ScriptException(int number, string message) : Exception(mess
 /// Fenster der laufenden Show, gemessen von der linken oberen Ecke des Hauptbildschirms
 public sealed record Stage(double Left, double Top, double Right, double Bottom);
 
-/// Steuert das laufende PowerPoint am Mac über AppleScript, wie die jetzige Mac-App. Zwei Dinge gehen dort schlechter als unter Windows: Es
+/// Steuert das laufende PowerPoint am Mac über AppleScript, wie die erste Mac-App. Zwei Dinge gehen dort schlechter als unter Windows: Es
 /// verrät nicht, bei welchem Klick eine Folie steht, und gibt Folienbilder nur alle auf einmal her, als PDF. Das dauert Sekunden, in denen es
 /// nichts anderes annimmt. `outbox`: Ordner, in den PowerPoint ohne Nachfrage schreiben darf. `cache` darf das System jederzeit leeren.
 public sealed class MacPowerPoint(IMacOffice mac, string outbox, string cache) : IPowerPoint
