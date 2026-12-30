@@ -15,6 +15,10 @@ final class ShowController {
     private(set) var code = UserDefaults.standard.string(forKey: "pairingCode") ?? Pairing.newCode() {
         didSet { UserDefaults.standard.set(code, forKey: "pairingCode") }
     }
+    /// Pause nach zu vielen falschen Codes.
+    private(set) var lock = CodeLock()
+    /// Passen iPhone- und Mac-App nicht mehr zusammen: welche ist zu alt?
+    private(set) var outdated: Wire.Outdated?
     /// Tokens gekoppelter Geräte.
     private(set) var known = Set(UserDefaults.standard.stringArray(forKey: "pairedTokens") ?? []) {
         didSet { UserDefaults.standard.set(Array(known), forKey: "pairedTokens") }
@@ -27,7 +31,6 @@ final class ShowController {
     @ObservationIgnored private var deckKey = ""       // Pfad + Änderungsdatum + Folienzahl; ändert sich → neu einlesen
     @ObservationIgnored private var physical = 0       // physische Foliennummer
     @ObservationIgnored private var busy = false
-    @ObservationIgnored private var wrongCodes = 0
     @ObservationIgnored private var controller = ""    // Token des Geräts, das gerade steuert
     @ObservationIgnored private var awake: NSObjectProtocol?   // verhindert Ruhezustand während der Show
 
@@ -152,17 +155,18 @@ final class ShowController {
     private func accept(_ context: Data?) -> Bool {
         let hello = context.flatMap { Wire.decode(Hello.self, $0) }
         let requireCode = UserDefaults.standard.object(forKey: "requireCode") as? Bool ?? true
-        switch Pairing.decide(hello, code: code, known: known, connected: link.connecting || !link.connected.isEmpty ? controller : nil, requireCode: requireCode) {
+        switch Pairing.decide(hello, code: lock.isLocked() ? nil : code, known: known, connected: link.connecting || !link.connected.isEmpty ? controller : nil, requireCode: requireCode) {
         case .accept: break
         case .acceptAndLearn(let token):
             known.insert(token)
             code = Pairing.newCode()   // Code gilt nur einmal
+            lock = CodeLock()
         case .reject(let wrongCode):
-            if wrongCode { wrongCodes += 1 }
-            if wrongCodes >= 5 { code = Pairing.newCode(); wrongCodes = 0 }   // Durchprobieren erschweren
+            if wrongCode, lock.wrongCode() { code = Pairing.newCode() }   // Durchprobieren erschweren
             return false
         }
         controller = hello?.token ?? ""
+        outdated = Wire.outdated(other: hello?.version)
         return true
     }
 

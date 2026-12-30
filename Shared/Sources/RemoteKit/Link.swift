@@ -2,7 +2,7 @@
 import Observation
 
 /// Multipeer-Verbindung für beide Seiten. Der Mac wirbt (host), das iPhone sucht (client).
-/// Multipeer wählt selbst zwischen WLAN, Peer-to-Peer-WLAN und Bluetooth; verschlüsselt ist Pflicht.
+/// Multipeer wählt selbst zwischen gemeinsamem Netz und WLAN von Gerät zu Gerät (kein Bluetooth); verschlüsselt ist Pflicht.
 @MainActor @Observable
 public final class Link: NSObject {
     public enum Role: Sendable { case host, client }

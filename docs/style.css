@@ -1,45 +1,304 @@
+/* Schrift: Anybody, auf die nötigen Zeichen verkleinert. Lizenz: OFL-Anybody.txt */
+@font-face { font-family: Anybody; src: url(anybody.woff2) format("woff2"); font-weight: 500 900; font-stretch: 75% 100%; font-display: swap; }
 :root {
-  --blue: #3359eb; --violet: #7840d9; --red: #ff2e33;
-  --bg: #ffffff; --fg: #1d1d1f; --muted: #6e6e73; --card: #f5f5f7; --line: #e5e5ea;
+  --papier: #fff; --tinte: #15133a; --leise: #565a75; --linie: #e2e3ec; --grund: #f4f4f7;
+  --gelb: #ffe02e; --blau: #74d4ff; --rosa: #ff86c0; --gruen: #5fe3a1; --nacht: #1b1552; --rot: #ff1f2d;
+  --haut: #ff6fb0; --nagel: #ffc9e1;
+  /* Farben im nachgebauten iPhone, wie in der App */
+  --ui: #fff; --ui-tinte: #000; --ui-leise: #6c6c72; --ui-grau: #eeeeef; --ui-blau: #08f; --ui-text: #06c;
+  --feder: linear(0, .32 9%, .7 18%, .95 27%, 1.06 35%, 1.09 42%, 1.06 52%, 1.01 64%, .99 76%, 1);
 }
-@media (prefers-color-scheme: dark) {
-  :root { --bg: #111114; --fg: #f5f5f7; --muted: #a1a1a6; --card: #1c1c21; --line: #2c2c31; }
+* { box-sizing: border-box; min-width: 0; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--papier); color: var(--tinte); overflow-x: clip;
+  font: 17px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI Variable Text", "Segoe UI", Roboto, sans-serif; }
+img { display: block; max-width: 100%; height: auto; }
+a { color: inherit; text-underline-offset: 3px; }
+:focus-visible { outline: 3px solid #3359eb; outline-offset: 3px; border-radius: 6px; }
+h1, h2, h3, p { margin: 0; }
+[hidden] { display: none !important; }
+.sprung { position: absolute; left: 20px; top: -60px; padding: 10px 16px; background: #fff; z-index: 9; }
+.sprung:focus { top: 12px; }
+.ansage { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.maus { display: none; }
+@media (hover: hover) { .maus { display: inline; } .finger { display: none; } }
+
+/* Bühne: Das Fenster ist die Leinwand. Alles darauf misst in --u, höchstens 1 % ihrer Höhe. Weil --u nur am Rahmen hängt, sehen die
+   Folien am iPhone (.mini) genauso aus wie auf der Leinwand. */
+.buehne { position: relative; --breite: 16; --hoehe: 9; }
+.oben { position: absolute; z-index: 6; inset: 0 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 16px max(20px, 4.6vw); font-size: 15px; font-weight: 600; transition: color .3s; pointer-events: none; }
+.oben a { pointer-events: auto; }
+.oben nav { display: flex; gap: 26px; }
+.oben nav a { padding-block: 8px; text-decoration: none; }
+.oben nav a:hover { text-decoration: underline; }
+.marke { display: flex; align-items: center; gap: 10px; font: 800 23px/1 Anybody, sans-serif; font-stretch: 88%; text-decoration: none; }
+.marke img { border-radius: 7px; }
+.leinwand, .mini { position: relative; isolation: isolate; overflow: clip; background: #fff; }
+.leinwand { container-type: inline-size; }
+.js .leinwand, .mini { container-type: size; }
+.folie { --u: min(.62cqw, 9px); position: relative; padding-bottom: 8vw; overflow: clip; }
+.js .folie, .mini .folie, .klasse, .leinwand > .laser { --u: min(1cqh, .62cqw); }
+.blatt { position: absolute; inset: -4% -4% -4% -3%; rotate: -1deg; border-radius: calc(var(--u) * 3); background: var(--f); mix-blend-mode: multiply; }
+.text { position: relative; padding: calc(var(--u) * 11.5) 0 0 4.6cqw; width: calc(var(--u) * 112); }
+.folie h1, .folie h2 { font: 900 calc(var(--u) * var(--h, 16.4))/.87 Anybody, Impact, sans-serif; font-stretch: 78%; letter-spacing: -.024em; }
+.text p { margin-top: calc(var(--u) * 2.6); max-width: 31em; font: 560 calc(var(--u) * 2.75)/1.36 Anybody, sans-serif; font-stretch: 96%; text-wrap: pretty; }
+.dunkel { color: #fff; }
+
+/* Laden: auf der ersten Folie und ganz unten. Maße in em, die Größe gibt der Rahmen vor. Was es noch nicht gibt, ist ein <span> und nur umrandet. */
+.knopf { position: relative; display: block; padding: .72em 1.15em .78em; border-radius: .8em; background: var(--tinte); color: #fff; font: 800 1em/1.1 Anybody, sans-serif; font-stretch: 88%; text-decoration: none; }
+.knopf small { display: block; margin-top: .3em; font-size: .64em; font-weight: 560; line-height: 1.25; }
+.knopf i { position: absolute; right: .95em; top: 50%; width: 1.25em; height: 1.25em; margin-top: -.625em; background: currentColor;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='3.6'%3E%3Cpath d='M12 2v13M6 9.500l6 6 6-6M3 20.500h18'/%3E%3C/svg%3E") 0/100% 100%; }
+a.knopf { padding-right: 3em; transition: translate .2s; }
+a.knopf:hover { translate: 0 -.12em; }
+span.knopf { background: none; color: inherit; box-shadow: inset 0 0 0 .12em; }
+.holen { display: flex; align-items: center; gap: .9em; margin-top: calc(var(--u) * 2.6); font-size: calc(var(--u) * 2.9); }
+.andere { padding: .75em 1.1em; border-radius: 1em; box-shadow: inset 0 0 0 .13em; font: 700 .72em/1.1 Anybody, sans-serif; font-stretch: 92%; text-decoration: none; }
+.andere:hover { background: var(--tinte); color: #fff; }
+
+/* Mit Skript liegen die Folien übereinander, und Scrollen legt die nächste auf. Jede ist durchscheinend, wie am Tageslichtprojektor. */
+.js #schau { position: relative; height: calc((var(--n) - 1) * 100svh + 100dvh); }
+#mass { position: absolute; height: 100svh; }
+.halt { position: absolute; height: 1px; width: 1px; scroll-snap-align: start; scroll-snap-stop: always; }
+@media (hover: none) { .schauen { scroll-snap-type: y mandatory; } }
+.js .buehne { position: sticky; top: 0; height: 100dvh; overflow: clip; }
+.js .leinwand { position: absolute; inset: 0; }
+.js .folie, .mini .folie { position: absolute; inset: 0; padding: 0; isolation: isolate; mix-blend-mode: multiply; }
+.js .oben { color: var(--tinte); }
+.buehne:is([data-folie="2"], .schwarz) .oben { color: #fff; }
+
+:is(#f1, .f1) { --h: 14.6; }
+:is(#f1, .f1) .blatt { inset: -4% 22% -6% -3%; rotate: -2deg; }
+:is(#f1, .f1) .zwei { inset: 5% -5% -9% 55%; rotate: 4deg; }
+:is(#f2, .f2) { --h: 13.2; }
+:is(#f2, .f2) .zwei { inset: 58% -6% -20% 62%; rotate: -8deg; }
+:is(#f3, .f3) { --h: 11.4; }
+:is(#f4, .f4) .blatt { inset: -4% 34% -6% -3%; rotate: 1.6deg; }
+:is(#f4, .f4) .zwei { inset: -5% -5% -6% 47%; rotate: -4deg; }
+:is(#f5, .f5) .zwei { inset: -30% -8% 58% 64%; rotate: 9deg; }
+:is(#f6, .f6) { --h: 14; }
+:is(#f6, .f6) .blatt { inset: 7% 26% 48% 52%; rotate: 8deg; }
+:is(#f6, .f6) .zwei { inset: 26% 12% 24% 60%; rotate: -9deg; }
+:is(#f6, .f6) .drei { inset: 12% -6% 40% 72%; rotate: 14deg; }
+.planeten { position: absolute; left: 0; top: calc(var(--u) * 43); width: calc(var(--u) * 102); overflow: visible; }
+.planeten text { fill: #fff; font: 600 19px Anybody, sans-serif; text-anchor: middle; }
+.folie .ende { position: absolute; inset: calc(var(--u) * 3) 0 auto; text-align: center; font: 400 calc(var(--u) * 2.3)/1.4 Calibri, Carlito, "Segoe UI", system-ui, sans-serif; letter-spacing: 0; }
+.ende a { text-decoration: none; }
+
+/* Klasse. Auf der ersten Folie duckt sie sich, dort steht der Knopf zum Laden. */
+.klasse { position: absolute; z-index: 2; left: 0; right: calc(var(--u) * 56); bottom: 0; pointer-events: none; transition: translate .6s var(--feder); }
+[data-folie="0"] .klasse { translate: 0 calc(var(--u) * 6.5); }
+.kind { position: absolute; bottom: calc(var(--u) * -6.500); left: var(--x); width: calc(var(--u) * 23.500); aspect-ratio: 200/260; translate: -50% 0; z-index: 1; }
+.kind.hinten { bottom: calc(var(--u) * 6); scale: .9; z-index: 0; }
+.kind svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.kind path { transition: fill .35s; }
+.auge { position: absolute; top: 43.5%; left: 38.5%; width: 19%; aspect-ratio: 1; margin: -9.5% 0 0 -9.5%; border-radius: 50%; background: #fff; overflow: clip; animation: blinzeln 5.2s infinite var(--v); }
+.auge + .auge { left: 61.5%; }
+.auge::after { content: ""; position: absolute; inset: 25%; border-radius: 50%; background: var(--tinte); translate: var(--bx, 0) var(--by, 0); transition: scale .3s; }
+@keyframes blinzeln { 0%, 96% { scale: 1; } 98% { scale: 1 .08; } }
+.schlaeft .auge { animation: none; scale: 1 .1; }
+.schlaeft::after { content: "Zzz"; position: absolute; left: 74%; top: -2%; font: 800 calc(var(--u) * 3.6)/1 Anybody, sans-serif; animation: schnarchen 2.6s infinite; }
+@keyframes schnarchen { from { translate: 0 60%; opacity: 0; } 35%, 60% { opacity: 1; } to { translate: 40% -50%; opacity: 0; } }
+.balken { position: absolute; top: 34.5%; left: 20%; right: 20%; height: 18%; background: var(--tinte); scale: 0 1; transition: scale .3s var(--feder); }
+[data-folie="5"] .balken { scale: 1; transition-delay: .25s; }
+.arm { translate: 0 170%; transition: translate .5s var(--feder); }
+.links .arm { scale: -1 1; }
+.meldet .arm { translate: 0 0; }
+.name { position: absolute; left: 85%; bottom: 106%; padding: .28em .6em .34em; border-radius: .5em; background: #fff; font: 700 calc(var(--u) * 2.3)/1 Anybody, sans-serif; white-space: nowrap; translate: -50% 40%; opacity: 0; transition: .25s; }
+.links .name { left: 15%; }
+.meldet .name { translate: -50% 0; opacity: 1; transition-delay: .2s; }
+.redet .name { translate: -50% 0; opacity: 1; bottom: 98%; }
+.redet .name::before { content: ""; position: absolute; left: 30%; bottom: -.32em; width: .7em; height: .7em; rotate: 45deg; background: #fff; }
+.notiert .name { background: #34c759; } .notiert .name::after { content: attr(data-zeichen); }
+/* Nacht: Die Klasse sitzt im Dunkeln. Schwarz: Es bleiben nur die Augen. */
+[data-folie="2"] .kind path { fill: #0e0a33; opacity: 1; }
+.schwarz .kind path { fill: #000; opacity: 1; }
+.schwarz .auge::after { scale: 1.250; }
+.leinwand::after { content: ""; position: absolute; z-index: 1; inset: 0; background: #000; opacity: 0; pointer-events: none; }
+.aus .leinwand::after { opacity: 1; }
+
+.laser { position: absolute; z-index: 3; left: 0; top: 0; width: calc(var(--u) * 3.2); aspect-ratio: 1; margin: calc(var(--u) * -1.6); border-radius: 50%; background: radial-gradient(circle, #fff 0 22%, var(--rot) 27%); pointer-events: none;
+  box-shadow: 0 0 0 calc(var(--u) * .35) #fff, 0 0 0 calc(var(--u) * 1.5) rgb(255 31 45 / .45), 0 0 0 calc(var(--u) * 3) rgb(255 31 45 / .2); opacity: 0; transition: opacity .15s; }
+.feld .laser { --u: 3px; left: var(--x); top: var(--y); box-shadow: 0 0 8px var(--rot); background: var(--rot); }
+.an .laser { opacity: 1; }
+
+/* Auftritt beim Laden */
+.js .kind { animation: auftauchen .7s calc(.25s + var(--i) * 60ms) var(--feder) backwards; }
+@keyframes auftauchen { from { transform: translateY(110%); } }
+.js .griff { animation: hereinkommen .9s .15s cubic-bezier(.2, .9, .3, 1) backwards; }
+@keyframes hereinkommen { from { transform: translateY(110%) rotate(16deg) scale(var(--s, 1)); } }
+
+/* Hand und iPhone */
+.griff { position: absolute; z-index: 5; right: calc(108px * var(--s)); bottom: calc(40px * var(--s)); width: 320px; height: 666px; transform-origin: 100% 100%; transform: rotate(3deg) scale(var(--s, 1)); }
+html:not(.js) :is(.griff, .klasse), .laser:not(.js .laser) { display: none; }
+.hand { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+#daumen { animation: druecken 3.2s infinite; }
+@keyframes druecken { 0%, 74%, 100% { transform: none; } 84% { transform: translate(-7px, -5px); } 90% { transform: translate(-3px, -1px); } }
+.handy { position: absolute; inset: 0; padding: 9px; border-radius: 54px; background: #08080d; box-shadow: inset 0 0 0 2px #4a4b58; }
+.ui { position: relative; height: 100%; display: flex; flex-direction: column; gap: 8px; padding: 0 13px 14px; border-radius: 45px; overflow: hidden; background: var(--ui); color: var(--ui-tinte); font-size: 13px; line-height: 1.38; }
+.ui button { font: inherit; color: inherit; border: 0; padding: 0; background: none; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.status { display: grid; grid-template-columns: 1fr 84px 1fr; align-items: center; justify-items: center; flex: none; height: 46px; margin-bottom: -2px; font-weight: 600; }
+.status i { width: 84px; height: 24px; border-radius: 12px; background: #000; }
+.status svg { width: 46px; fill: currentColor; }
+.wahl { display: flex; flex: none; padding: 2px; border-radius: 16px; background: var(--ui-grau); font-size: 12px; }
+.wahl button { flex: 1; height: 28px; border-radius: 14px; }
+.wahl [aria-pressed=true] { background: var(--ui); font-weight: 600; }
+.seite { position: relative; flex: 1; display: flex; flex-direction: column; gap: 8px; min-height: 0; }
+.kopf { display: flex; flex: none; justify-content: space-between; align-items: center; gap: 12px; font-variant-numeric: tabular-nums; }
+.kopf b { font-size: 17px; margin-right: auto; }
+#mehr { display: grid; color: var(--ui-text); } #mehr svg { width: 23px; fill: currentColor; }
+[data-folie="4"] #mehr[aria-expanded=false] { border-radius: 50%; animation: pulsen 1.3s infinite; }
+[data-folie="0"] #folien .weiter { animation: pulsen 1.6s 1.5s infinite; }
+@keyframes pulsen { from { box-shadow: 0 0 0 0 rgb(0 136 255 / .5); } to { box-shadow: 0 0 0 14px rgb(0 136 255 / 0); } }
+.mini { aspect-ratio: var(--breite)/var(--hoehe); border-radius: 5px; text-align: left; }
+.mini > * { pointer-events: none; }
+.mini p { text-wrap: wrap; }   /* pretty bricht in Safari bei so kleiner Schrift falsch um */
+.feld { position: relative; flex: none; border-radius: 5px; overflow: hidden; }
+#feld { cursor: crosshair; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.aus #feld::after { content: "Schwarz"; position: absolute; inset: 0; display: grid; place-items: center; background: #000; color: #fff; }
+.danach { flex: 1; display: grid; grid-template-columns: 92px 1fr; gap: 9px; min-height: 0; }
+.danach small { display: block; font-size: 10px; color: var(--ui-leise); }
+#ende { display: grid; place-items: center; height: 52px; border-radius: 4px; background: var(--ui-grau); }
+#notiz { overflow: auto; font-size: var(--notiz, 13px); } #notiz p + p { margin-top: .6em; }
+.schrift { display: flex; justify-content: flex-end; gap: 6px; }
+.schrift button { height: 28px; width: 40px; border-radius: 14px; background: var(--ui-grau); color: var(--ui-text); font-size: 12px; }
+.tasten { display: flex; flex: none; align-items: center; gap: 9px; }
+.tasten button { flex: 1; display: grid; place-items: center; height: 72px; border-radius: 30px; background: var(--ui-blau); color: #fff; }
+.tasten button:active { filter: brightness(.88); }
+.tasten svg { height: 26px; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.tasten.schmal button { height: 44px; border-radius: 22px; background: var(--ui-grau); color: var(--ui-blau); }
+.tasten.schmal svg { height: 17px; }
+.tasten.schmal b { width: 58px; text-align: center; font-size: 15px; font-variant-numeric: tabular-nums; }
+#heute { font-size: 12px; color: var(--ui-leise); }
+#plan { flex: 1; display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; }
+#plan button { border-radius: 7px; background: var(--ui-grau); display: grid; align-content: center; justify-items: center; font-size: 13px; }
+#plan b { font-size: 17px; height: 22px; line-height: 22px; }
+#plan [data-n="1"] { background: rgb(255 204 0 / .38); }
+#plan [data-n="2"] { background: rgb(52 199 89 / .36); }
+#plan [data-n="3"] { background: rgb(52 199 89 / .72); }
+.tafel { align-self: center; padding: 2px 34px; border-radius: 99px; background: var(--ui-grau); color: var(--ui-leise); font-size: 11px; }
+.menue { position: absolute; z-index: 2; top: 30px; right: 0; width: 210px; display: grid; border-radius: 14px; overflow: hidden; background: var(--ui); box-shadow: 0 8px 30px rgb(0 0 0 / .28), 0 0 0 .5px rgb(0 0 0 / .2); }
+.menue button { padding: 11px 15px; text-align: left; font-size: 14px; } .menue button + button { border-top: .5px solid rgb(0 0 0 / .15); }
+.menue button:hover { background: var(--ui-grau); } #beenden { color: #d70015; }
+.uebersicht { position: absolute; z-index: 3; inset: 34px 0 0; padding: 14px 13px; border-radius: 20px 20px 0 0; background: var(--ui); box-shadow: 0 0 40px rgb(0 0 0 / .3); overflow: auto; overscroll-behavior: contain; }
+#fertig { color: var(--ui-text); font-weight: 600; font-size: 14px; }
+#alle { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+#alle [aria-current=true] .mini { outline: 3px solid var(--ui-blau); }
+
+/* Schmal: Das Handy in der Hand ist die Fernbedienung, ihr Bild sitzt als Leiste unten */
+@media (max-width: 760px), (max-aspect-ratio: 1/1) {
+  .buehne { --leiste: calc(232px + env(safe-area-inset-bottom)); }
+  .js .leinwand { bottom: calc(var(--leiste) - 20px); }
+  .buehne[data-folie] .oben { background: var(--gelb); color: var(--tinte); }   /* ein Band mit dem Streifen hinter der Uhr: Safari färbt ihn nur beim Laden (theme-color) */
+  .js .folie, .mini .folie, .klasse, .leinwand > .laser { --u: min(.955cqh, 1.03cqw); }
+  .text { width: auto; padding: calc(var(--u) * 17.5) 4.6cqw 0; }
+  .text p { margin-top: calc(var(--u) * 2.4); font-size: calc(var(--u) * 4.1); }
+  .holen { font-size: calc(var(--u) * 4.1); }
+  .klasse { right: 0; }
+  .name { font-size: calc(var(--u) * 3.2); }
+  :is(#f2, .f2) { --h: 12.4; }
+  .planeten { width: 98%; }
+  .folie .ende { top: calc(var(--u) * 16.5); font-size: calc(var(--u) * 3.5); }
+  .klasse { --tief: clamp(var(--u) * -13, 100cqh - var(--u) * 125, var(--u) * -6); }   /* je weniger Platz unter dem Text, desto tiefer sitzen sie */
+  .kind { bottom: var(--tief); } .kind.hinten { bottom: calc(var(--tief) + var(--u) * 11); }
+  [data-folie="0"] .klasse { translate: 0 max(0px, min(var(--u) * 7, var(--u) * 126 - 100cqh), var(--u) * 119 - 100cqh); }
+  .js .griff { animation-name: leiste; }
+  .griff { inset: auto 0 0; width: auto; height: var(--leiste); transform: none; }
+  .hand, .status, .schrift, .naechste, .tafel, .ui .weit { display: none; }
+  .handy { padding: 0; border-radius: 0; background: none; box-shadow: none; }
+  .ui { padding: 9px 14px calc(12px + env(safe-area-inset-bottom)); border-radius: 20px 20px 0 0; font-size: 15px; box-shadow: 0 -6px 30px rgb(0 0 0 / .18); }
+  .ui > .wahl { position: absolute; z-index: 1; width: 168px; }
+  .kopf { height: 32px; padding-left: 176px; }
+  #folien { display: grid; grid-template: auto minmax(0, 1fr) auto / auto minmax(0, 1fr); column-gap: 12px; }
+  #folien > :is(.kopf, .tasten) { grid-column: 1 / -1; }
+  .feld .mini { height: 100%; }
+  .feld { height: 100%; }
+  .danach { display: block; } #notiz { height: 100%; }
+  .tasten button { height: 56px; border-radius: 24px; } .tasten.schmal button { height: 44px; }
 }
-* { box-sizing: border-box; }
-body { margin: 0; font: 17px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--fg); }
-a { color: var(--blue); }
-main, header > div, footer > div { max-width: 960px; margin: 0 auto; padding: 0 24px; }
+@keyframes leiste { from { transform: translateY(110%); } }
+@media (max-width: 760px) {
+  .oben { gap: 8px; padding: 4px 4.6vw; font-size: min(14px, 4vw); } .oben nav { gap: min(16px, 3.2vw); } .breit { display: none; }
+  .marke { font-size: min(19px, 5.3vw); gap: 8px; } .marke img { flex: none; width: 27px; }
+}
+/* Unter der Präsentation: der Handzettel auf dem Tisch, danach Farbfelder */
+.tisch, .band { padding: clamp(56px, 8vw, 112px) max(20px, 4.6vw); }
+.tisch { background: var(--tinte); color: #fff; }
+.gelb { background: var(--gelb); } .blau { background: var(--blau); } .rosa { background: var(--rosa); }
+.spalten { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: clamp(44px, 6vw, 96px); align-items: center; max-width: 1240px; margin-inline: auto; }
+.halb { grid-template-columns: 1fr 1fr; align-items: start; }
+:is(.tisch, .band) h2 { font: 900 clamp(38px, 5vw, 68px)/.9 Anybody, Impact, sans-serif; font-stretch: 78%; letter-spacing: -.02em; text-wrap: balance; }
+h3 { font: 800 22px/1.15 Anybody, sans-serif; font-stretch: 86%; }
+:is(.tisch, .band) p { text-wrap: pretty; }
+.zettel { padding: clamp(22px, 4vw, 52px); background: #fff; color: var(--tinte); rotate: -1.2deg; box-shadow: 0 30px 60px -20px rgb(0 0 0 / .6); }
+.zettel ol { list-style: none; margin: clamp(24px, 3vw, 40px) 0 0; padding: 0; display: grid; gap: clamp(26px, 3vw, 38px); }
+.zettel li { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.45fr); gap: clamp(16px, 2.6vw, 34px); }
+.zettel svg { display: block; width: 100%; outline: 1.5px solid var(--tinte); }
+.ziffern { font: 800 12px Anybody, sans-serif; fill: var(--tinte); text-anchor: middle; }
+/* Schreiblinien neben den Folien, wie PowerPoint sie druckt */
+.zettel li > div { line-height: 28px; background: repeating-linear-gradient(transparent 0 26.5px, #c9cad8 26.5px 28px); }
+.zettel li h3 { line-height: 28px; } .zettel li p { font-size: 16px; line-height: 28px; }
+.brauchst dl { margin: 26px 0 0; }
+.brauchst dt { font: 800 21px/1.2 Anybody, sans-serif; font-stretch: 86%; color: var(--gelb); }
+.brauchst dd { margin: 3px 0 0; } .brauchst dd + dt { margin-top: 20px; }
+.halb p { margin-top: 16px; min-height: 3.1em; max-width: 34em; }
+.ipad { margin-top: 30px; padding: 13px; border-radius: 26px; background: #08080d; box-shadow: inset 0 0 0 2px #4a4b58; rotate: 1.5deg; }
+.ipad img { border-radius: 13px; }
+table { width: 100%; margin-top: 30px; border-collapse: collapse; background: #fff; font-size: 15px; font-variant-numeric: tabular-nums; rotate: -1deg; }
+caption { padding: 11px 16px; background: #1d7044; color: #fff; font-weight: 600; text-align: left; }
+th, td { padding: 8px 16px; border: 1px solid #dfe0e8; text-align: left; }
+th { font-weight: 500; font-size: 13px; white-space: nowrap; }
+td + td { font-weight: 700; font-size: 18px; line-height: 1.25; }
+.fragen { grid-template-columns: minmax(0, 1fr) minmax(0, 1.7fr); align-items: start; }
+details { border-bottom: 2px solid var(--tinte); }
+summary { display: flex; justify-content: space-between; align-items: center; gap: 20px; padding: 17px 0; font: 700 20px/1.25 Anybody, sans-serif; font-stretch: 90%; cursor: pointer; list-style: none; }
+summary::-webkit-details-marker { display: none; }
+summary::after { content: ""; flex: none; width: 10px; height: 10px; margin: -5px 5px 0 0; border: solid; border-width: 0 3px 3px 0; rotate: 45deg; transition: rotate .2s; }
+[open] summary::after { rotate: 225deg; margin-top: 5px; }
+details p { max-width: 40em; padding-bottom: 20px; }
+.fragen details ~ p { margin-top: 24px; }
+.schluss { position: relative; overflow: clip; padding-block: clamp(64px, 9vw, 130px) clamp(150px, 20vw, 260px); }
+.schluss .spalten { display: block; }
+.schluss h2 { font-size: clamp(64px, 10vw, 140px); line-height: .85; }
+.schluss p { margin-top: 24px; font: 560 clamp(18px, 1.7vw, 24px)/1.35 Anybody, sans-serif; }
+/* Ein Rechner und ein Handy, gezeichnet wie alles hier. Das Gerät des Besuchers steht vorn und ist gefüllt. */
+.geraete { display: flex; flex-wrap: wrap; align-items: end; gap: 34px 56px; margin-top: clamp(34px, 4vw, 56px); font-size: clamp(20px, 1.7vw, 24px); }
+.rechner, .telefon { position: relative; display: grid; gap: 14px; padding: 24px 24px 28px; border: 9px solid var(--tinte); }
+.rechner { flex: 0 1 470px; margin: 0 18px 16px; border-radius: 20px 20px 0 0; background: var(--gelb); }
+.rechner::after { content: ""; position: absolute; left: -27px; right: -27px; top: 100%; height: 25px; border-radius: 4px 4px 18px 18px; background: var(--tinte); }
+.telefon { flex: 0 1 380px; padding: 62px 20px 40px; border-radius: 46px; background: var(--blau); }
+.telefon::before { content: ""; position: absolute; left: 50%; top: 14px; width: 96px; height: 26px; translate: -50% 0; border-radius: 13px; background: var(--tinte); }
+.geraete > :has(.seiner) { order: -1; }
+[data-geraet] .geraete a.knopf:not(.seiner) { background: #fff; color: var(--tinte); }
+.geraete span.seiner { background: #fff; }
+.geraete .unterwegs { display: none; margin: 0; font-size: 18px; }
+:is([data-geraet=ios], [data-geraet=android]) .unterwegs { display: block; }
+.schluss .klein { font-size: 17px; max-width: 36em; }
+.pause { position: absolute; right: 9vw; bottom: 0; --u: clamp(7px, 1vw, 13px); }
+.pause .kind { position: relative; left: 0; translate: 0; bottom: calc(var(--u) * -9); margin-bottom: calc(var(--u) * -2); }
+footer { padding: 34px max(20px, 4.6vw) 46px; background: var(--tinte); color: #cfd2ea; font-size: 14.5px; }
+footer nav { display: flex; flex-wrap: wrap; gap: 6px 26px; margin-bottom: 14px; }
+footer nav a { color: #fff; padding-block: 6px; }
+footer p { max-width: 52em; }
+@media (max-width: 860px) {
+  .spalten { grid-template-columns: minmax(0, 1fr); }
+  .halb p { min-height: 0; }
+  th, td { padding-inline: clamp(4px, 1.7vw, 8px); } th { font-size: 11.5px; letter-spacing: -.02em; }
+}
+@media (max-width: 560px) { .zettel li { grid-template-columns: minmax(0, 1fr); } .zettel svg { max-width: 220px; } }
 
-header.hero { background: linear-gradient(120deg, var(--blue), var(--violet)); color: #fff; padding: 64px 0 72px; text-align: center; }
-header.hero img { width: 128px; height: 128px; border-radius: 28px; box-shadow: 0 12px 40px rgba(0,0,0,.25); }
-header.hero h1 { font-size: 3rem; margin: 20px 0 4px; letter-spacing: -.02em; }
-header.hero p { font-size: 1.3rem; margin: 0 auto; max-width: 640px; opacity: .95; }
-.buttons { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin-top: 32px; }
-.button { display: inline-block; padding: 12px 22px; border-radius: 12px; font-weight: 600; text-decoration: none; background: #fff; color: var(--blue); }
-.button.ghost { background: rgba(255,255,255,.15); color: #fff; border: 1px solid rgba(255,255,255,.5); }
-.button.soon { opacity: .75; cursor: default; }
+/* Datenschutz und Impressum */
+.wrap { width: min(1120px, 100% - 40px); margin-inline: auto; }
+.top { padding-block: 16px; }
+article { width: min(720px, 100% - 40px); margin: 0 auto; padding-block: 28px 72px; }
+article h1 { font: 900 clamp(38px, 7vw, 64px)/.95 Anybody, Impact, sans-serif; font-stretch: 78%; letter-spacing: -.02em; margin-bottom: 22px; }
+article h2 { font: 800 25px/1.15 Anybody, sans-serif; font-stretch: 86%; margin: 38px 0 10px; }
+article p, article ul { margin: 12px 0 0; }
+article ul { padding-left: 1.2em; }
+article li { margin-top: 8px; }
+code { font-size: .88em; overflow-wrap: anywhere; }
+body:has(> main > article) { display: flex; flex-direction: column; min-height: 100vh; min-height: 100dvh; }
+body > main:has(> article) { flex: 1; }
+@media (prefers-color-scheme: dark) { body:has(> main > article) { background: #100e2b; color: #f0f1fa; } }
 
-section { padding: 56px 0 8px; }
-h2 { font-size: 1.9rem; letter-spacing: -.01em; margin: 0 0 20px; }
-.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
-.card { background: var(--card); border-radius: 16px; padding: 20px 22px; }
-.card h3 { margin: 0 0 6px; font-size: 1.1rem; }
-.card p { margin: 0; color: var(--muted); }
-.icon { font-size: 1.6rem; display: block; margin-bottom: 6px; }
-
-ol.steps { counter-reset: s; list-style: none; padding: 0; display: grid; gap: 14px; }
-ol.steps li { counter-increment: s; padding-left: 52px; position: relative; }
-ol.steps li::before { content: counter(s); position: absolute; left: 0; top: 0; width: 36px; height: 36px; border-radius: 50%;
-  background: linear-gradient(120deg, var(--blue), var(--violet)); color: #fff; font-weight: 700; display: grid; place-items: center; }
-details { border-bottom: 1px solid var(--line); padding: 12px 0; }
-summary { cursor: pointer; font-weight: 600; }
-details p { color: var(--muted); margin: 8px 0 0; }
-table { border-collapse: collapse; }
-td { padding: 4px 16px 4px 0; vertical-align: top; }
-td:first-child { color: var(--muted); }
-
-footer { margin-top: 64px; border-top: 1px solid var(--line); padding: 24px 0 40px; color: var(--muted); font-size: .9rem; }
-footer a { color: var(--muted); margin-right: 16px; }
-article { max-width: 720px; margin: 0 auto; padding: 40px 24px; }
-article h1 { font-size: 2.2rem; }
-.back { text-decoration: none; }
+@media (prefers-reduced-motion: reduce) { *, ::before, ::after { transition: none !important; animation: none !important; } }

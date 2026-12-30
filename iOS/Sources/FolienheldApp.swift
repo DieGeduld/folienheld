@@ -9,15 +9,15 @@ struct FolienheldApp: App {
     var body: some Scene {
         WindowGroup {
             Group {
-                if client.link.connected.isEmpty && !client.reconnecting { MacList(client: client) } else { RemoteView(client: client) }
+                if client.online || client.reconnecting { RemoteView(client: client) } else { MacList(client: client) }
             }
             // iOS trennt bei Sperre/App-Wechsel; beim Zurückkommen neu suchen und automatisch verbinden. Kontrollzentrum und
             // Hinweise machen die App nur kurz inaktiv, da steht die Verbindung noch und darf nicht neu starten.
             .onChange(of: phase, initial: true) { _, p in
-                if p == .active, client.link.connected.isEmpty { client.link.start() } else if p == .background { client.link.stop() }
+                if p == .active, !client.online { client.link.start() } else if p == .background { client.link.stop() }
             }
             // Während der Präsentation keine automatische Sperre; danach wieder normal.
-            .onChange(of: client.state?.phase == .showing && !client.link.connected.isEmpty, initial: true) { _, on in
+            .onChange(of: client.state?.phase == .showing && client.online, initial: true) { _, on in
                 UIApplication.shared.isIdleTimerDisabled = on
             }
         }
@@ -33,6 +33,7 @@ struct MacList: View {
         NavigationStack {
             List {
                 Section {
+                    if client.link.found.isEmpty { Label { Text("Suche Macs …").foregroundStyle(.secondary) } icon: { ProgressView() } }
                     ForEach(client.link.found, id: \.self) { peer in
                         Button { client.select(peer) } label: {
                             HStack {
@@ -45,15 +46,25 @@ struct MacList: View {
                         .swipeActions { Button("Code") { client.codeFor = peer } }
                     }
                 } footer: {
-                    Text("Auf dem Mac muss Folienheld laufen. Beide Geräte brauchen WLAN oder Bluetooth eingeschaltet.")
+                    Text("Am Mac muss Folienheld laufen, und beide Geräte brauchen eingeschaltetes WLAN.")
                 }
                 if let e = client.link.browseError { Text(e).foregroundStyle(.red) }
                 if let e = client.pairingError { Text(e).foregroundStyle(.orange) }
                 // ponytail: iOS meldet eine abgelehnte Erlaubnis nicht; nach 8 s ohne Fund zeigen wir den Hinweis.
                 if waitedLong && client.link.found.isEmpty { LocalNetworkHint() }
+                Section {
+                    Button("Ohne Mac ausprobieren", systemImage: "play.rectangle") { client.startDemo() }
+                } footer: {
+                    Text("Eine Beispiel-Präsentation mit Notizen, Laserpointer und Sitzplan.")
+                }
+                Section {
+                    Link(destination: Site.home) { Label("Mac-App und Hilfe", systemImage: "arrow.down.circle") }
+                    Link(destination: Site.privacy) { Label("Datenschutz", systemImage: "hand.raised") }
+                } footer: {
+                    Text("Die Mac-App ist kostenlos und steuert PowerPoint.")
+                }
             }
             .navigationTitle("Mac wählen")
-            .overlay { if client.link.found.isEmpty && !waitedLong { ProgressView("Suche Macs …") } }
             .task { try? await Task.sleep(for: .seconds(8)); waitedLong = true }
             .alert("Kopplungscode", isPresented: Binding(get: { client.codeFor != nil }, set: { if !$0 { client.codeFor = nil } })) {
                 TextField("4 Ziffern", text: $code).keyboardType(.numberPad)
