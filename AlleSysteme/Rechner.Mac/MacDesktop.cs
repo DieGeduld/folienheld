@@ -81,9 +81,12 @@ sealed class MacDesktop : IDesktop
         return status == SecStatusCode.Success ? key : throw new CryptographicException($"Schlüsselbund: {status}");
     }
 
+    static readonly string? Rehearsal = Environment.GetEnvironmentVariable("FOLIENHELD_UPDATES");   // nur für mac-update.sh
+
     public bool StartsAtLogin
     {
-        get => SMAppService.MainApp.Status == SMAppServiceStatus.Enabled;
+        // Schon das Nachsehen trägt den Ort dieser App als Anmeldeobjekt ein. Nach der Probe würde sonst beim Anmelden deren Kopie starten.
+        get => Rehearsal is null && SMAppService.MainApp.Status == SMAppServiceStatus.Enabled;
         set { if (value) SMAppService.MainApp.Register(out _); else SMAppService.MainApp.Unregister(out _); }
     }
 
@@ -138,7 +141,7 @@ sealed class MacDesktop : IDesktop
     public (string Text, Action Allow)? Wish => Office.MayType ? null :
         ("Mit den Bedienungshilfen springt PowerPoint direkt zu einer Folie, statt sichtbar durch alle dazwischen zu blättern.", Office.AskToType);
 
-    public Updater Updates => field ??= new(Folder, Handover.Launch, Environment.GetEnvironmentVariable("FOLIENHELD_UPDATES"), NSBundle.MainBundle.BundlePath);
+    public Updater Updates => field ??= new(Folder, Handover.Launch, Rehearsal, NSBundle.MainBundle.BundlePath);
 
     public Func<CancellationToken, IAsyncEnumerable<Nearby>>? Bluetooth => radio.Scan;
 
