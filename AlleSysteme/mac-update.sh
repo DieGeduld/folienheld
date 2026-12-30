@@ -1,10 +1,11 @@
 #!/bin/zsh
 # Prüft am Mac ein echtes Update, so wie start.ps1 unter Windows: Die App findet eine neue Version, tauscht sich aus und startet neu. Dabei bekommen
 # sie und ihr Ordner den neuen Namen, bis 0.4.0 hießen beide „Folienheld-Test“. Danach drei, die nicht taugen. Knapp 2 Minuten, davon eine zum Bauen;
-# mit „schnell“ dahinter gilt, was vom letzten Mal noch da ist. Alles liegt in ausgabe/update, die installierte App und ihre Daten bleiben unberührt.
+# mit „schnell“ dahinter gilt, was vom letzten Mal noch da ist. Alles liegt in ausgabe/update.noindex, so zeigt Spotlight die Kopien nicht. Die
+# installierte App und ihre Daten bleiben unberührt.
 # Das Terminal braucht die Erlaubnis für die Bedienungshilfen, denn es drückt die Knöpfe.
 cd "${0:A:h}"
-hier=$PWD/ausgabe/update alte=$hier/Programme/Folienheld-Test.app neu=$hier/neu/Folienheld.app web=$hier/web
+hier=$PWD/ausgabe/update.noindex alte=$hier/Programme/Folienheld-Test.app neu=$hier/neu/Folienheld.app web=$hier/web
 daten="$hier/heim/Library/Application Support/Folienheld"
 if [[ $1 != schnell ]]; then
   rm -rf $hier; mkdir -p $hier
