@@ -10,6 +10,8 @@
     <PackageReference Include="Avalonia.Themes.Fluent2" Version="$(AvaloniaVersion)" />
     <ProjectReference Include="../Kern/Kern.csproj" />
     <Compile Include="../Rechner/Look.cs" />
+    <Compile Include="../Rechner/About.cs" />
+    <EmbeddedResource Include="../Lizenzen.txt" LogicalName="Lizenzen.txt" />
     <EmbeddedResource Include="Beispiel/*.jpg" LogicalName="%(Filename)%(Extension)" />
   </ItemGroup>
 </Project>

@@ -55,6 +55,18 @@ static partial class Checks
         Check("Fenster: keine Präsentation", await Shown(() => Says(main, "Keine Präsentation offen")));
         Picture(main, "3 Verbunden");
         Check("Fenster: nennt die Version", Says(main, $"Version {Updater.Mine.ToString(3)}"));
+        Click(main, Named<HyperlinkButton>(main, "Lizenzen"));
+        var licences = main.Licences!;
+        Picture(licences, "10 Lizenzen");
+        Check("Fenster: Lizenzen, gebaut wird nur, was man sieht", Says(licences, "Avalonia – MIT") && Says(licences, "QRCoder 1.") && licences.GetVisualDescendants().OfType<TextBlock>().Count() < 100);
+        licences.GetVisualDescendants().OfType<ScrollViewer>().First().Offset = new(0, 60000);
+        Picture(licences, "11 Lizenztexte");
+        licences.Close();
+        foreach (var system in new[] { "Windows", "Mac", "iPhone", "Android" })
+        {
+            var all = Licence.In(system).ToArray();
+            Check($"Lizenzen: {system}", all.Length > 5 && all[0].Name == "Folienheld" && all.All(l => l.Text.Length > 500) && (system == "Android" || !all.Any(l => $"{l.Name} {l.Packages}".Contains("Android"))), string.Join(", ", all.Select(l => l.Name)));
+        }
         Click(main, Named<Button>(main, "Nach Updates suchen"));
         Check("Fenster: Update gefunden", await Shown(() => Says(main, "Version 99.0.0 ist da.") && Named<Button>(main, "Jetzt aktualisieren").IsEffectivelyEnabled));
         Picture(main, "3 Update");

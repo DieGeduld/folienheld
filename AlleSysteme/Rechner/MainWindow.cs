@@ -43,8 +43,9 @@ sealed class MainWindow : Window
     public bool Quitting { get; set; }
     long left;
     bool showed;
-    /// Solange er zu sehen ist
+    /// Solange sie zu sehen sind
     public TrayHint? TrayHint { get; private set; }
+    public Window? Licences { get; private set; }
 
     public MainWindow(Station station, WindowIcon icon, Action classes, Action quit)
     {
@@ -191,7 +192,23 @@ sealed class MainWindow : Window
             station.StartsAtLogin = start.IsChecked == true;
             start.IsChecked = station.StartsAtLogin;
         };
-        return new StackPanel { Spacing = 8, Children = { Row(start, Look.Button("Beenden", quit)), Row(version, update) } };
+        return new StackPanel { Spacing = 8, Children = { Row(start, Look.Button("Beenden", quit)), Row(version, update), About.Links(ShowLicences, 12, 24) } };
+    }
+
+    /// In einem eigenen Fenster, denn dieses geht zu, sobald man daneben klickt.
+    void ShowLicences()
+    {
+        if (Licences is null)
+        {
+            Licences = new Window
+            {
+                Title = "Lizenzen – Folienheld", Icon = Icon, Width = 640, Height = 660, MinWidth = 360, MinHeight = 300, WindowStartupLocation = WindowStartupLocation.CenterScreen,
+                ShowInTaskbar = !station.InTray, CanMinimize = !station.InTray, Content = new ScrollViewer { Content = new Border { Padding = new(28, 24), Child = About.Licences() } }
+            }.Tint(BackgroundProperty, "Card");
+            Licences.Closed += (_, _) => Licences = null;
+        }
+        Licences.Show();
+        Licences.Activate();
     }
 
     /// Zeigt den neuesten Stand. Nur auf dem Thread der Oberfläche aufrufen.

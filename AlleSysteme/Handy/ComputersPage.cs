@@ -20,6 +20,7 @@ sealed class ComputersPage : UserControl
     readonly TextBlock title = Text(size: 30, weight: FontWeight.Bold), number = Text(size: 72, weight: FontWeight.Bold), text = Text(size: 17), hint = Text(size: 15, color: "Quiet"), trouble = Text(size: 15, color: "Warn");
     readonly StackPanel list = new() { Spacing = 10 };
     readonly Button back, first, further, demo, cancel, allow, remove;
+    readonly Control main, links;
     string listed = "";
     string? problem;
     bool closable, removing;
@@ -30,23 +31,33 @@ sealed class ComputersPage : UserControl
         (this.remote, this.close, this.handset, me) = (remote, close, handset, handset.Name);
         number.LetterSpacing = 10;
         number.HorizontalAlignment = HorizontalAlignment.Center;
-        back = Parts.Plain(new StackPanel { Orientation = Orientation.Horizontal, Spacing = 4, Children = { Parts.Icon(Parts.Back, 20, 2.6, "Link"), Text("Zurück", 17, color: "Link") } }, Back).Named("Zurück");
-        (back.HorizontalAlignment, back.Margin) = (HorizontalAlignment.Left, new(-10, -20, 0, -8));
+        back = Way(Back);
         first = Parts.Round("Rechner koppeln", () => _ = Pair(), main: true);
         further = Parts.Round("Weiteren Rechner koppeln", () => _ = Pair());
         demo = Parts.Round("Ohne Rechner ausprobieren", () => _ = remote.StartDemo());
         cancel = Parts.Round("Abbrechen", remote.Phone.Cancel);
         allow = Parts.Round("Einstellungen öffnen", handset.OpenSettings);
         remove = Parts.Plain(Text("Rechner entfernen", 15, color: "Link"), () => Remove(true));
-        Content = new ScrollViewer
-        {
-            Content = new StackPanel
-            {
-                MaxWidth = 480, Spacing = 18, Margin = new(24, 32),
-                Children = { back, title, text, number, hint, trouble, list, first, further, cancel, allow, demo, remove }
-            }
-        };
+        links = About.Links(() => Read(true), 15, 44);
+        Content = main = Page(back, title, text, number, hint, trouble, list, first, further, cancel, allow, demo, remove, links);
     }
+
+    static ScrollViewer Page(params Control[] rows)
+    {
+        var all = new StackPanel { MaxWidth = 480, Spacing = 18, Margin = new(24, 32) };
+        all.Children.AddRange(rows);
+        return new() { Content = all };
+    }
+
+    /// Der Knopf „Zurück“ oben auf einer Seite
+    static Button Way(Action action)
+    {
+        var way = Parts.Plain(new StackPanel { Orientation = Orientation.Horizontal, Spacing = 4, Children = { Parts.Icon(Parts.Back, 20, 2.6, "Link"), Text("Zurück", 17, color: "Link") } }, action).Named("Zurück");
+        (way.HorizontalAlignment, way.Margin) = (HorizontalAlignment.Left, new(-10, -20, 0, -8));
+        return way;
+    }
+
+    void Read(bool licences) => Content = licences ? Page(Way(() => Read(false)), Text("Lizenzen", 30, FontWeight.Bold), About.Licences()) : main;
 
     async Task Pair()
     {
@@ -60,12 +71,13 @@ sealed class ComputersPage : UserControl
     }
 
     /// Aufrufen, sobald die Seite wieder erscheint: Nichts soll vom letzten Mal übrig sein.
-    public void Open() => (removing, tried, failed, problem) = (false, null, null, null);
+    public void Open() => (removing, tried, failed, problem, Content) = (false, null, null, null, main);
 
     /// Die Zurück-Geste von Android. false: Hier geht es nicht weiter zurück.
     public bool GoBack()
     {
-        if (cancel.IsVisible) remote.Phone.Cancel();
+        if (Content != main) Read(false);
+        else if (cancel.IsVisible) remote.Phone.Cancel();
         else if (back.IsVisible) Back();
         else return false;
         return true;
@@ -118,7 +130,7 @@ sealed class ComputersPage : UserControl
         trouble.Say(remote.TooOld ?? problem ?? (phone.Step == PairingStep.Failed ? "Das Koppeln hat nicht geklappt. Lass dir am Rechner einen neuen QR-Code zeigen und versuch es noch einmal." : null));
 
         cancel.IsVisible = waiting || comparing;
-        list.IsVisible = !cancel.IsVisible;
+        list.IsVisible = links.IsVisible = !cancel.IsVisible;
         first.IsVisible = none && !cancel.IsVisible;
         further.IsVisible = remove.IsVisible = !none && !removing && !cancel.IsVisible;
         allow.IsVisible = problem is not null || blocked;

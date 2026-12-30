@@ -173,6 +173,11 @@ static partial class Checks
         // Koppeln
         Check("Handy: Willkommen, ohne gleich nach Erlaubnissen zu fragen", Says(w, "steuert PowerPoint") && hand.Radios == 0);
         Picture("h01 Willkommen");
+        Tap("Lizenzen");
+        Check("Handy: Lizenzen", Says(w, "Avalonia – MIT") && !Says(w, "steuert PowerPoint"));
+        Picture("h01 Lizenzen");
+        Tap("Zurück");
+        Check("Handy: von dort zurück", Says(w, "steuert PowerPoint") && !Says(w, "Avalonia"));
         Tap("Rechner koppeln");
         Check("Handy: Kamera nicht erlaubt", await Shown(() => Says(w, "Kamera nicht verwenden")) && Named<Button>(w, "Einstellungen öffnen").IsEffectivelyVisible);
         hand.Broken = true;

@@ -11,6 +11,7 @@
     <PackageReference Include="QRCoder" Version="1.10.0" />
     <ProjectReference Include="../Kern/Kern.csproj" />
     <EmbeddedResource Include="Folienheld.ico" LogicalName="Folienheld.ico" />
+    <EmbeddedResource Include="../Lizenzen.txt" LogicalName="Lizenzen.txt" />
     <InternalsVisibleTo Include="PruefungRechner" />
   </ItemGroup>
 </Project>

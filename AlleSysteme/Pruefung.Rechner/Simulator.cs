@@ -14,7 +14,7 @@ namespace Folienheld.Pruefung;
 
 static partial class Checks
 {
-    const string PhoneApp = "at.folienheld.pruefung";
+    const string PhoneApp = "at.folienheld.handy";
 
     /// Ein nachgemachtes Handy auf diesem Mac. handy.sh oder android.sh haben die App vorher gebaut und installiert.
     abstract class Device
@@ -140,6 +140,14 @@ static partial class Checks
             return false;
         }
 
+        /// Wartet, bis eine andere App vorn ist.
+        public async Task<bool> Away()
+        {
+            for (var i = 0; i < 10; i++, await Task.Delay(500))
+                if ((await Shell("dumpsys", "activity", "activities")).Split('\n').FirstOrDefault(l => l.Contains("ResumedActivity")) is { } front && !front.Contains(PhoneApp)) return true;
+            return false;
+        }
+
         public Task Back() => Shell("input", "keyevent", "BACK");
 
         public Task Bluetooth(bool on) => Shell("cmd", "bluetooth_manager", on ? "enable" : "disable");
@@ -193,6 +201,12 @@ static partial class Checks
         await device.Open(fresh: true);
         await Task.Delay(5000);   // nur die Testfassung startet hier so langsam
         await Picture("s1 Start");
+        if (device is Android links)
+        {
+            await links.Tap("Datenschutz");
+            Say("„Datenschutz“ öffnet den Browser", await links.Away());
+            await device.Open();
+        }
         computer.Pair();
         await Until(() => computer.Code is not null);
         await device.Scan(computer.Code!);
@@ -296,7 +310,7 @@ static partial class Checks
         await Until(() => computer.Code is not null);
         await phone.Scan(computer.Code!);
         await phone.Tap("While using the app");
-        await phone.Until("Allow Folienheld-Test to find");
+        await phone.Until("Allow Folienheld to find");
         await phone.Picture(Path.Combine(pictures, "s6 Erlaubnis.png"));
         await phone.Tap("Allow");
         Say("beide Erlaubnisse gegeben, Code angenommen", await Until(() => computer.Asking is not null, 20));
