@@ -217,8 +217,8 @@ Sie sieht aus wie die erste iPhone-App und bedient sich auch so. Anders sind das
 - **WLAN oder Bluetooth:** Solange ein Gerät fehlt, steht am Handy und am Rechner, dass beide dasselbe WLAN oder eingeschaltetes Bluetooth
   brauchen. Ist Bluetooth am eigenen Gerät aus (`BluetoothOff`), steht stattdessen das da. Nach dem WLAN sehen die Apps nicht: Ob beide im selben
   sind, weiß keine Seite, und mobile Daten, VPN oder virtuelle Netzwerkkarten sähen genauso aus. Ein iPhone weiß es erst, wenn der Code gelesen
-  ist, denn schon das Nachsehen löst die Frage nach der Erlaubnis aus. Bei wirklich ausgeschaltetem Bluetooth gesehen am Mac und im
-  Android-Emulator. Der echte Windows-PC meldet es so, wie die App danach fragt; in der App selbst und am iPhone ist es noch offen.
+  ist, denn schon das Nachsehen löst die Frage nach der Erlaubnis aus. Mit wirklich ausgeschaltetem Bluetooth geprüft am Mac, im
+  Android-Emulator und an einem Windows-PC (dort nur `Radio.cs`, nicht das Fenster), am iPhone noch nicht.
 - **Zurück-Geste (Android):** schließt die Übersicht oder die Liste, sonst verlässt sie die App. Nur während einer Show tut sie nichts, denn zu
   leicht streift man den Rand.
 - **Demo:** „Ohne Rechner ausprobieren“ spielt den Rechner nach, auch für die Prüfer der App Stores.
