@@ -1,7 +1,7 @@
 #!/bin/zsh
 # Prüft die Webseite in docs/ und bringt sie auf folienheld.at:  Scripts/webseite.sh  prüft nur,  Scripts/webseite.sh hochladen  lädt danach hoch.
 # Braucht einen Eintrag „folienheld“ in ~/.ssh/config. Ist ein Link tot oder steht noch eine SERVER-Notiz auf einer Seite, wird nichts hochgeladen.
-set -euo pipefail
+set -euo pipefail; setopt extended_glob
 cd ${0:A:h}/../docs
 gut=1
 nein() { print "✗ $1"; gut=0 }
