@@ -174,9 +174,11 @@ static partial class Checks
         using var end = new CancellationTokenSource(TimeSpan.FromSeconds(3));
         var found = 0;
         Exception? why = null;
-        try { await foreach (var _ in new Radio().Scan(end.Token)) found++; }
+        var radio = new Radio();
+        try { await foreach (var _ in radio.Scan(end.Token)) found++; }
         catch (Exception e) { why = e; }
         Check("Bluetooth: ohne Funk bleibt die Suche still", found == 0 && why is OperationCanceledException, why?.Message ?? "");
+        Check("Bluetooth: keins da heißt nicht „aus“", !radio.Off);
     }
 
     delegate nint WindowProcedure(nint window, uint message, nint a, nint b);

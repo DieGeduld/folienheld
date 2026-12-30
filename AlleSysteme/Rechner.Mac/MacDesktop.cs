@@ -144,6 +144,7 @@ sealed class MacDesktop : IDesktop
     public Updater Updates => field ??= new(Folder, Handover.Launch, Rehearsal, NSBundle.MainBundle.BundlePath);
 
     public Func<CancellationToken, IAsyncEnumerable<Nearby>>? Bluetooth => radio.Scan;
+    public bool BluetoothOff => radio.Off;
 
     [DllImport("/System/Library/Frameworks/SystemConfiguration.framework/SystemConfiguration")] static extern nint SCDynamicStoreCopyComputerName(nint store, nint encoding);
 }

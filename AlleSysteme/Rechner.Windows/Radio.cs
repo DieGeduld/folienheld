@@ -4,6 +4,7 @@ using System.Runtime.InteropServices.WindowsRuntime;
 using Windows.Devices.Bluetooth;
 using Windows.Devices.Bluetooth.Advertisement;
 using Windows.Devices.Bluetooth.GenericAttributeProfile;
+using Windows.Devices.Radios;
 
 namespace Folienheld;
 
@@ -17,6 +18,9 @@ sealed class Radio
     readonly Lock gate = new();
     BluetoothLEDevice? kept;
 
+    /// War Bluetooth bei der letzten Suche ausgeschaltet?
+    public bool Off { get; private set; }
+
     /// Meldet Handys in Reichweite, jedes immer wieder: Eines, das eben noch „kenne ich nicht“ sagte, hat vielleicht gerade den Code gelesen.
     /// Ist Bluetooth aus oder keins da, meldet es niemanden.
     public async IAsyncEnumerable<Nearby> Scan([EnumeratorCancellation] CancellationToken ct)
@@ -27,6 +31,7 @@ sealed class Radio
             await turn.WaitAsync(ct);   // immer nur eine Suche
             try
             {
+                Off = await SwitchedOff(ct);   // Ist es aus, wirft `Start` unten, aber nicht immer dasselbe.
                 var first = new TaskCompletionSource<BluetoothLEAdvertisementReceivedEventArgs>(TaskCreationOptions.RunContinuationsAsynchronously);
                 var watcher = new BluetoothLEAdvertisementWatcher { ScanningMode = BluetoothLEScanningMode.Active };
                 watcher.AdvertisementFilter.Advertisement.ServiceUuids.Add(Service);   // trifft nur Handys mit offener App, wie am Mac
@@ -42,6 +47,17 @@ sealed class Radio
             yield return new(address.ToString("X12"), t => Open(address, kind, t));
             await Task.Delay(100, ct);
         }
+    }
+
+    /// Nicht jedes Windows gibt darüber Auskunft. Dann gilt es als eingeschaltet, wie bei einem PC ohne Bluetooth. Die Suche soll darauf nie lange warten.
+    static async Task<bool> SwitchedOff(CancellationToken ct)
+    {
+        try
+        {
+            var all = (await Windows.Devices.Radios.Radio.GetRadiosAsync().AsTask().WaitAsync(TimeSpan.FromSeconds(1), ct)).Where(r => r.Kind == RadioKind.Bluetooth).ToArray();
+            return all.Length > 0 && all.All(r => r.State is RadioState.Off or RadioState.Disabled);
+        }
+        catch (Exception e) when (e is not OperationCanceledException) { return false; }
     }
 
     async Task<Wire> Open(ulong address, BluetoothAddressType kind, CancellationToken ct)

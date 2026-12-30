@@ -1,4 +1,5 @@
 using Android.App;
+using Android.Bluetooth;
 using Android.Content;
 using Android.Content.PM;
 using Android.OS;
@@ -171,6 +172,8 @@ sealed class Handset : IHandset
         }
         radio.Open();
     }
+
+    public bool BluetoothOff => (app.GetSystemService(Context.BluetoothService) as BluetoothManager)?.Adapter is { IsEnabled: false };
 
     public Task<string?> ScanCode(Func<string, bool> accept) => Window is { } there ? Scanner.Scan(there, accept) : Task.FromResult<string?>(null);
 

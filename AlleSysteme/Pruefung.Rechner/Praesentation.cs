@@ -26,6 +26,7 @@ static partial class Checks
         public bool InTray => !Mac;
         public Updater? Updates { get; init; }
         public Func<CancellationToken, IAsyncEnumerable<Nearby>>? Bluetooth { get; init; }
+        public bool BluetoothOff { get; set; }
     }
 
     /// Fünf Folien: Die zweite hat zwei Klicks, die dritte ist ausgeblendet.

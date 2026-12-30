@@ -115,17 +115,19 @@ sealed class ComputersPage : UserControl
         var (waiting, comparing, none) = (phone.Step == PairingStep.Waiting, phone.Step == PairingStep.Comparing && phone.Asking is not null, known.Count == 0);
         var searching = !waiting && !comparing && !none && !remote.Online;
         var blocked = (searching || waiting) && remote.Lost > Long;
-        const string ways = "Beide Geräte brauchen dasselbe WLAN oder eingeschaltetes Bluetooth.";
+        var off = handset.BluetoothOff;
+        var ways = off ? $"Bluetooth ist an deinem {me} aus. Schalte es ein, oder verbinde beide Geräte mit demselben WLAN." : "Beide Geräte brauchen dasselbe WLAN oder eingeschaltetes Bluetooth.";
         (string Title, string? Text, string? Hint) say = comparing ? ("Vergleiche die Zahl", $"Steht sie auch auf „{phone.Asking!.Name}“? Dann klicke dort auf „Ja, stimmt“.", null)
-            : waiting ? ("Verbinde …", handset.Asks, blocked ? $"Das dauert. {ways} {handset.Missing}" : null)
-            : none ? ("Folienheld", $"Dein {me} steuert PowerPoint am Rechner: Folien, Notizen, Laserpointer und Mitarbeit.", "Öffne Folienheld am Rechner. Dort erscheint ein QR-Code. Tippe dann hier auf „Rechner koppeln“ und halte die Kamera darauf.")
+            : waiting ? ("Verbinde …", handset.Asks, blocked ? $"Das dauert. {ways} {handset.Missing}" : ways)
+            : none ? ("Folienheld", $"Dein {me} steuert PowerPoint am Rechner: Folien, Notizen, Laserpointer und Mitarbeit.", $"Öffne Folienheld am Rechner. Dort erscheint ein QR-Code. Tippe dann hier auf „Rechner koppeln“ und halte die Kamera darauf.\n\n{ways}")
             : removing ? ("Rechner entfernen", "Danach kannst du ihn erst wieder steuern, wenn du ihn neu koppelst.", null)
             : searching ? ($"Suche {(known.FirstOrDefault(k => k.Id == tried) ?? known[0]).Name} …", $"Läuft Folienheld am Rechner? {ways}",
                 blocked ? $"Nichts gefunden? {handset.Missing}" : null)
-            : ("Rechner", known.Count > 1 ? $"Dein {me} steuert immer nur einen. Tippe auf einen anderen, um zu wechseln." : null, null);
+            : ("Rechner", known.Count > 1 ? $"Dein {me} steuert immer nur einen. Tippe auf einen anderen, um zu wechseln." : null, failed is null ? null : ways);
         title.Say(say.Title);
         text.Say(say.Text);
         hint.Say(say.Hint);
+        hint.Tint(TextBlock.ForegroundProperty, waiting && off ? "Warn" : "Quiet");
         number.Say(comparing ? phone.Asking!.Number : null);
         trouble.Say(remote.TooOld ?? problem ?? (phone.Step == PairingStep.Failed ? "Das Koppeln hat nicht geklappt. Lass dir am Rechner einen neuen QR-Code zeigen und versuch es noch einmal." : null));
 

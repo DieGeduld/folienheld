@@ -76,6 +76,7 @@ sealed class Handset : IHandset
     static SecRecord Entry() => new(SecKind.GenericPassword) { Service = "Folienheld", Account = "Kopplungen" };
 
     public void StartRadio(Phone phone) => radio = new(phone);
+    public bool BluetoothOff => radio?.Off == true;   // Vor dem ersten Koppeln unbekannt: Schon das Nachsehen löste die Frage nach der Erlaubnis aus.
     public Task<string?> ScanCode(Func<string, bool> accept) => Scanner.Scan(accept);
     public void OpenSettings() => UIApplication.SharedApplication.OpenUrl(new NSUrl(UIApplication.OpenSettingsUrlString), new NSDictionary(), null);
     public void Tap() => haptic.ImpactOccurred();

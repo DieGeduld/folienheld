@@ -44,6 +44,8 @@ public interface IDesktop
     Updater? Updates => null;
     /// Siehe `Computer.Bluetooth`. null: Hier gibt es keins.
     Func<CancellationToken, IAsyncEnumerable<Nearby>>? Bluetooth { get; }
+    /// Nur, wenn es sicher ausgeschaltet ist. Hat der Rechner keins oder fehlt die Erlaubnis, hülfe Einschalten nicht. Die Oberfläche fragt jede Sekunde.
+    bool BluetoothOff => false;
 }
 
 /// `LaserColor` ist ein Name aus `Colors`, `LaserSize` ein Vielfaches der üblichen Größe. `KnowsTray`: Der Hinweis nach dem ersten Schließen kam schon.
@@ -115,6 +117,7 @@ public sealed class Station
     public bool InTray => desktop.InTray;
     public (string Text, Action Allow)? Wish => desktop.Wish;
     public Updater? Updates => desktop.Updates;
+    public bool BluetoothOff => desktop.BluetoothOff;
     public Action<string>? ShowIcon(Action click, Action away) => desktop.ShowIcon(click, away);
     public void Place(Window window) => desktop.Place(window);
     public bool InFront(Window window) => desktop.InFront(window);

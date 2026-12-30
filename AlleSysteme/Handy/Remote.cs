@@ -23,6 +23,8 @@ public interface IHandset
     byte[]? Pairings { get; set; }
     /// Macht das Handy über Bluetooth auffindbar. Kommt nur einmal; ab hier fragt das System nach der Erlaubnis.
     void StartRadio(Phone phone);
+    /// Nur, wenn es sicher ausgeschaltet ist. Gibt es keins oder fehlt die Erlaubnis, hülfe Einschalten nicht. Die Oberfläche fragt jede Sekunde.
+    bool BluetoothOff => false;
     /// Zeigt das Bild der Kamera und liest QR-Codes, bis `accept` einen annimmt oder man abbricht. Liefert, was für den Benutzer nicht geklappt hat.
     Task<string?> ScanCode(Func<string, bool> accept);
     void OpenSettings();

@@ -30,10 +30,13 @@ static partial class Checks
         public int Radios, Taps;
         public bool Awake { get; set; }
         public void StartRadio(Phone phone) => Radios++;
+        public bool BluetoothOff { get; set; }
         public Task<string?> ScanCode(Func<string, bool> accept) => Broken ? throw new InvalidOperationException("Kamera kaputt") : Task.FromResult(Code is null ? "Folienheld darf die Kamera nicht verwenden." : accept(Code) ? null : "Kein Code von Folienheld.");
         public void OpenSettings() { }
         public void Tap() => Taps++;
     }
+
+    const string Either = "Beide Geräte brauchen dasselbe WLAN oder eingeschaltetes Bluetooth.", PhoneOff = "Bluetooth ist an deinem iPhone aus.", ComputerOff = "Bluetooth ist an diesem Rechner aus.";
 
     /// Die Beispielfolien als PowerPoint-Datei
     static FakeSlide[] Planets() => [.. Demo.Deck.Notes.Select((text, i) => new FakeSlide(text.Replace('\n', '\r'), clicks: i == 1 ? 2 : 0) { Draw = (w, h) => Scaled(Demo.Picture(i + 1), w, h) })];
@@ -171,7 +174,7 @@ static partial class Checks
         Application.Current!.RequestedThemeVariant = ThemeVariant.Light;
 
         // Koppeln
-        Check("Handy: Willkommen, ohne gleich nach Erlaubnissen zu fragen", Says(w, "steuert PowerPoint") && hand.Radios == 0);
+        Check("Handy: Willkommen, ohne gleich nach Erlaubnissen zu fragen", Says(w, "steuert PowerPoint") && Says(w, Either) && hand.Radios == 0);
         Picture("h01 Willkommen");
         Tap("Lizenzen");
         Check("Handy: Lizenzen", Says(w, "Avalonia – MIT") && !Says(w, "steuert PowerPoint"));
@@ -184,6 +187,7 @@ static partial class Checks
         Tap("Rechner koppeln");
         Check("Handy: Kamera geht nicht auf", await Shown(() => Says(w, "Kamera ließ sich nicht öffnen")));
         hand.Broken = false;
+        await NoAnswer("Rechner koppeln");
         station.Computer.Pair();
         await Shown(() => station.Computer.Code is not null);
         hand.Code = "https://example.org";
@@ -346,8 +350,11 @@ static partial class Checks
         await station.Stop();
         await Shown(() => Says(w, "Verbindung unterbrochen"));
         Tap("Zur Liste");
-        Check("Handy: Liste der Rechner", await Shown(() => Says(w, "Suche Klassen-PC") && Says(w, "Nicht verbunden")));
+        Check("Handy: Liste der Rechner", await Shown(() => Says(w, "Suche Klassen-PC") && Says(w, "Nicht verbunden") && Says(w, Either)));
+        hand.BluetoothOff = true;
+        Check("Handy: Suche bei ausgeschaltetem Bluetooth", await Shown(() => Says(w, PhoneOff) && !Says(w, Either)));
         Picture("h14 Suche dunkel");
+        hand.BluetoothOff = false;
         Application.Current.RequestedThemeVariant = ThemeVariant.Light;
 
         // Zweiter Rechner: koppeln, antippen, nicht erreichbar
@@ -364,6 +371,7 @@ static partial class Checks
         await Shown(() => Says(w, "6 Folien bereit"));
         Tap("Rechner wechseln oder koppeln");
         Check("Handy: Liste, während einer verbunden ist", await Shown(() => Says(w, "Verbunden über WLAN") && Says(w, "Zurück")) && !Says(w, "immer nur einen"));
+        await NoAnswer("Weiteren Rechner koppeln");
         Tap("Zurück");
         Check("Handy: und wieder zurück", await Shown(() => Says(w, "6 Folien bereit")));
         var saved = hand.Pairings;
@@ -424,7 +432,7 @@ static partial class Checks
         Tap("Zuhause");
         var trying = await Shown(() => Says(w, "Verbinde …"));
         Picture("h17 Wechsel");
-        Check("Handy: der andere ist aus: sagt es und bleibt verbunden", trying && await Shown(() => Says(w, "Nicht erreichbar")) && Says(w, "Verbunden über WLAN"));
+        Check("Handy: der andere ist aus: sagt es und bleibt verbunden", trying && await Shown(() => Says(w, "Nicht erreichbar") && Says(w, Either)) && Says(w, "Verbunden über WLAN"));
         Picture("h18 Nicht erreichbar");
 
         // „Zurück“ sagt einen angefangenen Wechsel ab. Sonst spränge es später doch noch weg.
@@ -480,6 +488,20 @@ static partial class Checks
         w.Close();
 
         int Drawn() => w.GetVisualDescendants().OfType<Image>().Count(i => i.IsEffectivelyVisible && i.Source is Bitmap);
+
+        /// Der Code gilt, aber sein Rechner meldet sich nie. Dann soll gleich dastehen, was es dafür braucht.
+        async Task NoAnswer(string button)
+        {
+            hand.Code = PairingCode.New().Text;
+            Tap(button);
+            Check($"Handy: „{button}“, niemand meldet sich", await Shown(() => Says(w, "Verbinde …") && Says(w, Either), 1));
+            hand.BluetoothOff = true;
+            Check($"Handy: „{button}“, Bluetooth ist aus", await Shown(() => Says(w, PhoneOff) && !Says(w, Either), 2));
+            Picture($"h02 {button}");
+            hand.BluetoothOff = false;
+            Check($"Handy: „{button}“, Bluetooth ist wieder an", await Shown(() => Says(w, Either) && !Says(w, PhoneOff), 2));
+            Tap("Abbrechen");
+        }
 
         void Tap(string name)
         {

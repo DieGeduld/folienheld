@@ -93,6 +93,6 @@ public sealed class PhoneView : UserControl
         else computers.Refresh(listing);
         var showing = remote.State?.Phase == Phase.Showing;
         handset.Awake = remote.Online && showing;
-        clock.IsEnabled = showing || !remote.Online;   // für die Uhr und für Hinweise, die erst nach einer Weile kommen
+        clock.IsEnabled = showing || pairing || !remote.Online;   // für die Uhr und für Hinweise, die erst nach einer Weile kommen
     }
 }

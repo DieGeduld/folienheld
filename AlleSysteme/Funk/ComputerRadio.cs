@@ -18,6 +18,8 @@ public sealed class ComputerRadio : CBCentralManagerDelegate
     TaskCompletionSource<CBPeripheral>? found;
 
     public Action<string>? Log { get; set; }
+    /// Ist Bluetooth ausgeschaltet?
+    public bool Off { get; private set; }
 
     public ComputerRadio() => manager = new(this, queue, new CBCentralInitOptions { ShowPowerAlert = false });
 
@@ -79,6 +81,7 @@ public sealed class ComputerRadio : CBCentralManagerDelegate
     public override void UpdatedState(CBCentralManager m)
     {
         Log?.Invoke($"Bluetooth: {m.State}, Erlaubnis: {CBManager.Authorization}");
+        Off = m.State == CBManagerState.PoweredOff;
         if (m.State != CBManagerState.PoweredOn) foreach (var line in lines.Values.ToArray()) line.End("Bluetooth ist aus");   // eigene Meldungen kommen dann nicht mehr
     }
 

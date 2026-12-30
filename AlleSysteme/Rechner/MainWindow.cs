@@ -34,6 +34,8 @@ sealed class MainWindow : Window
 
     readonly TextBlock codeTitle = Text(size: 20, weight: FontWeight.SemiBold);
     readonly QrCode qr = new() { Width = 288, Height = 288 };
+    const string Ways = "Beide Geräte brauchen dasselbe WLAN oder eingeschaltetes Bluetooth.", Off = "Bluetooth ist an diesem Rechner aus. Schalte es ein, oder verbinde beide Geräte mit demselben WLAN.";
+    readonly TextBlock ways = Text(Ways), off = Text(Off, color: "Warn");
     readonly Button stop;
 
     readonly TextBlock asked = Text(size: 20, weight: FontWeight.SemiBold), number = Text(size: 52, weight: FontWeight.Bold), who = Text(size: 13, color: "Quiet");
@@ -46,6 +48,8 @@ sealed class MainWindow : Window
     /// Solange sie zu sehen sind
     public TrayHint? TrayHint { get; private set; }
     public Window? Licences { get; private set; }
+    /// Nur solange ein Handy fehlt: Niemand meldet, wenn jemand Bluetooth ein- oder ausschaltet.
+    readonly DispatcherTimer clock = new() { Interval = TimeSpan.FromSeconds(1) };
 
     public MainWindow(Station station, WindowIcon icon, Action classes, Action quit)
     {
@@ -73,7 +77,7 @@ sealed class MainWindow : Window
 
         qr.Named("QR-Code zum Koppeln");
         stop = Look.Button("Abbrechen", station.Computer.StopPairing);
-        code.Children.AddRange([codeTitle, qr, Text("Öffne Folienheld am Handy und halte die Kamera auf diesen Code."),
+        code.Children.AddRange([codeTitle, qr, Text("Öffne Folienheld am Handy und halte die Kamera auf diesen Code."), ways, off,
             Text("Wer den Code fotografiert, kommt damit allein nicht in deine Präsentation: Du bestätigst das Handy im nächsten Schritt.", 13, color: "Quiet"), Wide(stop)]);
 
         number.HorizontalAlignment = HorizontalAlignment.Center;
@@ -93,6 +97,7 @@ sealed class MainWindow : Window
         SizeChanged += (_, _) => station.Place(this);
         Deactivated += (_, _) => Dispatcher.UIThread.Post(() => { if (!IsActive) Leave(); });   // Nicht sofort: Auch `Hide` löst es aus, und zwar mittendrin.
         KeyDown += (_, e) => { if (e.Key == Key.Escape) Close(); };
+        clock.Tick += (_, _) => Refresh();
         Refresh();
     }
 
@@ -223,6 +228,8 @@ sealed class MainWindow : Window
         home.IsVisible = !question.IsVisible && !code.IsVisible;
         qr.Text = computer.Code;
         codeTitle.Text = computer.Known.Count == 0 ? "Willkommen! Kopple zuerst dein Handy." : "Handy koppeln";
+        off.IsVisible = station.BluetoothOff;
+        ways.IsVisible = !off.IsVisible;
         if (shown is not null)
         {
             asked.Text = $"Zeigt dein Handy {shown.Number}?";
@@ -240,7 +247,8 @@ sealed class MainWindow : Window
         }
         Set(hint, known.Count == 0 ? "Noch kein Handy gekoppelt." : peer is not null ? null
             : known.Any(k => computer.Elsewhere(k.Id)) ? $"Zum Wechseln am Handy auf den Namen des anderen Rechners tippen und „{computer.Name}“ wählen."
-            : "Öffne Folienheld am Handy, dann verbindet es sich von selbst. Beide brauchen dasselbe WLAN oder Bluetooth.");
+            : $"Öffne Folienheld am Handy, dann verbindet es sich von selbst. {(off.IsVisible ? Off : Ways)}");
+        clock.IsEnabled = IsVisible && (code.IsVisible || peer is null);
         pair.Content = known.Count == 0 ? "Handy koppeln" : "Weiteres Handy koppeln";
         Set(outdated, computer.Outdated switch
         {

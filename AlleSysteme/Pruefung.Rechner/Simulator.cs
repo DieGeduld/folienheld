@@ -333,6 +333,9 @@ static partial class Checks
 
         await phone.Bluetooth(false);
         var lost = await Until(() => computer.Peer is null, 10);
+        await phone.Tap("Zur Liste");
+        Say("sagt, dass Bluetooth aus ist", await phone.Until("Läuft Folienheld am Rechner? Bluetooth ist an deinem Handy aus."));
+        await phone.Picture(Path.Combine(pictures, "s7 Bluetooth aus.png"));
         await phone.Bluetooth(true);
         since = Stopwatch.GetTimestamp();
         Say("aus- und wieder eingeschaltet", lost && await Until(() => computer.PeerRoute == Route.Bluetooth, 20), $"{Stopwatch.GetElapsedTime(since).TotalSeconds:0.0} s nach dem Einschalten");

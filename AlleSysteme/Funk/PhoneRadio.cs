@@ -17,6 +17,9 @@ public sealed class PhoneRadio : CBPeripheralManagerDelegate
     readonly Dictionary<string, Packets> lines = [];              // je Rechner höchstens eine
     bool ready;
 
+    /// Ist Bluetooth ausgeschaltet?
+    public bool Off { get; private set; }
+
     public PhoneRadio(Phone phone)
     {
         this.phone = phone;
@@ -35,6 +38,7 @@ public sealed class PhoneRadio : CBPeripheralManagerDelegate
     public override void StateUpdated(CBPeripheralManager m)
     {
         phone.Log?.Invoke($"Bluetooth: {m.State}, Erlaubnis: {CBManager.Authorization}");
+        Off = m.State == CBManagerState.PoweredOff;
         ready = false;
         foreach (var line in lines.Values) line.Close();
         lines.Clear();

@@ -79,6 +79,7 @@ sealed class WindowsDesktop : IDesktop
     public Updater Updates => field ??= new(Folder, Handover.Launch, Environment.GetEnvironmentVariable("FOLIENHELD_UPDATES"));
 
     public Func<CancellationToken, IAsyncEnumerable<Nearby>>? Bluetooth => radio.Scan;
+    public bool BluetoothOff => radio.Off;
 
     [DllImport("ole32", CharSet = CharSet.Unicode)] static extern int CLSIDFromProgID(string name, out Guid id);
     [DllImport("oleaut32")] static extern int GetActiveObject(in Guid id, nint reserved, [MarshalAs(UnmanagedType.IUnknown)] out object app);

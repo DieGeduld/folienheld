@@ -44,7 +44,13 @@ static partial class Checks
         main.Open();
 
         Check("Fenster: erster Start zeigt gleich den QR-Code", await Shown(() => main.GetVisualDescendants().OfType<QrCode>().Any(q => q.IsEffectivelyVisible && q.Text is not null)));
+        Check("Fenster: beim Koppeln steht da, was es dafür braucht", Says(main, Either) && !Says(main, ComputerOff));
         Picture(main, "1 Willkommen");
+        room.Desk.BluetoothOff = true;
+        Check("Fenster: beim Koppeln ist Bluetooth aus", await Shown(() => Says(main, ComputerOff) && !Says(main, Either)));
+        Picture(main, "1 Bluetooth aus");
+        room.Desk.BluetoothOff = false;
+        Check("Fenster: und wieder an", await Shown(() => Says(main, Either) && !Says(main, ComputerOff)));
         main.Leave();
         Check("Fenster: beim Koppeln bleibt es offen, auch wenn sich etwas davorschiebt", main.IsVisible);
         room.Phone.Scan(room.Station.Computer.Code!);
@@ -141,12 +147,16 @@ static partial class Checks
         room.Phone.Scan(other.Code!);
         await Shown(() => other.Asking is not null);
         other.Answer(other.Asking!, true);
-        Check("Fenster: Das Handy ist an einem anderen Rechner", await Shown(() => Says(main, "An einem anderen Rechner") && Says(main, "„Klassen-PC“ wählen")));
+        room.Desk.BluetoothOff = true;
+        Check("Fenster: Das Handy ist an einem anderen Rechner", await Shown(() => Says(main, "An einem anderen Rechner") && Says(main, "„Klassen-PC“ wählen")) && !Says(main, ComputerOff));
         Picture(main, "3 Woanders");
         await end.CancelAsync();
         Check("Fenster: wieder da", await Shown(() => Says(main, "Verbunden über WLAN") && !Says(main, "wählen")));
         await room.Phone.Stop();
-        Check("Fenster: Die App am Handy ist zu", await Shown(() => Says(main, "Wird gesucht …") && Says(main, "Öffne Folienheld am Handy")));
+        Check("Fenster: Die App am Handy ist zu, und Bluetooth ist aus", await Shown(() => Says(main, "Wird gesucht …") && Says(main, "Öffne Folienheld am Handy") && Says(main, ComputerOff)));
+        Picture(main, "3 Suche ohne Bluetooth");
+        room.Desk.BluetoothOff = false;
+        Check("Fenster: eingeschaltet, der Hinweis ist weg", await Shown(() => Says(main, Either) && !Says(main, ComputerOff)));
         Picture(main, "3 Suche");
         main.Quitting = true;
         classes.Close();

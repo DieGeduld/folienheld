@@ -211,9 +211,14 @@ Sie sieht aus wie die erste iPhone-App und bedient sich auch so. Anders sind das
 - **Folienbilder:** im WLAN alle in 1280 Pixeln Breite, die aktuelle Folie zuerst. Über Bluetooth 640 Pixel und nur die aktuelle und die
   nächsten fünf, bei offener Übersicht alle. Sie liegen im Zwischenspeicher, den das System leeren darf, immer nur die der letzten Präsentation.
 - **Erlaubnisse:** Nach der Kamera fragt das System bei „Rechner koppeln“, nach WLAN und Bluetooth erst, wenn der Code gelesen ist. Bis dahin
-  bleibt beides aus. Ob eine Erlaubnis fehlt, verrät iOS nicht. Kommt 8 s lang kein Rechner, nennt die App deshalb alles, was fehlen kann:
-  dasselbe WLAN, Bluetooth oder eine Erlaubnis. Android braucht fürs WLAN keine, für Bluetooth ab Version 12 die für „Geräte in der Nähe“. Danach
-  fragt die App je Start höchstens einmal, ohne sie geht alles nur im WLAN.
+  bleibt beides aus. Ob eine Erlaubnis fehlt, verrät iOS nicht. Kommt 8 s lang kein Rechner, nennt die App sie deshalb als möglichen Grund.
+  Android braucht fürs WLAN keine, für Bluetooth ab Version 12 die für „Geräte in der Nähe“. Danach fragt die App je Start höchstens einmal, ohne
+  sie geht alles nur im WLAN.
+- **WLAN oder Bluetooth:** Solange ein Gerät fehlt, steht am Handy und am Rechner, dass beide dasselbe WLAN oder eingeschaltetes Bluetooth
+  brauchen. Ist Bluetooth am eigenen Gerät aus (`BluetoothOff`), steht stattdessen das da. Nach dem WLAN sehen die Apps nicht: Ob beide im selben
+  sind, weiß keine Seite, und mobile Daten, VPN oder virtuelle Netzwerkkarten sähen genauso aus. Ein iPhone weiß es erst, wenn der Code gelesen
+  ist, denn schon das Nachsehen löst die Frage nach der Erlaubnis aus. Bei wirklich ausgeschaltetem Bluetooth gesehen am Mac und im
+  Android-Emulator. Der echte Windows-PC meldet es so, wie die App danach fragt; in der App selbst und am iPhone ist es noch offen.
 - **Zurück-Geste (Android):** schließt die Übersicht oder die Liste, sonst verlässt sie die App. Nur während einer Show tut sie nichts, denn zu
   leicht streift man den Rand.
 - **Demo:** „Ohne Rechner ausprobieren“ spielt den Rechner nach, auch für die Prüfer der App Stores.
