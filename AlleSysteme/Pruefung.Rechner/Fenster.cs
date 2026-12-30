@@ -158,7 +158,8 @@ static partial class Checks
         room.Desk.BluetoothOff = false;
         Check("Fenster: eingeschaltet, der Hinweis ist weg", await Shown(() => Says(main, Either) && !Says(main, ComputerOff)));
         main.Hide();
-        Dispatcher.UIThread.RunJobs();   // Sonst klappte es das noch wartende `Leave` gleich wieder zu.
+        var later = Environment.TickCount64 + 1500;
+        await Shown(() => Environment.TickCount64 > later);   // bis auch seine Uhr steht
         room.Desk.BluetoothOff = true;
         main.ShowActivated = false;   // Windows holt es nicht immer nach vorn
         main.Show();
