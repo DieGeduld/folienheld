@@ -1,0 +1,3 @@
+# Die Seiten gehen über seite.php: Es gibt sie unverändert aus und zählt den Aufruf.
+RewriteEngine On
+RewriteRule ^((index|datenschutz|impressum)\.html)?$ seite.php [L]

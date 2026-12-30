@@ -25,6 +25,9 @@ done < <(curl -sLZ --retry 2 --retry-all-errors --retry-delay 1 -m 12 -r 0-0 -w 
 [[ ${1:-} == hochladen ]] || { print "Alles in Ordnung. Hochladen: $0 hochladen"; exit 0 }
 
 # „*“ statt „.“: Sonst bekäme der Ordner auf dem Server die Zugriffsrechte von docs/
-COPYFILE_DISABLE=1 tar -c --no-xattrs --exclude .DS_Store -f - * | ssh folienheld 'tar -x -f - -C httpdocs'
-for datei in **/*(.); do curl -sf -m 30 https://folienheld.at/$datei | cmp -s - $datei || nein "$datei ist dort anders"; done
+COPYFILE_DISABLE=1 tar -c --no-xattrs --exclude .DS_Store -f - * .htaccess | ssh folienheld 'tar -x -f - -C httpdocs'
+for datei in **/*~*.php(.); do curl -sf -m 30 https://folienheld.at/$datei | cmp -s - $datei || nein "$datei ist dort anders"; done
+server=(.htaccess **/*.php)   # Die führt der Server aus, von außen sieht man sie nicht. Die Seiten oben kamen also schon durch seite.php.
+ssh folienheld "cd httpdocs && cat $server" | cmp -s - <(cat $server) || nein "$server: dort steht etwas anderes"
+curl -sf -m 30 https://folienheld.at/statistik/ | grep -q '</html>' || nein "statistik/ geht nicht"
 (( gut )) && print "✓ https://folienheld.at ist aktuell"
