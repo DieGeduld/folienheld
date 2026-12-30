@@ -27,6 +27,8 @@ static partial class Checks
         public Updater? Updates { get; init; }
         public Func<CancellationToken, IAsyncEnumerable<Nearby>>? Bluetooth { get; init; }
         public bool BluetoothOff { get; set; }
+        /// Andere Programme gibt es hier nicht. Sonst klappte `Open` das Fenster nach 10 s zu, mitten in einer späteren Prüfung.
+        public bool InFront(Avalonia.Controls.Window window) => true;
     }
 
     /// Fünf Folien: Die zweite hat zwei Klicks, die dritte ist ausgeblendet.
