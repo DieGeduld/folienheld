@@ -1,48 +1,60 @@
 # Folienheld
 
-Fernbedienung für **PowerPoint am Mac** mit **iPhone oder iPad**: blättern, direkt springen, Notizen und nächste Folie,
-Laserpointer am Beamer – und für Lehrkräfte ein Sitzplan, in dem man Mitarbeit antippt und als CSV exportiert.
+**Dein Handy steuert PowerPoint, am Mac und unter Windows.** Blättern, Notizen lesen, die nächste Folie sehen, mit dem Finger einen Laserpointer
+am Beamer führen. Für Lehrkräfte gibt es dazu einen Sitzplan, in dem man Mitarbeit antippt und am Ende als Tabelle speichert.
 
-Alles lokal: Die Geräte verbinden sich direkt über WLAN (Multipeer Connectivity, verschlüsselt). Keine Server, kein Konto.
+Kostenlos, ohne Konto, ohne Cloud: Handy und Rechner sprechen direkt miteinander, verschlüsselt über WLAN oder Bluetooth.
 
-Webseite: https://folienheld.at
+[![Folienheld: Du hast die Folien in der Hand](docs/bilder/vorschau.jpg)](https://folienheld.at)
 
-## Aufbau
+## Herunterladen
+
+Folienheld besteht aus zwei Apps, einer für den Rechner und einer fürs Handy. Sie arbeiten in jeder Mischung zusammen, also auch iPhone mit Windows
+oder Android mit Mac. Noch ist alles eine Testversion.
+
+| Rechner | |
+|---|---|
+| **Mac** ab macOS 14, nur Apple-Chip | [Folienheld-Mac.dmg](https://github.com/DieGeduld/folienheld/releases/latest/download/Folienheld-Mac.dmg) laden, öffnen, in „Programme“ ziehen |
+| **Windows** 10 und 11 | [Folienheld-Windows.zip](https://github.com/DieGeduld/folienheld/releases/latest/download/Folienheld-Windows.zip) laden, auspacken, `Folienheld.exe` starten |
+
+| Handy | |
+|---|---|
+| **iPhone und iPad** ab iOS 17 | bald im App Store |
+| **Android** ab Version 10 | bald bei Google Play |
+
+Neue Versionen holt sich die App am Rechner auf Knopfdruck: „Nach Updates suchen“. Wie es nach dem Laden weitergeht und Antworten auf häufige Fragen
+stehen auf [folienheld.at](https://folienheld.at). Etwas klappt nicht? Schreib es unter
+[Issues](https://github.com/DieGeduld/folienheld/issues) oder an folienheld.app@gmail.com.
+
+## Was hier liegt
 
 | Ordner | Inhalt |
 |---|---|
-| `AlleSysteme/` | Zweite App, in Arbeit: eine gemeinsame für iPhone, iPad, Android, Mac und Windows. Alles dazu in der `LIESMICH.md` dort. |
-| `Mac/` | Menüleisten-App (macOS 14+). Steuert PowerPoint per AppleScript (`Mac/Sources/ppt.applescript`), exportiert Folienbilder, Laserpointer-Overlay, Klassen und Mitarbeit. |
-| `iOS/` | Fernbedienung für iPhone und iPad (iOS 17+). „Ohne Mac ausprobieren“ startet eine Demo mit Beispiel-Folien (`DemoDeck.swift`). |
-| `Shared/` | Swift-Paket `RemoteKit`: Protokoll, Kopplung, Verbindung, Sitzplan, nachgespielter Mac für die Demo – mit Tests. |
-| `Prototype/` | Testwerkzeuge: Kommandozeilen-Client, Symbol-Generator, AppleScript-Test. |
-| `docs/` | Webseite (folienheld.at, liegt bei Host Europe). |
-| `AppStore.md` | Texte, Angaben und Reihenfolge für die Veröffentlichung im App Store. |
+| `AlleSysteme/` | **Die App**, für alle Systeme in C# mit .NET und Avalonia. Aufbau, Bauen, Prüfen und Veröffentlichen erklärt die [LIESMICH.md](AlleSysteme/LIESMICH.md) dort. |
+| `docs/` | Die Webseite folienheld.at. `Scripts/webseite.sh` prüft sie und lädt sie hoch. |
+| `iOS/`, `Mac/`, `Shared/` | Die erste App, nur für Mac, iPhone und iPad, in Swift. Siehe unten. |
+| `Prototype/` | Testwerkzeuge und Messungen. |
 
-Der Mac ist die einzige Quelle der Wahrheit: Er liest den Stand aus PowerPoint und schickt ihn bei jeder Änderung vollständig ans iPhone.
+Nach jedem Hochladen baut und prüft GitHub die App für alle Systeme (`.github/workflows/alle-systeme.yml`).
 
-## Bauen
+## Die erste App
 
-Xcode 16 oder neuer, `Folienheld.xcodeproj` öffnen, unter *Signing & Capabilities* das eigene Team wählen, dann die Schemes
-`FolienheldMac` und `Folienheld` starten.
+Mit ihr hat Folienheld angefangen. Weiter geht es mit der neuen App. Die beiden verstehen sich nicht, denn die erste verbindet sich über Apples
+Multipeer Connectivity.
 
-Tests des gemeinsamen Pakets:
-
-```sh
-cd Shared && swift test
-```
-
-## Kopplung und Versionen
-
-- Der vierstellige Code gilt einmal. Nach 5 falschen Codes macht der Mac 1 Minute Pause, danach jedes Mal doppelt so lange (`CodeLock`). Gekoppelte Geräte verbinden sich trotzdem.
-- Beide Apps nennen ihre Protokollversion (`Wire.version`). Sie steigt nur, wenn alte Apps mit neuen Nachrichten nicht mehr zurechtkämen. Dann zeigen beide Seiten, welche App zu alt ist.
-
-## Bekannte Grenzen (PowerPoint 16.x)
-
-- `go to slide` funktioniert in der Bildschirmpräsentation nicht; der direkte Sprung tippt die Foliennummer (braucht Bedienungshilfen), sonst wird schrittweise geblättert.
-- Der aktuelle Aufbauschritt einer Folie lässt sich nicht auslesen und wird geschätzt.
-- PowerPoint ist sandboxed und exportiert ohne Nachfrage nur in den eigenen Container.
+- **Bauen:** `Folienheld.xcodeproj` mit Xcode 16 oder neuer öffnen, unter *Signing & Capabilities* das eigene Team wählen, dann die Schemes
+  `FolienheldMac` und `Folienheld` starten. Tests: `cd Shared && swift test`.
+- **Aufbau:** `Mac/` steuert PowerPoint per AppleScript (`Mac/Sources/ppt.applescript`) und ist die einzige Quelle der Wahrheit: Der Mac schickt
+  seinen Stand bei jeder Änderung vollständig ans iPhone. `Shared/` enthält Protokoll, Kopplung, Verbindung und Sitzplan.
+- **Kopplung:** Der vierstellige Code gilt einmal. Nach 5 falschen Codes macht der Mac 1 Minute Pause, danach jedes Mal doppelt so lange.
+- **Grenzen von PowerPoint am Mac:** `go to slide` geht in der Bildschirmpräsentation nicht, der direkte Sprung tippt deshalb die Foliennummer und
+  braucht die Bedienungshilfen. Der Aufbauschritt einer Folie lässt sich nicht auslesen und wird geschätzt. Folienbilder gibt PowerPoint ohne
+  Nachfrage nur im eigenen Ordner aus.
+- [AppStore.md](AppStore.md) enthält die Texte, die für ihre Veröffentlichung gedacht waren.
 
 ## Lizenz
 
-MIT – siehe [LICENSE](LICENSE).
+MIT, siehe [LICENSE](LICENSE). Welche Software von anderen in den Apps steckt, steht samt den Lizenztexten in
+[Lizenzen.txt](AlleSysteme/Lizenzen.txt) und in jeder App unter „Lizenzen“.
+
+Folienheld ist ein freies, nicht-kommerzielles Projekt und nicht mit Microsoft, Apple oder Google verbunden.
