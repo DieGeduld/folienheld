@@ -157,6 +157,15 @@ static partial class Checks
         Picture(main, "3 Suche ohne Bluetooth");
         room.Desk.BluetoothOff = false;
         Check("Fenster: eingeschaltet, der Hinweis ist weg", await Shown(() => Says(main, Either) && !Says(main, ComputerOff)));
+        main.Hide();
+        Dispatcher.UIThread.RunJobs();   // Sonst klappte es das noch wartende `Leave` gleich wieder zu.
+        room.Desk.BluetoothOff = true;
+        main.ShowActivated = false;   // Windows holt es nicht immer nach vorn
+        main.Show();
+        Check("Fenster: zugeklappt, ausgeschaltet, wieder aufgeklappt", await Shown(() => main.IsVisible && Says(main, ComputerOff)));
+        room.Desk.BluetoothOff = false;
+        Check("Fenster: eingeschaltet, während es offen ist", await Shown(() => main.IsVisible && Says(main, Either) && !Says(main, ComputerOff)));
+        main.ShowActivated = true;
         Picture(main, "3 Suche");
         main.Quitting = true;
         classes.Close();

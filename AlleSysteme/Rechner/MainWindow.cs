@@ -93,7 +93,7 @@ sealed class MainWindow : Window
             Explain();
             Hide();
         };
-        Opened += (_, _) => TrayHint?.Close();
+        Opened += (_, _) => { TrayHint?.Close(); Refresh(); };   // nicht erst bei `Activated`: Windows holt es nicht immer nach vorn
         SizeChanged += (_, _) => station.Place(this);
         Deactivated += (_, _) => Dispatcher.UIThread.Post(() => { if (!IsActive) Leave(); });   // Nicht sofort: Auch `Hide` löst es aus, und zwar mittendrin.
         KeyDown += (_, e) => { if (e.Key == Key.Escape) Close(); };
