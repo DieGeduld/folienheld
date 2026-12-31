@@ -58,7 +58,13 @@ function Sagt($text) {
     [bool][Windows.Automation.AutomationElement]::FromHandle($f).FindFirst('Descendants', (New-Object Windows.Automation.PropertyCondition ([Windows.Automation.AutomationElement]::NameProperty), $text))
 }
 $hinweis = 'Folienheld läuft weiter'; $klassen = 'Klassen und Mitarbeit – Folienheld'
-function Warte($bis, $s = 15) { $t = [Diagnostics.Stopwatch]::StartNew(); while (-not (& $bis) -and $t.Elapsed.TotalSeconds -lt $s) { Start-Sleep -Milliseconds 50 }; [math]::Round($t.Elapsed.TotalSeconds, 1) }
+# Danach sagt `$erfuellt`, ob es eingetreten ist. Noch einmal nachzusehen ginge schief, wenn das Fenster dazwischen zuklappt. Klappt es mitten in `$bis` zu,
+# gibt es dort einen Fehler, und der heißt nur: noch nicht.
+function Warte($bis, $s = 15) {
+    $t = [Diagnostics.Stopwatch]::StartNew()
+    while (-not ($script:erfuellt = [bool]$(try { & $bis } catch { })) -and $t.Elapsed.TotalSeconds -lt $s) { Start-Sleep -Milliseconds 50 }
+    [math]::Round($t.Elapsed.TotalSeconds, 1)
+}
 
 $app = Start-Process app/Folienheld.exe -PassThru
 $s = Warte { Fenster }
@@ -138,9 +144,11 @@ function Zeigt($text) {
     if (Sagt 'Abbrechen') { Klick 'Folienheld' 'Abbrechen'; [void](Warte { -not (Sagt 'Abbrechen') }) }
     Sagt $text
 }
+# Auf der Maschine mit ARM ist das Fenster nie vorn und klappt 10 s nach jedem Öffnen zu, auch zwischen Nachsehen und Klicken. Dann noch einmal.
+function Druecke($name) { [void](Warte { (Zeigt $name) -and $(Klick 'Folienheld' $name; $true) }) }
 function Suche($nummer) {
-    [void](Warte { Zeigt 'Nach Updates suchen' }); Klick 'Folienheld' 'Nach Updates suchen'; [void](Warte { Zeigt "Version $nummer ist da." })
-    Pruefe "Update auf $nummer gefunden" (Zeigt "Version $nummer ist da.")
+    Druecke 'Nach Updates suchen'; [void](Warte { Zeigt "Version $nummer ist da." })
+    Pruefe "Update auf $nummer gefunden" $erfuellt
 }
 function Neue { -not (Get-ChildItem neu/Folienheld -Recurse -File | Where-Object { (Get-FileHash $_).Hash -ne (Get-FileHash "$hier/$([IO.Path]::GetRelativePath("$PWD/neu/Folienheld", $_))").Hash }) }
 $web = Start-Process python -ArgumentList '-m http.server 47890 --bind 127.0.0.1 --directory web' -PassThru -WindowStyle Hidden
@@ -149,7 +157,7 @@ Veroeffentliche '99.0.0'
 $app = Start-Process $exe -PassThru; [void](Warte { Fenster })
 Suche '99.0.0'; Bild 'App 5 Update'
 $vorher = (Get-FileHash "$ordner/einstellungen.json").Hash
-[void](Zeigt 'Jetzt aktualisieren'); Klick 'Folienheld' 'Jetzt aktualisieren'
+Druecke 'Jetzt aktualisieren'
 $s = Warte { $app.HasExited } 60
 try { Start-Process $exe } catch { }   # ein ungeduldiger Doppelklick mitten im Tausch
 Pruefe 'Die alte Version beendet sich, wenn die neue läuft' $app.HasExited "$s s"
@@ -165,9 +173,9 @@ function Stand { (Get-ChildItem $hier -Recurse -File | Get-FileHash | ForEach-Ob
 $stand = Stand; Move-Item neu/Folienheld/QRCoder.dll heil.dll; 'kaputt' | Set-Content neu/Folienheld/QRCoder.dll
 Veroeffentliche '100.0.0'
 Suche '100.0.0'
-Klick 'Folienheld' 'Jetzt aktualisieren'
-$s = Warte { Zeigt 'Die neue Version startet auf diesem Rechner nicht. Es bleibt bei 99.0.0.' } 90; Bild 'App 7 Kaputtes Update'
-Pruefe 'Kaputtes Update: Die alte läuft weiter und sagt es' ((Zeigt 'Die neue Version startet auf diesem Rechner nicht. Es bleibt bei 99.0.0.') -and -not $app.HasExited -and @(Get-Process Folienheld).Count -eq 1) "$s s"
+Druecke 'Jetzt aktualisieren'
+$s = Warte { (Zeigt 'Die neue Version startet auf diesem Rechner nicht. Es bleibt bei 99.0.0.') -and @(Get-Process Folienheld).Count -eq 1 } 90; Bild 'App 7 Kaputtes Update'
+Pruefe 'Kaputtes Update: Die alte läuft weiter und sagt es' ($erfuellt -and -not $app.HasExited) "$s s"
 Pruefe 'Kaputtes Update: keine Datei verändert' ((Stand) -eq $stand)
 
 # Der Tausch bleibt mittendrin stecken, weil ein anderes Programm eine der letzten Dateien festhält. Dann müssen die schon getauschten zurück.
@@ -175,10 +183,10 @@ Move-Item heil.dll neu/Folienheld/QRCoder.dll -Force; Add-Content neu/Folienheld
 Veroeffentliche '101.0.0'
 $fest = [IO.File]::Open("$hier/WindowsBase.dll", 'Open', 'Read', 'Read')
 Suche '101.0.0'
-Klick 'Folienheld' 'Jetzt aktualisieren'; [void](Warte { $app.HasExited } 60)
+Druecke 'Jetzt aktualisieren'; [void](Warte { $app.HasExited } 60)
 $s = Warte { Sagt 'Abbrechen' } 60; $fest.Dispose()
-[void](Warte { Zeigt 'Das Update hat nicht geklappt. Es bleibt bei 99.0.0.' }); Bild 'App 8 Festgehalten'
-Pruefe 'Datei festgehalten: Die alte startet wieder und sagt es' ((Zeigt 'Das Update hat nicht geklappt. Es bleibt bei 99.0.0.') -and @(Get-Process Folienheld).Count -eq 1) "$s s"
+[void](Warte { (Zeigt 'Das Update hat nicht geklappt. Es bleibt bei 99.0.0.') -and @(Get-Process Folienheld).Count -eq 1 }); Bild 'App 8 Festgehalten'
+Pruefe 'Datei festgehalten: Die alte startet wieder und sagt es' $erfuellt "$s s"
 Pruefe 'Datei festgehalten: alle Dateien wie zuvor' ((Stand) -eq $stand)
 $app = Get-Process Folienheld
 $text = Get-Content "$ordner/protokoll.txt" -Raw; $text
