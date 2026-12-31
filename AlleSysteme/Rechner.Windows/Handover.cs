@@ -40,5 +40,9 @@ static class Handover
             catch (Exception e) { how = [Failed, e.Message]; }
         }
         Process.Start(Path.Combine(target, Name), how).Dispose();
+        // Sonst zeigen Verknüpfungen weiter das alte Symbol, und die Meldung für nur diese Datei reicht nicht. Zuletzt, denn sie wartet auf Windows.
+        SHChangeNotify(0x08000000, 0x1000, 0, 0);
     }
+
+    [DllImport("shell32")] static extern void SHChangeNotify(int what, uint how, nint item, nint other);
 }

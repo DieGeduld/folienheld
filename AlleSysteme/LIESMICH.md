@@ -163,7 +163,8 @@ es nicht.
 3. Erst dann beendet sich die alte. Die neue tritt an deren Stelle und startet dort. Klappt das nicht, läuft wieder die alte. Klassen, Einstellungen und
    Kopplungen liegen anderswo und bleiben.
 
-Den dritten Schritt macht jedes System anders, beide Male in der neuen Version, damit sich Fehler darin beheben lassen (`Handover.cs`):
+Den dritten Schritt macht jedes System anders, beide Male in der neuen Version, damit sich Fehler darin beheben lassen (`Handover.cs`). Beide merken
+sich das Symbol der App und zeigen es weiter, wenn die neue ein anderes hat. Deshalb sagt sie ihnen am Ende eigens Bescheid.
 
 - **Windows** sperrt manche Dateien. Deshalb probiert die neue Version zuerst, ob es jede ihrer Dateien zulässt. Getauscht wird Datei für Datei, nie der
   Ordner als Ganzes: Manche packen die App mitten in ihre Downloads aus.
