@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <!-- Eine Hand hält drei Folien wie Spielkarten, alle drei um denselben Punkt unter dem Daumen gedreht. Die Hand reicht über den Rand hinaus.
+       Der Handrücken ist dunkler, denn in einer Farbe mit dem Daumen sah beides am iPhone wie ein Herz aus. -->
+  <rect width="1024" height="1024" fill="#74d4ff"/>
+  <path d="M800 700C830 620 920 590 1084 600L1500 625V1000H830z" fill="#e64c95"/>
+  <g stroke="#1b1552" stroke-width="48">
+    <rect x="130" y="274" width="694" height="496" rx="94" transform="rotate(21 762 714)" fill="#5fe3a1"/>
+    <rect x="130" y="274" width="694" height="496" rx="94" transform="rotate(7 762 714)" fill="#ffe02e"/>
+    <rect x="130" y="274" width="694" height="496" rx="94" transform="rotate(-7 762 714)" fill="#fff" stroke-width="52"/>
+  </g>
+  <circle cx="326" cy="584" r="98" fill="#ff1f2d"/>
+  <path d="M1500 1500H909L858 1178C836 1038 728 950 626 808 574 732 592 644 660 614 726 586 786 608 832 672 916 790 996 838 1070 864L1500 1015z" fill="#ff6fb0"/>
+  <path d="M643 726C627 684 649 652 687 646 729 640 761 672 782 710 797 741 782 764 753 777 705 798 659 778 643 726z" fill="#ffd3e6"/>
+</svg>

@@ -1,15 +1,20 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Dieselbe Zeichnung wie am iPhone, 1024 Punkte groß. Vom Zeichen zeigt Android nur die mittleren zwei Drittel, daher der Rand. -->
+<!-- Dieselbe Zeichnung wie Prototype/symbol.svg, 1024 Punkte groß. Vom Zeichen zeigt Android nur die mittleren zwei Drittel, daher der Rand. Viele Geräte
+     schneiden es rund aus, darum ist es etwas kleiner. Die Hand läuft bis ganz außen, denn manche Startbildschirme schieben es beim Wischen hin und her. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="1536" android:viewportHeight="1536">
-  <group android:translateX="256" android:translateY="256">
-    <path android:fillColor="#FFFFFF" android:pathData="M200,341 h624 a28,28 0 0 1 28,28 v327 a28,28 0 0 1 -28,28 h-624 a28,28 0 0 1 -28,-28 v-327 a28,28 0 0 1 28,-28 z" />
-    <path android:fillColor="#4273EE" android:pathData="M255,400 h314 a23,23 0 0 1 23,23 v0 a23,23 0 0 1 -23,23 h-314 a23,23 0 0 1 -23,-23 v-0 a23,23 0 0 1 23,-23 z" />
-    <path android:fillColor="#DADADA" android:pathData="M247,496 h450 a15,15 0 0 1 15,15 v0 a15,15 0 0 1 -15,15 h-450 a15,15 0 0 1 -15,-15 v-0 a15,15 0 0 1 15,-15 z" />
-    <path android:fillColor="#DADADA" android:pathData="M247,558 h370 a15,15 0 0 1 15,15 v0 a15,15 0 0 1 -15,15 h-370 a15,15 0 0 1 -15,-15 v-0 a15,15 0 0 1 15,-15 z" />
-    <path android:fillColor="#DADADA" android:pathData="M247,620 h270 a15,15 0 0 1 15,15 v0 a15,15 0 0 1 -15,15 h-270 a15,15 0 0 1 -15,-15 v-0 a15,15 0 0 1 15,-15 z" />
-    <path android:fillColor="#FFE7E6" android:pathData="M637,614 a95,95 0 1 1 190,0 a95,95 0 1 1 -190,0 z" />
-    <path android:fillColor="#FFBBBB" android:pathData="M670,614 a62,62 0 1 1 124,0 a62,62 0 1 1 -124,0 z" />
-    <path android:fillColor="#FF4841" android:pathData="M694,614 a38,38 0 1 1 76,0 a38,38 0 1 1 -76,0 z" />
-    <path android:fillColor="#FFE7E6" android:pathData="M719,614 a13,13 0 1 1 26,0 a13,13 0 1 1 -26,0 z" />
+  <group android:translateX="256" android:translateY="256" android:pivotX="512" android:pivotY="512" android:scaleX="0.94" android:scaleY="0.94">
+    <path android:fillColor="#E64C95" android:pathData="M800,700 C830,620 920,590 1084,600 L1500,625 V1000 H830 z" />
+    <group android:pivotX="762" android:pivotY="714" android:rotation="21">
+      <path android:fillColor="#5FE3A1" android:strokeColor="#1B1552" android:strokeWidth="48" android:pathData="M224,274 H730 a94,94 0 0 1 94,94 V676 a94,94 0 0 1 -94,94 H224 a94,94 0 0 1 -94,-94 V368 a94,94 0 0 1 94,-94 z" />
+    </group>
+    <group android:pivotX="762" android:pivotY="714" android:rotation="7">
+      <path android:fillColor="#FFE02E" android:strokeColor="#1B1552" android:strokeWidth="48" android:pathData="M224,274 H730 a94,94 0 0 1 94,94 V676 a94,94 0 0 1 -94,94 H224 a94,94 0 0 1 -94,-94 V368 a94,94 0 0 1 94,-94 z" />
+    </group>
+    <group android:pivotX="762" android:pivotY="714" android:rotation="-7">
+      <path android:fillColor="#FFFFFF" android:strokeColor="#1B1552" android:strokeWidth="52" android:pathData="M224,274 H730 a94,94 0 0 1 94,94 V676 a94,94 0 0 1 -94,94 H224 a94,94 0 0 1 -94,-94 V368 a94,94 0 0 1 94,-94 z" />
+    </group>
+    <path android:fillColor="#FF1F2D" android:pathData="M228,584 a98,98 0 1 1 196,0 a98,98 0 1 1 -196,0 z" />
+    <path android:fillColor="#FF6FB0" android:pathData="M1500,1500 H909 L858,1178 C836,1038 728,950 626,808 574,732 592,644 660,614 726,586 786,608 832,672 916,790 996,838 1070,864 L1500,1015 z" />
+    <path android:fillColor="#FFD3E6" android:pathData="M643,726 C627,684 649,652 687,646 729,640 761,672 782,710 797,741 782,764 753,777 705,798 659,778 643,726 z" />
   </group>
 </vector>

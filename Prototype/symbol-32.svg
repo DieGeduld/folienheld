@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <!-- Dasselbe für 17 bis 32 Pixel: mehr Farbe hinten, dickere Linien vorn, größerer Punkt und eine flachere Hand, die nicht wie ein Herz aussieht. -->
+  <rect width="1024" height="1024" fill="#74d4ff"/>
+  <g stroke="#1b1552">
+    <rect x="150" y="240" width="660" height="596" rx="100" transform="rotate(22 750 780)" fill="#5fe3a1" stroke-width="44"/>
+    <rect x="115" y="288" width="700" height="548" rx="100" transform="rotate(8 755 780)" fill="#ffe02e" stroke-width="48"/>
+    <rect x="120" y="390" width="710" height="446" rx="90" transform="rotate(-6 770 780)" fill="#fff" stroke-width="76"/>
+  </g>
+  <circle cx="310" cy="648" r="118" fill="#ff1f2d"/>
+  <path d="M1084 1116H840C820 1006 720 916 632 816 570 742 584 644 660 612 736 580 806 612 852 676 890 728 940 752 1084 752z" fill="#ff6fb0"/>
+  <ellipse cx="706" cy="716" rx="78" ry="62" transform="rotate(38 706 716)" fill="#ffd3e6"/>
+</svg>

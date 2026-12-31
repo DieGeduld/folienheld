@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <!-- Dasselbe bis 16 Pixel, etwa neben der Uhr von Windows: Eine Folie weniger, denn für drei Linien übereinander ist dort kein Platz. -->
+  <rect width="1024" height="1024" fill="#74d4ff"/>
+  <g stroke="#1b1552">
+    <rect x="130" y="200" width="710" height="596" rx="100" transform="rotate(13 780 740)" fill="#ffe02e" stroke-width="64"/>
+    <rect x="140" y="320" width="700" height="476" rx="90" transform="rotate(-7 780 740)" fill="#fff" stroke-width="80"/>
+  </g>
+  <circle cx="326" cy="600" r="120" fill="#ff1f2d"/>
+  <path d="M1084 1100H840C820 990 720 900 632 800 570 726 584 628 660 596 736 564 806 596 852 660 890 712 940 736 1084 736z" fill="#ff6fb0"/>
+  <ellipse cx="706" cy="700" rx="78" ry="62" transform="rotate(38 706 700)" fill="#ffd3e6"/>
+</svg>

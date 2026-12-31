@@ -2,6 +2,9 @@
 <resources>
   <style name="Folienheld" parent="@style/Theme.AppCompat.DayNight.NoActionBar">
     <item name="android:windowBackground">@color/blatt</item>   <!-- sonst blitzt es beim Öffnen grau auf -->
+    <!-- Ab Android 12 steht beim Öffnen das App-Symbol da. Ohne das ließe das System dessen hellen Grund weg, und die Hand endete abgeschnitten im Weißen. -->
+    <item name="android:windowSplashScreenIconBackgroundColor">@color/symbol</item>
   </style>
   <color name="blatt">#FFFFFF</color>
+  <color name="symbol">#74D4FF</color>
 </resources>

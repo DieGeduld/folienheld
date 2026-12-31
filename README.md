@@ -33,7 +33,7 @@ stehen auf [folienheld.at](https://folienheld.at). Etwas klappt nicht? Schreib e
 | `AlleSysteme/` | **Die App**, für alle Systeme in C# mit .NET und Avalonia. Aufbau, Bauen, Prüfen und Veröffentlichen erklärt die [LIESMICH.md](AlleSysteme/LIESMICH.md) dort. |
 | `docs/` | Die Webseite folienheld.at. `Scripts/webseite.sh` prüft sie und lädt sie hoch. |
 | `iOS/`, `Mac/`, `Shared/` | Die erste App, nur für Mac, iPhone und iPad, in Swift. Siehe unten. |
-| `Prototype/` | Testwerkzeuge und Messungen. |
+| `Prototype/` | Testwerkzeuge, Messungen und das App-Symbol: Aus `symbol.svg` macht `make-icon.swift` alle Größen. |
 
 Nach jedem Hochladen baut und prüft GitHub die App für alle Systeme (`.github/workflows/alle-systeme.yml`).
 
