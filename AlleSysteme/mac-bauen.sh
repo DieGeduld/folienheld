@@ -11,4 +11,5 @@ $DOTNET_ROOT/dotnet build Rechner.Mac -c Release -v q -p:EnableCodeSigning=false
 wer=${SIGNATUR:-Developer ID Application}; [[ $wer = - ]] && wie=(--timestamp=none) || wie=(--timestamp --options runtime)
 # Erst die enthaltenen Teile, dann das Ganze
 { codesign --force $wie -s $wer $app/Contents/MonoBundle/*.dylib && codesign --force $wie --entitlements Rechner.Mac/Rechte.plist -s $wer $app } 2> ausgabe/signatur.txt || { cat ausgabe/signatur.txt; exit 1 }
+touch $app   # Der Bau lässt dem Ordner sein altes Datum. Wer die App dann aus dem DMG ersetzt, sähe weiter das Symbol der alten.
 codesign --verify --deep --strict $app && echo "✓ $PWD/$app"

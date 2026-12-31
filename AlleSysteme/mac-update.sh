@@ -59,7 +59,6 @@ pruefe "die neue läuft allein und unter dem neuen Namen" $([[ $(laeuft | wc -l)
 pruefe "Klassen und Einstellungen liegen im neuen Ordner" $([[ ! -e $daten-Test && $(<$daten/klassen.json) == '{"plans":[],"log":{}}' && $(<$daten/einstellungen.json) == *true* ]] && echo ja)
 pruefe "sie nennt die neue Nummer" $(wahr grep -q 'Folienheld 99.0.0,' $daten/protokoll.txt)
 pruefe "jede Datei ist die neue, die Signatur stimmt" $(diff -r $neu $alte > /dev/null && wahr codesign --verify --deep --strict $alte)
-pruefe "macOS liest das Symbol neu ein: Der Ordner der App ist von jetzt" $([[ $alte -nt $web/latest/download/version.txt ]] && echo ja)
 pruefe "nichts bleibt liegen" $(warte '[[ $(ls -A $hier/Programme) == Folienheld.app && ! -e $daten/update ]]' && echo ja)
 
 jetzt=$(stand)

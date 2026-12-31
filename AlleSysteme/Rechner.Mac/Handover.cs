@@ -36,7 +36,6 @@ static class Handover
         {
             Remove();
             if (Do("/usr/bin/ditto", NSBundle.MainBundle.BundlePath, spare) != 0) return;   // etwa weil der Platz nicht reicht
-            Directory.SetLastWriteTimeUtc(spare, DateTime.UtcNow);   // Nur an diesem Datum merkt macOS den Wechsel. Sonst zeigte es weiter das alte Symbol.
             Console.WriteLine(Ready);
             old.WaitForExit();
             if (!Swap())

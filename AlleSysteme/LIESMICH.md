@@ -163,11 +163,11 @@ es nicht.
 3. Erst dann beendet sich die alte. Die neue tritt an deren Stelle und startet dort. Klappt das nicht, läuft wieder die alte. Klassen, Einstellungen und
    Kopplungen liegen anderswo und bleiben.
 
-Den dritten Schritt macht jedes System anders, beide Male in der neuen Version, damit sich Fehler darin beheben lassen (`Handover.cs`). Beide merken
-sich das Symbol der App und zeigen es weiter, wenn die neue ein anderes hat. Deshalb sagt sie ihnen am Ende eigens Bescheid.
+Den dritten Schritt macht jedes System anders, beide Male in der neuen Version, damit sich Fehler darin beheben lassen (`Handover.cs`):
 
 - **Windows** sperrt manche Dateien. Deshalb probiert die neue Version zuerst, ob es jede ihrer Dateien zulässt. Getauscht wird Datei für Datei, nie der
-  Ordner als Ganzes: Manche packen die App mitten in ihre Downloads aus.
+  Ordner als Ganzes: Manche packen die App mitten in ihre Downloads aus. Zuletzt sagt sie Windows Bescheid, sonst zeigen Verknüpfungen weiter ein altes
+  Symbol.
 - **Am Mac** muss das Paket von unserer Developer ID signiert sein, sonst startet daraus nichts. Getauscht wird die ganze App in einem Schritt, danach
   bekommt eine „Folienheld-Test“ den Namen „Folienheld“, sofern dort nicht schon eine liegt. Kennung und Developer ID müssen gleich bleiben: An ihnen erkennt macOS die App wieder, sonst fragt es alle Erlaubnisse neu. Läuft sie noch aus dem DMG, bittet
   sie, sie zuerst in „Programme“ zu ziehen. Steigt einmal die älteste erlaubte Version von macOS, muss die neue das im `Handover` selbst prüfen, bevor
